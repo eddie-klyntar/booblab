@@ -77,6 +77,8 @@ function refreshModelMaterials(model = currentModel) {
   if (!model) return;
   modes?.resetModel();
   applyWardrobe(model, currentWardrobe, currentAppearance, materialFor, adultDetailsEnabled);
+  // Re-render the shadow map after wardrobe visibility/caster changes.
+  renderer.shadowMap.needsUpdate = true;
   modes?.enableLooks(model);
   rebuildThemeEffects(model);
 }
@@ -154,6 +156,8 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         applyWardrobe(next, currentWardrobe, currentAppearance, materialFor, adultDetails);
 
         scene.add(next);
+        // The old model/outfit may have contributed cup shadows to the previous map.
+        renderer.shadowMap.needsUpdate = true;
         const previous = currentModel;
         currentModel = next;
         currentEntry = entry;

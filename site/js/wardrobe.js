@@ -118,10 +118,13 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
   const fabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
   model.traverse(mesh=>{
     if(!mesh.isMesh)return;
-    mesh.castShadow=mesh.receiveShadow=true;
     mesh.frustumCulled=false;
     const isCup=mesh.name==="cup_left"||mesh.name==="cup_right";
     const isCloth=["cup_left","cup_right","ties","bands"].includes(mesh.name);
+    // No Bra must remove not only the garment draw calls but also their
+    // contribution to the stage shadow map. This avoids cup-shaped ghost shadows.
+    mesh.castShadow=!(bare&&isCloth);
+    mesh.receiveShadow=true;
     const isAdultDetail=mesh.name.startsWith("adult_areola_")||mesh.name.startsWith("adult_nipple_");
     if(isCup&&!bare)deformCup(mesh,style.profile);
     if(isCloth)mesh.visible=!bare&&(mesh.name!=="ties"||style.straps);

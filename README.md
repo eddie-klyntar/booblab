@@ -66,6 +66,12 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - The visual modes operate on the currently loaded model, including the optional 18+ body asset; wardrobe and visual appearance remain independent.
 - Standard Mode remains the default and its original assets are unchanged.
 
+## Version 0.2.0-alpha.6.2 — Remove No-Bra Garment Shadow Imprints
+
+- No Bra now disables shadow casting on hidden cup, band, and tie meshes.
+- Wardrobe and model changes invalidate the renderer shadow map so stale garment shadows are removed.
+- Standard outfits retain their normal garment shadows.
+
 ## Version 0.2.0-alpha.6.1 — Prevent Accidental Skin Paint Imprints
 
 - Changes the 18+ surface builder to transfer geometry only.
@@ -117,4 +123,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.6.1 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.6.2 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
