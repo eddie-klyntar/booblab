@@ -38,7 +38,7 @@ const lag = new THREE.Vector3();
 const swing = new THREE.Quaternion(), back = new THREE.Quaternion(), euler = new THREE.Euler();
 let restGap = 0, press = 0, parted = true, heard = () => {};
 let sinceJiggle = JIGGLE_GAP, pushed = false, felt = () => {};
-let geometrySettings = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1 };
+let geometrySettings = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1, vertical: 1, asymmetry: 0 };
 const driveAtJiggle = new THREE.Vector3(), shift = new THREE.Vector3();
 
 // fn(hard, speed) receives the closing speed in metres per second.
@@ -59,7 +59,7 @@ export function detach() {
 export function attach(model, profile = {}) {
   detach();
   const physics = profile.physics ?? {};
-  geometrySettings = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1 };
+  geometrySettings = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1, vertical: 1, asymmetry: 0 };
   BONES.forEach((name, i) => {
     const bone = model.getObjectByName(name);
     const tip = model.getObjectByName(TIPS[i]);
@@ -89,11 +89,13 @@ export function attach(model, profile = {}) {
 
 export function setGeometrySettings(settings = {}) {
   geometrySettings = {
-    size: THREE.MathUtils.clamp(Number(settings.size ?? 1), 0.75, 1.25),
-    width: THREE.MathUtils.clamp(Number(settings.width ?? 1), 0.75, 1.25),
-    projection: THREE.MathUtils.clamp(Number(settings.projection ?? 1), 0.75, 1.25),
-    spacing: THREE.MathUtils.clamp(Number(settings.spacing ?? 1), 0.75, 1.25),
-    fullness: THREE.MathUtils.clamp(Number(settings.fullness ?? 1), 0.75, 1.25),
+    size: THREE.MathUtils.clamp(Number(settings.size ?? 1), 0.65, 1.35),
+    width: THREE.MathUtils.clamp(Number(settings.width ?? 1), 0.65, 1.35),
+    projection: THREE.MathUtils.clamp(Number(settings.projection ?? 1), 0.65, 1.35),
+    spacing: THREE.MathUtils.clamp(Number(settings.spacing ?? 1), 0.65, 1.35),
+    fullness: THREE.MathUtils.clamp(Number(settings.fullness ?? 1), 0.65, 1.35),
+    vertical: THREE.MathUtils.clamp(Number(settings.vertical ?? 1), 0.65, 1.35),
+    asymmetry: THREE.MathUtils.clamp(Number(settings.asymmetry ?? 0), 0, 0.08),
   };
   for (const spring of springs) {
     spring.restP.copy(spring.baseRestP);
@@ -245,9 +247,11 @@ function pose() {
       geometrySettings.size * grow,
       geometrySettings.size * grow,
     );
-    scale.setComponent(s.side, geometrySettings.size * geometrySettings.width * narrow);
-    scale.setComponent(s.projection, geometrySettings.size * geometrySettings.projection);
-    scale.setComponent(s.vertical, geometrySettings.size * geometrySettings.fullness);
+    const sideBias = s.bone.name.endsWith("_L")
+      ? 1 + geometrySettings.asymmetry : 1 - geometrySettings.asymmetry;
+    scale.setComponent(s.side, geometrySettings.size * geometrySettings.width * geometrySettings.fullness * sideBias * narrow);
+    scale.setComponent(s.projection, geometrySettings.size * geometrySettings.projection * geometrySettings.fullness * sideBias);
+    scale.setComponent(s.vertical, geometrySettings.size * geometrySettings.vertical);
     s.bone.scale.copy(scale);
     s.tip.position.copy(s.tipP).add(offset.copy(s.y).applyQuaternion(s.tipToLocal));
     lean(s.tip, s.y, TIP_SWING, s.tipToLocal, s.tipQ);

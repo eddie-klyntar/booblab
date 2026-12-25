@@ -1,6 +1,23 @@
+const GEOMETRY_FIELDS = ["size", "width", "projection", "spacing", "fullness", "vertical", "asymmetry"];
+const GEOMETRY_DEFAULTS = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1, vertical: 1, asymmetry: 0 };
+
+// Live rig profiles layered over the selected GLB. They are not separate sculpted model assets.
+const SHAPE_PROFILES = [
+  { id: "balanced", name: "Balanced", description: "Even reference proportions.", values: { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1, vertical: 1, asymmetry: 0 } },
+  { id: "compact", name: "Compact", description: "Smaller, closer, softer proportions.", values: { size: 0.87, width: 0.94, projection: 0.88, spacing: 1.02, fullness: 0.90, vertical: 0.90, asymmetry: 0.01 } },
+  { id: "broad", name: "Broad", description: "Wider proportions with moderate depth.", values: { size: 1.02, width: 1.18, projection: 0.96, spacing: 1.05, fullness: 1.04, vertical: 1.0, asymmetry: 0.01 } },
+  { id: "rounded", name: "Rounded", description: "More fullness across the profile.", values: { size: 1.06, width: 1.08, projection: 1.08, spacing: 1.0, fullness: 1.12, vertical: 1.02, asymmetry: 0.02 } },
+  { id: "shallow", name: "Shallow", description: "Reduced forward projection.", values: { size: 0.96, width: 1.04, projection: 0.82, spacing: 1.0, fullness: 0.98, vertical: 1.0, asymmetry: 0 } },
+  { id: "projected", name: "Projected", description: "More forward depth.", values: { size: 1.0, width: 1.0, projection: 1.22, spacing: 1.0, fullness: 1.02, vertical: 1.0, asymmetry: 0.01 } },
+  { id: "close-set", name: "Close-set", description: "Reduced spacing between sides.", values: { size: 1.0, width: 1.0, projection: 1.0, spacing: 0.84, fullness: 1.0, vertical: 1.0, asymmetry: 0 } },
+  { id: "wide-set", name: "Wide-set", description: "Increased spacing between sides.", values: { size: 1.0, width: 1.0, projection: 0.96, spacing: 1.18, fullness: 0.98, vertical: 1.0, asymmetry: 0 } },
+  { id: "tall", name: "Taller profile", description: "More vertical distribution.", values: { size: 1.0, width: 0.98, projection: 1.0, spacing: 1.0, fullness: 1.02, vertical: 1.17, asymmetry: 0 } },
+  { id: "soft-low", name: "Soft / low", description: "A lower, gently distributed profile.", values: { size: 1.0, width: 1.03, projection: 1.01, spacing: 1.0, fullness: 1.05, vertical: 0.88, asymmetry: 0.01 } },
+];
+
 export async function loadModelCatalogue() {
   const response = await fetch("./data/models.json", { cache: "no-store" });
-  if (!response.ok) throw new Error(`Model catalogue could not be loaded (${response.status}).`);
+  if (!response.ok) throw new Error("Model catalogue could not be loaded (" + response.status + ").");
   const catalogue = await response.json();
   if (!Array.isArray(catalogue.models) || !catalogue.models.length
       || !Array.isArray(catalogue.appearances) || !catalogue.appearances.length) {
@@ -18,11 +35,15 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
   const closeButton = document.getElementById("models-close");
   const modelList = document.getElementById("model-list");
   const appearanceList = document.getElementById("appearance-list");
+  const customSkinTools = document.getElementById("custom-skin-tools");
+  const customSkinInput = document.getElementById("custom-skin-colour");
+  const customSkinHex = document.getElementById("custom-skin-hex");
   const geometryControls = document.getElementById("geometry-controls");
   const geometryReset = document.getElementById("geometry-reset");
-  const geometryFields = ["size", "width", "projection", "spacing", "fullness"];
+  const profileList = document.getElementById("shape-profile-list");
   let selectedModelId = catalogue.models[0].id;
   let selectedAppearanceId = catalogue.appearances[0].id;
+  let selectedProfileId = "balanced";
   let busyModelId = null;
 
   function renderModels() {
@@ -61,7 +82,7 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
         }
         if (succeeded) {
           selectedModelId = model.id;
-          openButton.textContent = `Models · ${model.name}`;
+          openButton.textContent = "Models · " + model.name;
           resetGeometry();
           dialog.close();
         }
@@ -72,36 +93,67 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
   }
 
   function geometryValues() {
-    return Object.fromEntries(geometryFields.map(name => {
-      const input = geometryControls.querySelector(`[data-geometry="${name}"]`);
+    return Object.fromEntries(GEOMETRY_FIELDS.map(name => {
+      const input = geometryControls.querySelector('[data-geometry="' + name + '"]');
       return [name, Number(input.value)];
     }));
   }
 
   function updateGeometryReadouts() {
-    for (const name of geometryFields) {
-      const input = geometryControls.querySelector(`[data-geometry="${name}"]`);
-      const output = geometryControls.querySelector(`[data-value="${name}"]`);
-      output.textContent = `${Math.round(Number(input.value) * 100)}%`;
+    for (const name of GEOMETRY_FIELDS) {
+      const input = geometryControls.querySelector('[data-geometry="' + name + '"]');
+      const output = geometryControls.querySelector('[data-value="' + name + '"]');
+      output.textContent = Math.round(Number(input.value) * 100) + "%";
+    }
+  }
+
+  function setGeometryInputs(values) {
+    for (const name of GEOMETRY_FIELDS) {
+      const input = geometryControls.querySelector('[data-geometry="' + name + '"]');
+      if (input && values[name] !== undefined) input.value = String(values[name]);
+    }
+    updateGeometryReadouts();
+  }
+
+  function renderProfiles() {
+    profileList.replaceChildren();
+    for (const profile of SHAPE_PROFILES) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "shape-profile-option";
+      button.setAttribute("aria-pressed", String(profile.id === selectedProfileId));
+      const title = document.createElement("strong");
+      title.textContent = profile.name;
+      const description = document.createElement("span");
+      description.textContent = profile.description;
+      button.append(title, description);
+      button.addEventListener("click", () => {
+        selectedProfileId = profile.id;
+        setGeometryInputs(profile.values);
+        onGeometryChange?.(geometryValues());
+        renderProfiles();
+      });
+      profileList.append(button);
     }
   }
 
   function resetGeometry() {
-    for (const name of geometryFields) {
-      geometryControls.querySelector(`[data-geometry="${name}"]`).value = "1";
-    }
-    updateGeometryReadouts();
+    selectedProfileId = "balanced";
+    setGeometryInputs(GEOMETRY_DEFAULTS);
     onGeometryChange?.(geometryValues());
+    renderProfiles();
   }
 
   for (const input of geometryControls.querySelectorAll("[data-geometry]")) {
     input.addEventListener("input", () => {
+      selectedProfileId = null;
       updateGeometryReadouts();
       onGeometryChange?.(geometryValues());
+      renderProfiles();
     });
   }
   geometryReset.addEventListener("click", resetGeometry);
-  updateGeometryReadouts();
+  setGeometryInputs(GEOMETRY_DEFAULTS);
 
   function renderAppearances() {
     appearanceList.replaceChildren();
@@ -110,7 +162,8 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
       button.type = "button";
       button.className = "appearance-option";
       button.setAttribute("aria-pressed", String(appearance.id === selectedAppearanceId));
-      button.setAttribute("aria-label", `Complexion: ${appearance.name}`);
+      button.setAttribute("aria-label", "Complexion: " + appearance.name);
+      button.title = appearance.undertone ? appearance.name + " · " + appearance.undertone + " undertone" : appearance.name;
       const swatch = document.createElement("span");
       swatch.className = "appearance-swatch";
       swatch.style.backgroundColor = appearance.skinColor;
@@ -121,12 +174,26 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
         const succeeded = await onSelectAppearance(appearance);
         if (succeeded !== false) {
           selectedAppearanceId = appearance.id;
+          customSkinTools.dataset.selected = "false";
           renderAppearances();
         }
       });
       appearanceList.append(button);
     }
+    customSkinTools.dataset.selected = String(selectedAppearanceId === "custom");
   }
+
+  customSkinInput.addEventListener("input", () => {
+    customSkinHex.textContent = customSkinInput.value.toUpperCase();
+  });
+  customSkinInput.addEventListener("change", async () => {
+    const appearance = { id: "custom", name: "Custom", skinColor: customSkinInput.value.toUpperCase() };
+    const succeeded = await onSelectAppearance(appearance);
+    if (succeeded !== false) {
+      selectedAppearanceId = "custom";
+      renderAppearances();
+    }
+  });
 
   openButton.addEventListener("click", () => dialog.showModal());
   closeButton.addEventListener("click", () => dialog.close());
@@ -135,25 +202,29 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
   });
   renderModels();
   renderAppearances();
+  renderProfiles();
 
   return {
     setSelectedModel(id) {
       const model = catalogue.models.find(item => item.id === id);
       if (!model) return;
       selectedModelId = id;
-      openButton.textContent = `Models · ${model.name}`;
+      openButton.textContent = "Models · " + model.name;
       renderModels();
     },
-    setSelectedAppearance(id) {
-      selectedAppearanceId = id;
+    setSelectedAppearance(value) {
+      const appearance = typeof value === "object" && value ? value : catalogue.appearances.find(item => item.id === value);
+      selectedAppearanceId = typeof value === "string" ? value : (value && value.id) ? value.id : "custom";
+      if (appearance && appearance.skinColor && /^#[0-9a-f]{6}$/i.test(appearance.skinColor)) {
+        customSkinInput.value = appearance.skinColor;
+        customSkinHex.textContent = appearance.skinColor.toUpperCase();
+      }
       renderAppearances();
     },
     setGeometry(values) {
-      for (const name of geometryFields) {
-        const input = geometryControls.querySelector(`[data-geometry="${name}"]`);
-        if (input && values[name] !== undefined) input.value = String(values[name]);
-      }
-      updateGeometryReadouts();
+      setGeometryInputs({ ...GEOMETRY_DEFAULTS, ...values });
+      selectedProfileId = null;
+      renderProfiles();
     },
   };
 }

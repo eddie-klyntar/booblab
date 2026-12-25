@@ -1,31 +1,23 @@
 """BoobLab Blender model-generation helpers."""
 
 APPEARANCES = [
-    {
-        "id": "light",
-        "name": "Light",
-        "skinColor": "#d0a087"
-    },
-    {
-        "id": "warm",
-        "name": "Warm",
-        "skinColor": "#b98264"
-    },
-    {
-        "id": "olive",
-        "name": "Olive",
-        "skinColor": "#9b704f"
-    },
-    {
-        "id": "brown",
-        "name": "Brown",
-        "skinColor": "#80543d"
-    },
-    {
-        "id": "deep",
-        "name": "Deep",
-        "skinColor": "#583a2e"
-    }
+    {"id": "light", "name": "Light", "skinColor": "#d0a087", "undertone": "neutral"},
+    {"id": "warm", "name": "Warm", "skinColor": "#b98264", "undertone": "warm"},
+    {"id": "olive", "name": "Olive", "skinColor": "#9b704f", "undertone": "olive"},
+    {"id": "brown", "name": "Brown", "skinColor": "#80543d", "undertone": "warm"},
+    {"id": "deep", "name": "Deep", "skinColor": "#583a2e", "undertone": "neutral"},
+    {"id": "porcelain", "name": "Porcelain", "skinColor": "#efd5c8", "undertone": "cool"},
+    {"id": "fair-rose", "name": "Fair Rose", "skinColor": "#e8c2b2", "undertone": "cool"},
+    {"id": "peach", "name": "Peach", "skinColor": "#dfb59a", "undertone": "warm"},
+    {"id": "light-golden", "name": "Light Golden", "skinColor": "#d1a17d", "undertone": "golden"},
+    {"id": "warm-beige", "name": "Warm Beige", "skinColor": "#c28d6e", "undertone": "warm"},
+    {"id": "honey", "name": "Honey", "skinColor": "#b9805d", "undertone": "golden"},
+    {"id": "amber", "name": "Amber", "skinColor": "#a97455", "undertone": "warm"},
+    {"id": "caramel", "name": "Caramel", "skinColor": "#956247", "undertone": "golden"},
+    {"id": "copper", "name": "Copper", "skinColor": "#89583e", "undertone": "warm"},
+    {"id": "chestnut", "name": "Chestnut", "skinColor": "#754a35", "undertone": "neutral"},
+    {"id": "cocoa", "name": "Cocoa", "skinColor": "#634132", "undertone": "cool"},
+    {"id": "deep-walnut", "name": "Deep Walnut", "skinColor": "#50342b", "undertone": "neutral"},
 ]
 
 from copy import deepcopy

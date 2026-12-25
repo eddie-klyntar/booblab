@@ -1,6 +1,6 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.6.3 — No-bra contact-shading removal and Blender/glTF axis correction
+**Current preview:** 0.2.0-alpha.7 — Diversity & Customisation
 
 ## Implemented in alpha.1
 
@@ -63,6 +63,16 @@
 - Removed baked bikini cup/cord contact shading from the no-bra skin asset.
 - Converted Blender Z-up sculpt deltas correctly to glTF Y-up coordinates.
 - Regenerated all four 18+ GLBs while preserving garment meshes, materials, rig and skin weights.
+
+## Implemented in alpha.7
+
+- Added ten selectable runtime shape profiles over the four existing rigged GLB assets.
+- Expanded the appearance catalogue to seventeen complexion/undertone presets and added a custom skin-colour picker.
+- Added vertical-profile and subtle asymmetry controls, expanded the proportional adjustment range, and separated fullness from vertical scaling.
+- Persisted custom skin-colour values in saved-look snapshots.
+- Added a visible version chip in the app header and updated the Privacy dialog version.
+
+The ten shape profiles are rig-level adjustments applied to the selected asset. They are not ten newly generated or independently sculpted GLB models. Model asset diversity remains the four distinct rigged GLBs until a separate Blender asset-generation milestone.
 
 ## Architecture
 

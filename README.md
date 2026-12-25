@@ -8,12 +8,13 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 
 - Three.js 0.170.0 renderer and bundled modules
 - Four distinct, rig-compatible GLB model assets: Classic, Petite, Fuller, and Wide-set
+- Ten selectable live rig-level shape profiles layered over the selected model asset
 - Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
 - Shared left/right spring simulation with per-model frequency, damping, and contact-radius profiles
 - Mouse, touch, and device-motion input
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
-- Five complexion presets independent of geometry
+- Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
 
 ## Run locally
 
@@ -56,6 +57,15 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
+
+## Version 0.2.0-alpha.7 — Diversity & Customisation
+
+- Adds ten live shape profiles: Balanced, Compact, Broad, Rounded, Shallow, Projected, Close-set, Wide-set, Taller Profile, and Soft / Low.
+- Expands complexion choices to seventeen presets with undertone labels and adds a custom skin-colour picker.
+- Adds Vertical Profile and subtle Asymmetry controls, expands the runtime adjustment range, and separates fullness from vertical scaling.
+- Saves custom skin colours in local saved-look snapshots.
+- Shows the current alpha version in the app header and Privacy dialog.
+- The shape profiles are runtime rig presets over the four existing GLB models; they are not represented as newly sculpted body assets.
 
 ## Version 0.2.0-alpha.6 — Adult Wardrobe Option & Expanded Visual Modes
 
@@ -130,4 +140,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.6.2 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.7 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. Alpha.7 adds ten live shape profiles, seventeen complexion presets plus custom skin colour, and expanded proportional controls. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.

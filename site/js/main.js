@@ -24,7 +24,7 @@ let wardrobePanel = null;
 let themeGallery = null;
 let currentWardrobe = { ...DEFAULT_WARDROBE };
 let currentTheme = getTheme("studio");
-let currentGeometry = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1 };
+let currentGeometry = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1, vertical: 1, asymmetry: 0 };
 let modelCatalogue = null;
 let loadSequence = 0;
 let adultDetailsEnabled = false;
@@ -101,6 +101,7 @@ function getLookSnapshot() {
   return {
     modelId: currentEntry?.id ?? modelCatalogue?.models?.[0]?.id,
     appearanceId: currentAppearance?.id ?? modelCatalogue?.appearances?.[0]?.id,
+    appearance: currentAppearance ? { ...currentAppearance } : null,
     wardrobe: { ...currentWardrobe },
     themeId: currentTheme.id,
     geometry: { ...currentGeometry },
@@ -117,10 +118,12 @@ async function loadLookSnapshot(snapshot) {
     const loaded = await switchModel(entry, wantedAdultDetails);
     if (!loaded) return;
   }
-  const appearance = modelCatalogue.appearances.find(item => item.id === snapshot.appearanceId);
+  const savedAppearance = snapshot.appearance && /^#[0-9a-f]{6}$/i.test(snapshot.appearance.skinColor ?? "")
+    ? snapshot.appearance : null;
+  const appearance = savedAppearance ?? modelCatalogue.appearances.find(item => item.id === snapshot.appearanceId);
   if (appearance) {
     applyAppearance(appearance);
-    gallery?.setSelectedAppearance(appearance.id);
+    gallery?.setSelectedAppearance(appearance);
   }
   if (snapshot.wardrobe) wardrobePanel?.setConfig(snapshot.wardrobe);
   if (snapshot.geometry) {
