@@ -1,16 +1,19 @@
 # BoobLab
 
-An interactive, browser-based 3D breast soft-body physics simulator for fictional adult models.
+An interactive, browser-based 3D soft-body physics simulator featuring a multi-model library of fictional adult forms.
 
-BoobLab begins from the working Booboink project by SlimeCodex. The original implementation is retained as the technical baseline while the project evolves toward a multi-model experience with configurable proportions, appearance, materials, and physics.
+BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. The original implementation and attribution are retained as the technical foundation while the model system is expanded.
 
 ## Current baseline
 
 - Three.js 0.170.0 renderer and bundled modules
-- Blender-generated GLB model and armature
-- Independent left/right spring simulation with soft contact
+- Four distinct, rig-compatible GLB model assets: Classic, Petite, Fuller, and Wide-set
+- Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
+- Shared left/right spring simulation with per-model frequency, damping, and contact-radius profiles
 - Mouse, touch, and device-motion input
-- Studio rendering modes, procedural audio, zoom, and adaptive quality
+- Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
+- Runtime controls for additional size, width, projection, spacing, and fullness adjustments
+- Five appearance presets independent of geometry
 - Local static-server workflow; the shared counter service is optional
 
 ## Run locally
@@ -31,28 +34,33 @@ py serve.py
 
 The helper creates a self-signed certificate in `out/` using OpenSSL. Device-motion permission and secure-context requirements vary by browser.
 
-## Version 0.2.0-alpha.1 — Multi-model preview
+## Version 0.2.0-alpha.2
 
-The first BoobLab milestone focuses on:
+The alpha.2 model-library update includes:
 
-- A working model gallery with Classic, Petite, Fuller, and Wide-set presets
-- Separate complexion swatches independent of model proportions
-- Per-preset rig scale and physics profiles
-- A shared rig/physics engine with explicit reset when switching models
-- Separate GLB asset paths for each preset, retaining the original GLB as the seed asset
-- Preservation of the original appearance as the Classic reference preset
+- Distinct skinned geometry assets for Classic, Petite, Fuller, and Wide-set.
+- Geometry presets with independent size, width, projection, vertical, spacing, fullness, and shape-family parameters.
+- Live runtime fine-tuning controls for size, width, projection, spacing, and fullness.
+- Separate complexion presets that do not alter model proportions.
+- Per-model spring frequency, damping, and contact-radius profiles.
+- Safe model switching with rig-state resets and GPU-resource cleanup.
 
-The first preview uses the same reference GLB bytes in four separate asset slots; size variation is applied through the existing rig. The slots are ready to be replaced with individually regenerated Blender meshes in a subsequent 0.2 patch. Existing rendering, interactions, and physics remain the baseline.
+The Classic asset preserves the original reference model. The other checked-in assets have distinct baked vertex geometry and retain the same five-bone rig contract.
 
 ## Project structure
 
 - `site/` — browser application and static assets
 - `site/js/` — Three.js scene, physics, input, rendering, audio, and UI
-- `site/data/models.json` — model and appearance catalogue
-- `site/models/` — distinct rigged GLB models
-- `model/booblab/presets.py` — canonical model and appearance profiles
-- `model/` — Blender model-generation pipeline
+- `site/data/models.json` — browser-readable model and appearance catalogue
+- `site/models/` — distinct rigged GLB assets
+- `model/booblab/presets.py` — canonical model and appearance definitions
+- `model/booboink/` — procedural signed-distance-field body, clothing, appearance, and rig modules
+- `model/build.py` — Blender model-library build command
 - `serve.py` — optional HTTPS development server
+
+## Regenerating the model library
+
+See [docs/BUILD_MODELS.md](docs/BUILD_MODELS.md) for Blender and OpenVDB requirements and commands to regenerate one preset or the entire library.
 
 ## Attribution and licensing
 
@@ -62,10 +70,6 @@ The original Booboink project is licensed under the MIT License. Its copyright a
 
 Original project: https://github.com/SlimeCodex/Booboink
 
-## Build the model library
-
-See [docs/BUILD_MODELS.md](docs/BUILD_MODELS.md) for Blender requirements and the command to regenerate every model asset.
-
 ## Development status
 
-BoobLab 0.2.0-alpha.2 introduces distinct model geometry assets, live proportion controls, independent appearance presets, and a parameterized Blender pipeline. This is an alpha build; browser and Blender validation are still required before a stable release.
+BoobLab 0.2.0-alpha.2 is an early multi-model preview. The repository-side JavaScript syntax, catalogue and GLB structure have been checked, but browser interaction and the Blender regeneration command still require local testing before a stable release.
