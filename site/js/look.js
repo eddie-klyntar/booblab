@@ -191,7 +191,7 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
   const textile = wardrobe.fabric ?? { roughness: LOOK.fabric.roughness, sheen: LOOK.fabric.sheen, opacity: 1, metalness: 0 };
   const colour = wardrobe.colour ?? appearance.fabricColor ?? LOOK.fabric.color;
   const opacity = wardrobe.opacity ?? textile.opacity ?? 1;
-  const transparent = opacity < 0.999 || Boolean(fabric.transparent) || Boolean(wardrobe.alphaMap);
+  const transparent = opacity < 0.999 || Boolean(textile.transparent) || Boolean(wardrobe.alphaMap);
   const cloth = wardrobe.trimColor
     ? CUP_COLOR.replace("vec3(0.76, 0.81, 0.89)", "vec3(0.76, 0.81, 0.89)")
     : CUP_COLOR;
@@ -205,10 +205,14 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     opacity,
     transparent,
     depthWrite: !transparent,
+    alphaTest: transparent ? 0.018 : 0,
     side: THREE.DoubleSide,
     alphaMap: wardrobe.alphaMap ?? null,
     bumpMap: wardrobe.bumpMap ?? null,
-    bumpScale: wardrobe.bumpMap ? 0.00018 : 1,
+    bumpScale: wardrobe.bumpMap ? 0.00012 : 1,
+    sheenColor: new THREE.Color(0xffdce9),
+    clearcoat: transparent ? 0.12 : 0,
+    clearcoatRoughness: 0.38,
   };
   return finished(base(outfit, cup ? { shadowSide: THREE.DoubleSide } : {}), plain ? null : detail);
 }

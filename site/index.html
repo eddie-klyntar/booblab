@@ -37,15 +37,22 @@
   @media (max-width: 30.5rem) { #hint { left: 0.75rem; right: 0.75rem; bottom: 3rem; } }
   .chip { padding: 0.375rem 0.75rem; border: 0; border-radius: 999px; background: #ffffff1c; color: #b9aec6;
           font: 0.8125rem system-ui, sans-serif; }
-  #name { position: fixed; top: 0.75rem; left: 0.75rem; pointer-events: none; }
-  #models { position: fixed; top: 3.125rem; left: 0.75rem; }
-  #look { position: fixed; top: 5.375rem; left: 0.75rem; }
-  #wardrobe-open { position: fixed; top: 7.625rem; left: 0.75rem; }
-  #themes-open { position: fixed; top: 9.875rem; left: 0.75rem; }
-  #look:disabled { visibility: hidden; }
+  #app-header { position:fixed;top:.75rem;left:.75rem;z-index:10;display:flex;align-items:center;gap:.45rem;
+    max-width:calc(100vw - 12rem); }
+  #name { flex:none;pointer-events:none;background:#743f59eF;color:#fff4f8;border:1px solid #ffffff3d;
+    font-weight:750;letter-spacing:.025em; }
+  #toolbar { display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;padding:.28rem;
+    border:1px solid #ffffff35;border-radius:1rem;background:#17121ddd;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 .35rem 1.2rem #10091235; }
+  #toolbar .chip { background:#ffffff0b;color:#f5eef5;border:1px solid #ffffff12;transition:background .16s,border-color .16s; }
+  #toolbar .chip:hover:not(:disabled) { background:#ffffff21;border-color:#ffffff35; }
+  #toolbar .chip:focus-visible,#links .chip:focus-visible { outline:2px solid #f3bdd2;outline-offset:2px; }
+  #look:disabled { display:none; }
+  #corner { z-index:10; }
+  #update { top:4.15rem;left:.8rem; }
   /* The update label: a paper tag with a point and a hole at its left end, hung under the look button. It
      swings a little about the hole. */
-  #update { position: fixed; top: 12.125rem; left: 0.625rem; padding: 0.3125rem 0.75rem 0.3125rem 1.25rem;
+  #update { position: fixed; top: 4.15rem; left: 0.625rem; padding: 0.3125rem 0.75rem 0.3125rem 1.25rem;
             background: #b3243a; color: #fff1e8; font: 700 0.75rem system-ui, sans-serif; letter-spacing: 0.03em;
             clip-path: polygon(0.75rem 0, 100% 0, 100% 100%, 0.75rem 100%, 0 50%); transform: rotate(-6deg);
             transform-origin: 0.72rem center; animation: sway 2.6s ease-in-out infinite alternate;
@@ -65,11 +72,20 @@
   #jiggles { top: 7.875rem; }
   #corner { position: fixed; top: 0.75rem; right: 0.75rem; display: flex; gap: 0.5rem; }
   #fps { pointer-events: none; font-variant-numeric: tabular-nums; }
+  @media (max-width: 38rem) {
+    #app-header { top:3.15rem;left:.55rem;right:.55rem;max-width:none;align-items:flex-start;flex-direction:column;gap:.3rem; }
+    #toolbar { max-width:100%; }
+    #toolbar .chip { padding:.34rem .58rem;font-size:.75rem; }
+    #corner { gap:.3rem; }
+    #update { top:7.3rem;left:.7rem; }
+    #links { left:.55rem;bottom:.55rem; }
+  }
   @media (max-width: 22rem) { .chip { padding-inline: 0.375rem; } }
-  #links { position: fixed; left: 0.75rem; bottom: 0.75rem; display: flex; gap: 0.5rem; }
-  #github, #coffee { display: grid; place-items: center; width: 1.875rem; padding: 0; }
-  #github img, #coffee svg { width: 1rem; height: 1rem; opacity: 0.8; }
-  #coffee { color: #fff; }
+  #links { position:fixed;left:.75rem;bottom:.75rem;z-index:10;display:flex;gap:.35rem;align-items:center;
+    padding:.3rem;border:1px solid #ffffff30;border-radius:1rem;background:#17121ddd;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px); }
+  #github { display:grid;place-items:center;width:2rem;padding:0;background:#ffffff0b;color:#f5eef5; }
+  #github img { width:1rem;height:1rem;opacity:.92; }
   /* The dialog is the blurred surround; #sheet is the card in it. */
   #card { box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0;
           padding: 1rem; border: 0; overflow-y: auto; background: #18091259;
@@ -211,17 +227,21 @@
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=3", "./js/look.js": "./js/look.js?v=4",
-               "./js/physics.js": "./js/physics.js?v=3", "./js/stage.js": "./js/stage.js?v=4", "./js/models.js": "./js/models.js?v=4", "./js/wardrobe.js": "./js/wardrobe.js?v=4", "./js/themes.js": "./js/themes.js?v=4" } }
+               "./js/input.js": "./js/input.js?v=3", "./js/look.js": "./js/look.js?v=5",
+               "./js/physics.js": "./js/physics.js?v=3", "./js/stage.js": "./js/stage.js?v=4", "./js/models.js": "./js/models.js?v=4", "./js/wardrobe.js": "./js/wardrobe.js?v=5", "./js/themes.js": "./js/themes.js?v=4" } }
 </script>
 </head>
 <body>
 <div id="loading"><div></div></div>
-<div id="name" class="chip">BoobLab</div>
-<button id="models" class="chip">Models · Classic</button>
-<button id="look" class="chip" disabled><span aria-live="polite">Studio</span></button>
-<button id="wardrobe-open" class="chip">Wardrobe</button>
-<button id="themes-open" class="chip">Themes</button>
+<header id="app-header">
+  <div id="name" class="chip">BoobLab</div>
+  <nav id="toolbar" aria-label="Main controls">
+    <button id="models" class="chip">Models · Classic</button>
+    <button id="look" class="chip" disabled><span aria-live="polite">Studio</span></button>
+    <button id="wardrobe-open" class="chip">Wardrobe</button>
+    <button id="themes-open" class="chip">Themes</button>
+  </nav>
+</header>
 <div id="update" hidden>Christmas Update!</div>
 <div id="boinks" class="tag" hidden><b></b>boinks</div>
 <div id="jiggles" class="tag" hidden><b></b>jiggles</div>
@@ -248,20 +268,12 @@
    aria-label="View BoobLab source on GitHub (opens in a new tab)" title="View BoobLab source on GitHub">
   <img src="github.svg" alt="" width="16" height="16">
 </a>
-<a id="coffee" class="chip" href="https://buymeacoffee.com/SlimeCodex" target="_blank" rel="noopener noreferrer"
-   aria-label="Support the original creator (opens in a new tab)" title="Support the original creator">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-       stroke-linejoin="round" aria-hidden="true">
-    <path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/>
-    <path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H15.6"/>
-    <path d="M8.5 3v3m4-3v3"/>
-  </svg>
-</a>
+
 </div>
 <dialog id="card">
 <div id="sheet" tabindex="-1" autofocus>
 <h1>BoobLab</h1>
-<p>An interactive 3D soft-body physics playground featuring fictional adult models, customizable proportions and appearance presets.</p>
+<p>An interactive 3D soft-body physics playground with fictional adult models, configurable wardrobe, materials, environments and proportions.</p>
 <p>BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original attribution is preserved in this repository.</p>
 <h2>Privacy</h2>
 <p>No accounts, cookies or ads. Saved looks are stored locally in your browser and can be deleted in Wardrobe Studio.</p>
@@ -277,8 +289,8 @@ in memory while the page is open and a minute or two after, never on disk.</p>
 <p class="local">This copy runs without the shared counters. Motion, touch and counts stay in this tab. Reloading
 the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
-<p>The GitHub link opens the BoobLab repository. The support link belongs to the original project creator. Neither opens unless tapped.</p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.3</span><button class="chip">Close</button></form>
+<p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.3.1</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -311,7 +323,7 @@ the page resets both counters.</p>
 <dialog id="wardrobe-card">
   <div id="wardrobe-sheet" tabindex="-1">
     <h1>Wardrobe Studio</h1>
-    <p>Mix garment cuts, fabric finishes and colours independently. Sheer fabric has an adjustable opacity setting.</p>
+    <p>Mix garment cuts, fabric finishes and colours independently. Sheer fabric has visible fine-weave detail, defined garment edges and adjustable opacity. Higher opacity makes the fabric more visible.</p>
     <h2>Bra style · 12 silhouettes</h2>
     <div id="bra-style-list" aria-label="Bra styles"></div>
     <h2>Colour library · 32 colours</h2>
@@ -323,7 +335,7 @@ the page resets both counters.</p>
     <h2>Fabric and finish</h2>
     <div id="fabric-list" aria-label="Fabric and material presets"></div>
     <label id="sheer-opacity-row" hidden><span>Sheer fabric opacity</span><output id="sheer-opacity-value">38%</output>
-      <input id="sheer-opacity" type="range" min="0.10" max="0.95" step="0.01" value="0.38"></label>
+      <input id="sheer-opacity" type="range" min="0.42" max="0.92" step="0.01" value="0.68"></label>
     <h2>Saved looks · stored on this device</h2>
     <div id="saved-look-tools">
       <input id="saved-look-name" type="text" maxlength="32" placeholder="Name this look">
@@ -360,6 +372,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ export const FABRICS = [
   {id:"velvet",name:"Velvet",roughness:0.78,sheen:0.94,opacity:1,metalness:0},
   {id:"lace",name:"Lace",roughness:0.76,sheen:0.28,opacity:0.96,metalness:0,pattern:"lace"},
   {id:"mesh",name:"Mesh",roughness:0.58,sheen:0.18,opacity:0.76,metalness:0,pattern:"mesh"},
-  {id:"sheer",name:"Sheer / transparent",roughness:0.3,sheen:0.58,opacity:0.38,metalness:0,transparent:true},
+  {id:"sheer",name:"Sheer / transparent",roughness:0.42,sheen:0.78,opacity:0.68,metalness:0,transparent:true,pattern:"sheer"},
   {id:"metallic",name:"Metallic",roughness:0.2,sheen:0.2,opacity:1,metalness:0.82},
   {id:"ribbed",name:"Ribbed knit",roughness:0.84,sheen:0.16,opacity:1,metalness:0,pattern:"ribbed"},
   {id:"glitter",name:"Glitter",roughness:0.32,sheen:0.9,opacity:1,metalness:0.24,pattern:"glitter"},
@@ -39,14 +39,23 @@ export const COLOURS = [
   ["Gold","#c79c45"],["Silver","#aeb5c0"],["Rose gold","#b97978"],["Pearl","#e2dce4"],
 ];
 
-export const DEFAULT_WARDROBE = {style:"triangle",fabric:"satin",colour:"#8c0019",opacity:0.38,trim:"#f4e8e8"};
+export const DEFAULT_WARDROBE = {style:"triangle",fabric:"satin",colour:"#8c0019",opacity:0.68,trim:"#f4e8e8"};
 
 function patternTexture(kind) {
   const size=256, canvas=document.createElement("canvas");
   canvas.width=canvas.height=size;
   const ctx=canvas.getContext("2d");
   ctx.clearRect(0,0,size,size);
-  if(kind==="lace"){
+  if(kind==="sheer"){
+    ctx.fillStyle="rgb(255,255,255)";ctx.fillRect(0,0,size,size);
+    ctx.strokeStyle="rgb(198,198,198)";ctx.lineWidth=1;
+    for(let i=-size;i<size*2;i+=8){
+      ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+size,size);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-size,size);ctx.stroke();
+    }
+    ctx.strokeStyle="rgb(232,232,232)";ctx.lineWidth=1;
+    for(let x=0;x<size;x+=16){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();}
+  } else if(kind==="lace"){
     ctx.strokeStyle="rgba(255,255,255,.92)";ctx.fillStyle="rgba(255,255,255,.46)";ctx.lineWidth=4;
     for(let y=0;y<size;y+=32)for(let x=0;x<size;x+=32){
       ctx.beginPath();ctx.arc(x+16,y+16,10,0,Math.PI*2);ctx.stroke();
@@ -64,7 +73,7 @@ function patternTexture(kind) {
   }
   const texture=new THREE.CanvasTexture(canvas);
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-  texture.repeat.set(20,20);
+  texture.repeat.set(kind==="sheer"?8:20,kind==="sheer"?8:20);
   return texture;
 }
 
@@ -119,8 +128,8 @@ export function applyWardrobe(model, config, appearance, materialFor) {
       isCloth,
       fabric,
       trimColor:config.trim,
-      alphaMap:["lace","mesh"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
-      bumpMap:["ribbed","glitter"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      bumpMap:["ribbed","glitter","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
       opacity:fabric.id==="sheer"?config.opacity:fabric.opacity,
     });
     if(previousMaterial && previousMaterial!==mesh.material) {
@@ -183,8 +192,9 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot}){
       const button=document.createElement("button");button.type="button";button.className="fabric-option";
       button.textContent=fabric.name;button.setAttribute("aria-pressed",String(config.fabric===fabric.id));
       button.addEventListener("click",()=>{
+        const previousFabric=config.fabric;
         config.fabric=fabric.id;opacityRow.hidden=fabric.id!=="sheer";
-        if(fabric.id==="sheer"&&config.opacity===1)config.opacity=0.38;
+        if(fabric.id==="sheer"&&previousFabric!=="sheer")config.opacity=0.68;
         renderFabrics();changed();
       });
       fabricList.append(button);
@@ -233,6 +243,6 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot}){
   renderStyles();renderColours();renderFabrics();refreshSaved();
   return {
     getConfig:()=>({...config}),
-    setConfig(next){config={...DEFAULT_WARDROBE,...next};colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();changed();},
+    setConfig(next){config={...DEFAULT_WARDROBE,...next};config.opacity=THREE.MathUtils.clamp(Number(config.opacity??0.68),0.42,0.92);colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();changed();},
   };
 }

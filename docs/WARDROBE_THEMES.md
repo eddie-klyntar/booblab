@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Release target:** BoobLab 0.2.0-alpha.3 — Wardrobe & Theme Studio
+**Current refinement:** BoobLab 0.2.0-alpha.3.1 — Sheer Material & Interface Polish
 
 ## Wardrobe
 
@@ -42,7 +42,13 @@ The palette contains 32 named colours plus a custom colour picker. Colour select
 - Ribbed knit
 - Glitter
 
-The sheer fabric uses a transparent physical material with an adjustable opacity control. The underlying model remains the same rigged surface; there is no separate hidden/censor switch. Lace, mesh, ribbed and glitter finishes use procedural canvas alpha/detail maps rather than remote assets.
+The sheer fabric uses an adjustable physical material with a procedural micro-weave texture. Its default opacity is 68%, with a selectable range of 42–92%, so the fabric remains visibly identifiable while the model's non-explicit surface shape can be seen through it. The material uses a fine alpha weave, subtle bump, visible sheen, depth sorting, and the existing garment edge/trim shader.
+
+Lace and mesh use procedural alpha patterns. Ribbed knit and glitter use procedural surface detail. Textures are generated locally in the browser; no remote assets are required.
+
+### Garment and anatomical scope
+
+The wardrobe styles modify the existing garment meshes and do not add explicit anatomical detail. The model remains a fictional adult, non-explicit 3D presentation.
 
 ## Environment themes
 
@@ -72,6 +78,13 @@ A saved look captures:
 
 The UI supports save, load, duplicate and delete. There are no accounts or cloud uploads. Users can delete saved looks from the Wardrobe Studio.
 
+## Interface refinement
+
+- Removed the Buy Me a Coffee/support shortcut; project attribution remains in the GitHub repository and license notices.
+- Grouped Models, Studio, Wardrobe and Themes in a higher-contrast toolbar.
+- Improved mobile toolbar layout and control focus states.
+- Kept the privacy and project links in the compact footer.
+
 ## Architecture
 
 - `site/js/wardrobe.js`: garment profiles, fabric catalogue, colour palette, material pattern maps and saved-look UI.
@@ -79,8 +92,8 @@ The UI supports save, load, duplicate and delete. There are no accounts or cloud
 - `site/js/stage.js`: dynamic theme lighting and background application.
 - `site/js/look.js`: fabric material parameters, alpha maps and transparency.
 - `site/js/main.js`: applies model, wardrobe and theme changes; rebuilds Christmas attachments after geometry changes.
-- `site/index.html`: Wardrobe Studio and Theme Library interfaces.
+- `site/index.html`: Wardrobe Studio, Theme Library and application toolbar.
 
 ## Validation notes
 
-The browser-side modules are syntax-checked and the catalogue/interface wiring is verified before commit. The user should test garment silhouettes, sheer transparency, theme changes and local save/load in the browser. Hardware-specific rendering and Blender-generated garment topology still require visual testing.
+The browser-side modules are syntax-checked and the catalogue/interface wiring is verified before commit. The user should test the sheer weave, opacity range, garment silhouettes, theme changes and local save/load in the browser. Hardware-specific transparency sorting and garment appearance still require visual testing.

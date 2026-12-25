@@ -33,14 +33,14 @@ py serve.py
 
 The helper creates a self-signed certificate in `out/` using OpenSSL.
 
-## Version 0.2.0-alpha.3 — Wardrobe & Theme Studio
+## Version 0.2.0-alpha.3.1 — Sheer Material & Interface Polish
 
 Alpha.3 adds a modular cosmetic and environment layer:
 
 - Twelve garment silhouette profiles: Triangle, Balconette, Plunge, Full coverage, Bandeau, Sports, Bralette, Sweetheart, Longline, Halter, Racerback, and Demi cup.
 - Thirty-two named fabric colours plus a custom colour picker.
 - Ten fabric finishes: Cotton, Satin, Silk, Velvet, Lace, Mesh, Sheer/transparent, Metallic, Ribbed knit, and Glitter.
-- Adjustable sheer-fabric opacity.
+- Adjustable sheer-fabric opacity with a visible fine-weave pattern, clearer garment trim and improved translucency defaults.
 - Six independent environment themes: Default Studio, Christmas Wonderland, Halloween, Valentine, Summer Escape, and Cyberpunk.
 - Christmas remains available with snow, fur trim, and the animated bell.
 - Saved looks support save, load, duplicate, and delete. Each saved look includes model, complexion, wardrobe, theme, and geometry settings.
@@ -59,6 +59,10 @@ Garment styles use repeatable geometry profiles applied to the existing rigged c
 - `model/build.py` — Blender model-library build command
 - `serve.py` — optional HTTPS development server
 
+## Interface refinement
+
+The support/donation shortcut has been removed. Models, Studio, Wardrobe and Themes are grouped in a clearer responsive toolbar. The sheer material has a visible procedural weave and a 42–92% opacity range.
+
 ## Documentation
 
 - [Model generation](docs/BUILD_MODELS.md)
@@ -75,4 +79,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.3 is an early Wardrobe & Theme Studio preview. JavaScript syntax and repository wiring are checked, but garment silhouettes, sheer transparency, seasonal effects, and saved-look workflows still require hands-on browser testing before a stable release.
+BoobLab 0.2.0-alpha.3.1 refines sheer-fabric rendering and the application interface. The browser modules and repository wiring are syntax-checked, but final visual checks of transparency, garment styles, seasonal effects and saved-look workflows still require hands-on browser testing.
