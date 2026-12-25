@@ -73,8 +73,30 @@ def load_authored_deltas(path: Path):
             "The largest vertex displacement is " + f"{max_distance:.4f} m" +
             ". This is unusually large for a local surface edit; check for accidental whole-object movement."
         )
-    print("Read " + str(changed) + " edited vertices; max displacement " + f"{max_distance * 1000:.2f} mm")
-    return deltas
+    colour_deltas = None
+    base_attributes = base.data.color_attributes
+    authored_attributes = authored.data.color_attributes
+    if len(base_attributes) and len(authored_attributes):
+        base_colour = base_attributes.active_color
+        if base_colour is None:
+            base_colour = next((item for item in base_attributes if item.domain == "POINT"), None)
+        authored_colour = authored_attributes.get(base_colour.name) if base_colour else None
+        if (base_colour is not None and authored_colour is not None
+                and base_colour.domain == "POINT" and authored_colour.domain == "POINT"
+                and len(base_colour.data) == len(base.data.vertices)
+                and len(authored_colour.data) == len(authored.data.vertices)):
+            colour_deltas = []
+            colour_changed = 0
+            for original, painted in zip(base_colour.data, authored_colour.data):
+                delta = tuple(float(painted.color[channel] - original.color[channel]) for channel in range(4))
+                if max(abs(value) for value in delta) > 1e-5:
+                    colour_changed += 1
+                colour_deltas.append(delta)
+            print("Read vertex-colour edits on " + str(colour_changed) + " points.")
+        else:
+            print("No compatible point-domain vertex-colour layer found; colour edits will be skipped.")
+    print("Read " + str(changed) + " sculpted vertices; max displacement " + f"{max_distance * 1000:.2f} mm")
+    return deltas, colour_deltas
 
 def parse_glb(path: Path):
     raw = path.read_bytes()
@@ -163,7 +185,44 @@ def recalculate_normals(positions, triangles, old_normals):
                       else (normal[0]/length, normal[1]/length, normal[2]/length))
     return result
 
-def patch_body(gltf, binary, deltas, label):
+
+def patch_colour_accessor(gltf, binary, accessor_index, colour_deltas, label):
+    accessor = gltf["accessors"][accessor_index]
+    if accessor.get("type") != "VEC4" or accessor.get("count") != len(colour_deltas):
+        raise RuntimeError(label + " vertex-colour accessor does not match the authoring topology.")
+    component_type = accessor.get("componentType")
+    integer_formats = {5121: ("B", 1, 255), 5123: ("H", 2, 65535), 5125: ("I", 4, 4294967295)}
+    if component_type == FLOAT_COMPONENT:
+        fmt, size, maximum = "f", 4, None
+    elif component_type in integer_formats:
+        fmt, size, maximum = integer_formats[component_type]
+    else:
+        raise RuntimeError(label + " uses an unsupported vertex-colour component type.")
+    view = gltf["bufferViews"][accessor["bufferView"]]
+    if view.get("buffer", 0) != 0:
+        raise RuntimeError("Only the embedded GLB buffer is supported.")
+    stride = int(view.get("byteStride", size * 4))
+    start = int(view.get("byteOffset", 0)) + int(accessor.get("byteOffset", 0))
+    normalized = bool(accessor.get("normalized", False))
+    changed = 0
+    for index, delta in enumerate(colour_deltas):
+        offset = start + index * stride
+        raw = struct.unpack_from("<" + fmt * 4, binary, offset)
+        if maximum is not None and normalized:
+            base = [value / maximum for value in raw]
+        else:
+            base = [float(value) for value in raw]
+        result = [max(0.0, min(1.0, base[channel] + delta[channel])) for channel in range(4)]
+        if max(abs(delta[channel]) for channel in range(4)) > 1e-5:
+            changed += 1
+        if maximum is not None and normalized:
+            packed = [int(round(value * maximum)) for value in result]
+        else:
+            packed = result
+        struct.pack_into("<" + fmt * 4, binary, offset, *packed)
+    print("  " + label + ": applied vertex-colour edits to " + str(changed) + " points.")
+
+def patch_body(gltf, binary, deltas, colour_deltas, label):
     body_node = next((node for node in gltf.get("nodes", [])
                       if node.get("name") == "body" and "mesh" in node), None)
     if body_node is None:
@@ -198,6 +257,9 @@ def patch_body(gltf, binary, deltas, label):
     pos_accessor["max"] = [max(v[axis] for v in new_positions) for axis in range(3)]
     nor_accessor["min"] = [min(v[axis] for v in new_normals) for axis in range(3)]
     nor_accessor["max"] = [max(v[axis] for v in new_normals) for axis in range(3)]
+    colour_accessor_index = primitive["attributes"].get("COLOR_0")
+    if colour_deltas is not None and colour_accessor_index is not None:
+        patch_colour_accessor(gltf, binary, colour_accessor_index, colour_deltas, label)
     return len(new_positions)
 
 def write_glb(path, version, chunks, gltf, binary):
@@ -218,13 +280,13 @@ def write_glb(path, version, chunks, gltf, binary):
         output.extend(data)
     path.write_bytes(output)
 
-def process_model(model_id, models_dir, deltas):
+def process_model(model_id, models_dir, deltas, colour_deltas):
     source = models_dir / (model_id + ".glb")
     destination = models_dir / (model_id + "-18plus.glb")
     if not source.is_file():
         raise FileNotFoundError("Missing source model: " + str(source))
     version, chunks, gltf, binary = parse_glb(source)
-    count = patch_body(gltf, binary, deltas, model_id)
+    count = patch_body(gltf, binary, deltas, colour_deltas, model_id)
     write_glb(destination, version, chunks, gltf, binary)
     print("  " + model_id + ": patched " + str(count) +
           " body vertices; preserved all other GLB meshes/materials/nodes.")
@@ -240,10 +302,10 @@ def main():
     print("BoobLab integrated 18+ surface build")
     print("Repository: " + str(root))
     print("Authoring file: " + str(authoring))
-    deltas = load_authored_deltas(authoring)
+    deltas, colour_deltas = load_authored_deltas(authoring)
     for model_id in args.models:
         print("\n=== " + model_id + " ===")
-        process_model(model_id, models_dir, deltas)
+        process_model(model_id, models_dir, deltas, colour_deltas)
     print("\nDone. No separate detail objects were generated.")
     print("Standard GLB files and all non-body GLB data remain untouched.")
 

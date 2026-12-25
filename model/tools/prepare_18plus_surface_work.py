@@ -66,6 +66,20 @@ def main():
     )
     authored["booblab_source_vertex_count"] = len(body.data.vertices)
 
+    # Make the imported point-domain vertex-colour layer active for optional
+    # Vertex Paint edits. The build helper transfers only the colour delta.
+    try:
+        colour_attributes = authored.data.color_attributes
+        if len(colour_attributes):
+            active_index = next(
+                (index for index, attribute in enumerate(colour_attributes)
+                 if attribute.domain == "POINT"),
+                0,
+            )
+            colour_attributes.active_color_index = active_index
+    except (AttributeError, TypeError):
+        pass
+
     # Keep the authoring duplicate visible and hide the original body/outfit.
     for obj in bpy.context.scene.objects:
         obj.hide_set(obj != authored)

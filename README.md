@@ -51,7 +51,7 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 
 - A helper creates an independent body_18plus copy while keeping the Standard Mode body untouched.
 - The user sculpts that duplicate once, preserving vertex count and order.
-- The builder transfers the authored vertex displacement to all four model variants.
+- The builder transfers authored vertex displacement and optional point-domain vertex-colour edits to all four model variants.
 - The builder patches only body positions and normals in each GLB. Clothing, materials, skin weights, rig nodes and all non-body data remain unchanged.
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
