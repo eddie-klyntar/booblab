@@ -2,14 +2,14 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-export const CHRISTMAS = true;
+export let CHRISTMAS = false;
 const TARGET = new THREE.Vector3(0, 0.012, 0.09), CAMERA_RAISE = 0.02, FIT_W = 0.35, FIT_H = 0.25, FOV = 18;
 export const FADE_W = 0.315, FADE_H = 0.143;
 const ZOOM_MAX = 3, ZOOM_EASE = 10;
 const SENSOR_WIDTH = 320;
-const KEY = { color: CHRISTMAS ? 0xffead8 : 0xfff2ea, intensity: 3.0, from: [-1.3, 1.15, 0.98] };
+const KEY = { color: 0xfff2ea, intensity: 3.0, from: [-1.3, 1.15, 0.98] };
 const FILL = { color: 0xdee8ff, intensity: 0.38, from: [0.9, 0.28, 1.0] };
-const RIM = { color: CHRISTMAS ? 0xffd5ae : 0xffded7, intensity: 2.05, from: [1.15, 0.5, -1.05] };
+const RIM = { color: 0xffded7, intensity: 2.05, from: [1.15, 0.5, -1.05] };
 const AMBIENT = { sky: 0xfff4ec, ground: 0xb4767c, intensity: 0.46 };
 const SHADOW = { size: 1024, bias: -0.0004, normalBias: 0.0017, intensity: 0.67, radius: 4 };
 // How finely and how fully the scene is drawn, best first. A device that cannot keep up moves down the list.
@@ -59,9 +59,27 @@ key.shadow.mapSize.set(SHADOW.size, SHADOW.size);
 Object.assign(key.shadow, { bias: SHADOW.bias, normalBias: SHADOW.normalBias, intensity: SHADOW.intensity,
                             radius: SHADOW.radius });
 Object.assign(key.shadow.camera, { left: -0.25, right: 0.25, top: 0.25, bottom: -0.25, near: 0.5, far: 3 });
-light(FILL);
-light(RIM);
-scene.add(new THREE.HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity));
+const fill = light(FILL);
+const rim = light(RIM);
+const hemisphere = new THREE.HemisphereLight(AMBIENT.sky, AMBIENT.ground, AMBIENT.intensity);
+scene.add(hemisphere);
+
+export function setStageTheme(theme) {
+  CHRISTMAS = theme.id === "christmas";
+  key.color.set(theme.lighting.keyColor);
+  key.intensity = theme.lighting.keyIntensity;
+  fill.color.set(theme.lighting.fillColor);
+  fill.intensity = theme.lighting.fillIntensity;
+  rim.color.set(theme.lighting.rimColor);
+  rim.intensity = theme.lighting.rimIntensity;
+  hemisphere.color.set(theme.lighting.skyColor);
+  hemisphere.groundColor.set(theme.lighting.groundColor);
+  hemisphere.intensity = theme.lighting.ambientIntensity;
+  document.documentElement.style.setProperty("--backdrop", theme.background);
+  document.documentElement.style.setProperty("--theme-accent", theme.accent);
+  document.body.dataset.theme = theme.id;
+  document.getElementById("update").hidden = !CHRISTMAS;
+}
 
 let thermal = false;
 function applyQuality() {

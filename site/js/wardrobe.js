@@ -1,0 +1,238 @@
+import * as THREE from "three";
+
+export const BRA_STYLES = [
+  {id:"triangle",name:"Triangle",description:"The original clean triangular cut.",profile:{width:1,depth:1,height:1,topLift:0,centerDip:0,lowerDrop:0},straps:true},
+  {id:"balconette",name:"Balconette",description:"A lower, wider upper edge.",profile:{width:1.04,depth:0.98,height:0.96,topLift:-0.006,centerDip:0,lowerDrop:0.001},straps:true},
+  {id:"plunge",name:"Plunge",description:"A deeper centre neckline.",profile:{width:1.02,depth:1.02,height:0.98,topLift:-0.002,centerDip:0.012,lowerDrop:0},straps:true},
+  {id:"full-coverage",name:"Full coverage",description:"A taller, more enclosed cup profile.",profile:{width:1.02,depth:1.01,height:1.12,topLift:0.012,centerDip:0,lowerDrop:0},straps:true},
+  {id:"bandeau",name:"Bandeau",description:"A strapless, horizontal silhouette.",profile:{width:1.06,depth:0.92,height:0.93,topLift:-0.002,centerDip:0,lowerDrop:0.002},straps:false},
+  {id:"sports",name:"Sports",description:"A compact, supportive cut.",profile:{width:0.96,depth:0.92,height:1.08,topLift:0.010,centerDip:0,lowerDrop:0.003},straps:true},
+  {id:"bralette",name:"Bralette",description:"A soft, relaxed and gently rounded shape.",profile:{width:1.02,depth:0.96,height:1.02,topLift:0.006,centerDip:0.002,lowerDrop:0.004},straps:true},
+  {id:"sweetheart",name:"Sweetheart",description:"A shaped neckline with a gentle centre dip.",profile:{width:1.02,depth:1,height:1.04,topLift:0.006,centerDip:0.008,lowerDrop:0},straps:true},
+  {id:"longline",name:"Longline",description:"An extended lower band silhouette.",profile:{width:1.03,depth:0.98,height:1.02,topLift:0.004,centerDip:0,lowerDrop:0.009},straps:true},
+  {id:"halter",name:"Halter",description:"A higher neckline with a halter-inspired fit.",profile:{width:0.98,depth:1,height:1.10,topLift:0.014,centerDip:0,lowerDrop:0},straps:true},
+  {id:"racerback",name:"Racerback",description:"A higher, more enclosed athletic profile.",profile:{width:0.98,depth:0.94,height:1.12,topLift:0.016,centerDip:0,lowerDrop:0.002},straps:true},
+  {id:"demi",name:"Demi cup",description:"A lower-cut, softly rounded cup.",profile:{width:1.05,depth:1.04,height:0.90,topLift:-0.008,centerDip:0.002,lowerDrop:0},straps:true},
+];
+
+export const FABRICS = [
+  {id:"cotton",name:"Cotton",roughness:0.88,sheen:0.12,opacity:1,metalness:0},
+  {id:"satin",name:"Satin",roughness:0.24,sheen:0.86,opacity:1,metalness:0},
+  {id:"silk",name:"Silk",roughness:0.34,sheen:0.74,opacity:1,metalness:0},
+  {id:"velvet",name:"Velvet",roughness:0.78,sheen:0.94,opacity:1,metalness:0},
+  {id:"lace",name:"Lace",roughness:0.76,sheen:0.28,opacity:0.96,metalness:0,pattern:"lace"},
+  {id:"mesh",name:"Mesh",roughness:0.58,sheen:0.18,opacity:0.76,metalness:0,pattern:"mesh"},
+  {id:"sheer",name:"Sheer / transparent",roughness:0.3,sheen:0.58,opacity:0.38,metalness:0,transparent:true},
+  {id:"metallic",name:"Metallic",roughness:0.2,sheen:0.2,opacity:1,metalness:0.82},
+  {id:"ribbed",name:"Ribbed knit",roughness:0.84,sheen:0.16,opacity:1,metalness:0,pattern:"ribbed"},
+  {id:"glitter",name:"Glitter",roughness:0.32,sheen:0.9,opacity:1,metalness:0.24,pattern:"glitter"},
+];
+
+export const COLOURS = [
+  ["Black","#17151a"],["Soft white","#f2eee9"],["Ivory","#e7d8c6"],["Sand","#c6a889"],
+  ["Red","#bb1835"],["Burgundy","#641b35"],["Cherry","#e12b55"],["Coral","#ed7167"],
+  ["Blush","#e7a5b6"],["Baby pink","#f4c2d2"],["Hot pink","#ed3d9b"],["Lavender","#b9a2df"],
+  ["Lilac","#8d75c4"],["Plum","#633a70"],["Violet","#6944a3"],["Sky blue","#8bc5e8"],
+  ["Teal","#278f91"],["Turquoise","#39c4be"],["Navy","#233a61"],["Royal blue","#315cbd"],
+  ["Mint","#a9d8c2"],["Sage","#8eaa91"],["Emerald","#16765b"],["Olive","#77763c"],
+  ["Mustard","#c79a35"],["Orange","#e67c34"],["Chocolate","#694638"],["Mocha","#98705b"],
+  ["Gold","#c79c45"],["Silver","#aeb5c0"],["Rose gold","#b97978"],["Pearl","#e2dce4"],
+];
+
+export const DEFAULT_WARDROBE = {style:"triangle",fabric:"satin",colour:"#8c0019",opacity:0.38,trim:"#f4e8e8"};
+
+function patternTexture(kind) {
+  const size=256, canvas=document.createElement("canvas");
+  canvas.width=canvas.height=size;
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,size,size);
+  if(kind==="lace"){
+    ctx.strokeStyle="rgba(255,255,255,.92)";ctx.fillStyle="rgba(255,255,255,.46)";ctx.lineWidth=4;
+    for(let y=0;y<size;y+=32)for(let x=0;x<size;x+=32){
+      ctx.beginPath();ctx.arc(x+16,y+16,10,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x+16,y+2);ctx.lineTo(x+30,y+16);ctx.lineTo(x+16,y+30);ctx.lineTo(x+2,y+16);ctx.closePath();ctx.fill();
+    }
+  } else if(kind==="mesh"){
+    ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2;
+    for(let x=-size;x<size*2;x+=14){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+size,size);ctx.stroke();ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-size,size);ctx.stroke();}
+  } else if(kind==="ribbed"){
+    ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=3;
+    for(let x=4;x<size;x+=8){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();}
+  } else {
+    let seed=8123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<800;i++){ctx.fillStyle=`rgba(255,255,255,${0.25+rand()*0.7})`;ctx.beginPath();ctx.arc(rand()*size,rand()*size,0.4+rand()*1.5,0,Math.PI*2);ctx.fill();}
+  }
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+  texture.repeat.set(20,20);
+  return texture;
+}
+
+const originalGeometry = new WeakMap();
+function deformCup(mesh, profile) {
+  if(!originalGeometry.has(mesh)) originalGeometry.set(mesh,mesh.geometry.clone());
+  const source=originalGeometry.get(mesh), geometry=source.clone();
+  const pos=geometry.getAttribute("position"), uv=geometry.getAttribute("uv");
+  if(!uv){geometry.dispose();return;}
+  let minU=Infinity,maxU=-Infinity,minV=Infinity,maxV=-Infinity;
+  for(let i=0;i<uv.count;i++){minU=Math.min(minU,uv.getX(i));maxU=Math.max(maxU,uv.getX(i));minV=Math.min(minV,uv.getY(i));maxV=Math.max(maxV,uv.getY(i));}
+  const box=new THREE.Box3().setFromBufferAttribute(pos), center=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
+  const spanU=Math.max(1e-6,maxU-minU), spanV=Math.max(1e-6,maxV-minV);
+  for(let i=0;i<pos.count;i++){
+    const u=(uv.getX(i)-minU)/spanU, v=(uv.getY(i)-minV)/spanV;
+    const edge=Math.max(0,1-Math.pow((u-.5)/.5,2));
+    const top=Math.pow(v,2)*edge;
+    const low=Math.pow(1-v,2);
+    const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
+    const nx=center.x+(x-center.x)*profile.width;
+    const ny=center.y+(y-center.y)*profile.depth;
+    const nz=center.z+(z-center.z)*profile.height
+      + profile.topLift*top
+      - profile.centerDip*Math.exp(-Math.pow((u-.5)/.17,2))*Math.pow(v,2)
+      - profile.lowerDrop*low;
+    pos.setXYZ(i,nx,ny,nz);
+  }
+  pos.needsUpdate=true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  const previous=mesh.geometry;
+  mesh.geometry=geometry;
+  if(previous!==source) previous.dispose();
+}
+
+export function applyWardrobe(model, config, appearance, materialFor) {
+  const style=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
+  const fabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
+  model.traverse(mesh=>{
+    if(!mesh.isMesh)return;
+    mesh.castShadow=mesh.receiveShadow=true;
+    mesh.frustumCulled=false;
+    const isCup=mesh.name==="cup_left"||mesh.name==="cup_right";
+    const isCloth=["cup_left","cup_right","ties","bands"].includes(mesh.name);
+    if(isCup)deformCup(mesh,style.profile);
+    if(mesh.name==="ties")mesh.visible=style.straps;
+    if(mesh.name==="bands")mesh.visible=true;
+    const previousMaterial=mesh.material;
+    mesh.material=materialFor(mesh,appearance,{
+      ...config,
+      isCloth,
+      fabric,
+      trimColor:config.trim,
+      alphaMap:["lace","mesh"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      bumpMap:["ribbed","glitter"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      opacity:fabric.id==="sheer"?config.opacity:fabric.opacity,
+    });
+    if(previousMaterial && previousMaterial!==mesh.material) {
+      previousMaterial.alphaMap?.dispose();
+      previousMaterial.bumpMap?.dispose();
+      previousMaterial.dispose();
+    }
+  });
+}
+
+function readSaved(){
+  try{return JSON.parse(localStorage.getItem("booblab.savedLooks.v1")??"[]");}
+  catch{return [];}
+}
+function writeSaved(items){localStorage.setItem("booblab.savedLooks.v1",JSON.stringify(items));}
+
+export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot}){
+  const dialog=document.getElementById("wardrobe-card");
+  const open=document.getElementById("wardrobe-open");
+  const close=document.getElementById("wardrobe-close");
+  const styleList=document.getElementById("bra-style-list");
+  const colourList=document.getElementById("colour-list");
+  const fabricList=document.getElementById("fabric-list");
+  const colourInput=document.getElementById("custom-colour");
+  const opacityInput=document.getElementById("sheer-opacity");
+  const opacityRow=document.getElementById("sheer-opacity-row");
+  const savedSelect=document.getElementById("saved-look-list");
+  const savedName=document.getElementById("saved-look-name");
+  const saveButton=document.getElementById("save-look");
+  const duplicateButton=document.getElementById("duplicate-look");
+  const loadButton=document.getElementById("load-look");
+  const deleteButton=document.getElementById("delete-look");
+  let config={...DEFAULT_WARDROBE};
+  let saved=readSaved();
+
+  const changed=()=>onChange({...config});
+  function renderStyles(){
+    styleList.replaceChildren();
+    for(const style of BRA_STYLES){
+      const button=document.createElement("button");button.type="button";button.className="wardrobe-option";
+      button.textContent=style.name;button.setAttribute("aria-pressed",String(config.style===style.id));
+      button.title=style.description;
+      button.addEventListener("click",()=>{config.style=style.id;renderStyles();changed();});
+      styleList.append(button);
+    }
+  }
+  function renderColours(){
+    colourList.replaceChildren();
+    for(const [name,value] of COLOURS){
+      const button=document.createElement("button");button.type="button";button.className="colour-swatch";
+      button.style.setProperty("--swatch",value);button.setAttribute("aria-label",name);
+      button.title=name;button.setAttribute("aria-pressed",String(config.colour.toLowerCase()===value.toLowerCase()));
+      button.addEventListener("click",()=>{config.colour=value;colourInput.value=value;renderColours();changed();});
+      colourList.append(button);
+    }
+  }
+  function renderFabrics(){
+    fabricList.replaceChildren();
+    for(const fabric of FABRICS){
+      const button=document.createElement("button");button.type="button";button.className="fabric-option";
+      button.textContent=fabric.name;button.setAttribute("aria-pressed",String(config.fabric===fabric.id));
+      button.addEventListener("click",()=>{
+        config.fabric=fabric.id;opacityRow.hidden=fabric.id!=="sheer";
+        if(fabric.id==="sheer"&&config.opacity===1)config.opacity=0.38;
+        renderFabrics();changed();
+      });
+      fabricList.append(button);
+    }
+    opacityRow.hidden=config.fabric!=="sheer";
+    opacityInput.value=String(config.opacity);
+    document.getElementById("sheer-opacity-value").textContent=`${Math.round(config.opacity*100)}%`;
+  }
+  function updateSavedActions(){
+    const has=saved.some(item=>item.id===savedSelect.value);
+    deleteButton.disabled=!has;loadButton.disabled=!has;duplicateButton.disabled=!has;
+  }
+  function refreshSaved(selectedId=""){
+    saved=readSaved();savedSelect.replaceChildren();
+    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a saved look";savedSelect.append(placeholder);
+    for(const item of saved){const option=document.createElement("option");option.value=item.id;option.textContent=item.name;savedSelect.append(option);}
+    savedSelect.value=selectedId;
+    updateSavedActions();
+  }
+  open.addEventListener("click",()=>dialog.showModal());
+  close.addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+  colourInput.addEventListener("input",()=>{config.colour=colourInput.value;renderColours();changed();});
+  opacityInput.addEventListener("input",()=>{config.opacity=Number(opacityInput.value);document.getElementById("sheer-opacity-value").textContent=`${Math.round(config.opacity*100)}%`;changed();});
+  saveButton.addEventListener("click",()=>{
+    const name=savedName.value.trim();if(!name){savedName.focus();return;}
+    saved.unshift({id:crypto.randomUUID(),name,snapshot:getSnapshot()});
+    saved=saved.slice(0,40);writeSaved(saved);refreshSaved(saved[0].id);
+  });
+  duplicateButton.addEventListener("click",()=>{
+    const item=saved.find(x=>x.id===savedSelect.value);if(!item)return;
+    const name=savedName.value.trim()||`${item.name} copy`;
+    saved.unshift({id:crypto.randomUUID(),name,snapshot:structuredClone(item.snapshot)});
+    writeSaved(saved);refreshSaved(saved[0].id);
+  });
+  loadButton.addEventListener("click",async()=>{
+    const item=saved.find(x=>x.id===savedSelect.value);if(!item)return;
+    await onLoadSnapshot(item.snapshot);dialog.close();
+  });
+  deleteButton.addEventListener("click",()=>{
+    saved=saved.filter(x=>x.id!==savedSelect.value);writeSaved(saved);refreshSaved();
+  });
+  savedSelect.addEventListener("change",()=>{
+    updateSavedActions();
+  });
+  renderStyles();renderColours();renderFabrics();refreshSaved();
+  return {
+    getConfig:()=>({...config}),
+    setConfig(next){config={...DEFAULT_WARDROBE,...next};colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();changed();},
+  };
+}

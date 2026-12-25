@@ -148,5 +148,12 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
       selectedAppearanceId = id;
       renderAppearances();
     },
+    setGeometry(values) {
+      for (const name of geometryFields) {
+        const input = geometryControls.querySelector(`[data-geometry="${name}"]`);
+        if (input && values[name] !== undefined) input.value = String(values[name]);
+      }
+      updateGeometryReadouts();
+    },
   };
 }

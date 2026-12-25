@@ -2,7 +2,7 @@
 
 An interactive, browser-based 3D soft-body physics simulator featuring a multi-model library of fictional adult forms.
 
-BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. The original implementation and attribution are retained as the technical foundation while the model system is expanded.
+BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original source attribution and required license notices are retained.
 
 ## Current baseline
 
@@ -12,9 +12,8 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. The original 
 - Shared left/right spring simulation with per-model frequency, damping, and contact-radius profiles
 - Mouse, touch, and device-motion input
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
-- Runtime controls for additional size, width, projection, spacing, and fullness adjustments
-- Five appearance presets independent of geometry
-- Local static-server workflow; the shared counter service is optional
+- Runtime controls for additional geometry adjustments
+- Five complexion presets independent of geometry
 
 ## Run locally
 
@@ -32,35 +31,39 @@ For device-motion testing over a trusted local network, use the HTTPS helper:
 py serve.py
 ```
 
-The helper creates a self-signed certificate in `out/` using OpenSSL. Device-motion permission and secure-context requirements vary by browser.
+The helper creates a self-signed certificate in `out/` using OpenSSL.
 
-## Version 0.2.0-alpha.2
+## Version 0.2.0-alpha.3 — Wardrobe & Theme Studio
 
-The alpha.2 model-library update includes:
+Alpha.3 adds a modular cosmetic and environment layer:
 
-- Distinct skinned geometry assets for Classic, Petite, Fuller, and Wide-set.
-- Geometry presets with independent size, width, projection, vertical, spacing, fullness, and shape-family parameters.
-- Live runtime fine-tuning controls for size, width, projection, spacing, and fullness.
-- Separate complexion presets that do not alter model proportions.
-- Per-model spring frequency, damping, and contact-radius profiles.
-- Safe model switching with rig-state resets and GPU-resource cleanup.
+- Twelve garment silhouette profiles: Triangle, Balconette, Plunge, Full coverage, Bandeau, Sports, Bralette, Sweetheart, Longline, Halter, Racerback, and Demi cup.
+- Thirty-two named fabric colours plus a custom colour picker.
+- Ten fabric finishes: Cotton, Satin, Silk, Velvet, Lace, Mesh, Sheer/transparent, Metallic, Ribbed knit, and Glitter.
+- Adjustable sheer-fabric opacity.
+- Six independent environment themes: Default Studio, Christmas Wonderland, Halloween, Valentine, Summer Escape, and Cyberpunk.
+- Christmas remains available with snow, fur trim, and the animated bell.
+- Saved looks support save, load, duplicate, and delete. Each saved look includes model, complexion, wardrobe, theme, and geometry settings.
+- Saved looks remain in local browser storage; there are no accounts or cloud uploads.
 
-The Classic asset preserves the original reference model. The other checked-in assets have distinct baked vertex geometry and retain the same five-bone rig contract.
+Garment styles use repeatable geometry profiles applied to the existing rigged cup meshes. Fabrics, colours, themes, lighting, and geometry are independent settings.
 
 ## Project structure
 
 - `site/` — browser application and static assets
-- `site/js/` — Three.js scene, physics, input, rendering, audio, and UI
+- `site/js/` — Three.js scene, physics, input, rendering, audio, UI, wardrobe and theme systems
 - `site/data/models.json` — browser-readable model and appearance catalogue
-- `site/models/` — distinct rigged GLB assets
+- `site/models/` — distinct rigged GLB model assets
 - `model/booblab/presets.py` — canonical model and appearance definitions
 - `model/booboink/` — procedural signed-distance-field body, clothing, appearance, and rig modules
 - `model/build.py` — Blender model-library build command
 - `serve.py` — optional HTTPS development server
 
-## Regenerating the model library
+## Documentation
 
-See [docs/BUILD_MODELS.md](docs/BUILD_MODELS.md) for Blender and OpenVDB requirements and commands to regenerate one preset or the entire library.
+- [Model generation](docs/BUILD_MODELS.md)
+- [Wardrobe, fabrics, themes and saved looks](docs/WARDROBE_THEMES.md)
+- [Version 0.2 roadmap](docs/VERSION_0.2.md)
 
 ## Attribution and licensing
 
@@ -72,4 +75,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.2 is an early multi-model preview. The repository-side JavaScript syntax, catalogue and GLB structure have been checked, but browser interaction and the Blender regeneration command still require local testing before a stable release.
+BoobLab 0.2.0-alpha.3 is an early Wardrobe & Theme Studio preview. JavaScript syntax and repository wiring are checked, but garment silhouettes, sheer transparency, seasonal effects, and saved-look workflows still require hands-on browser testing before a stable release.

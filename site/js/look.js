@@ -1,6 +1,6 @@
 // Skin and fabric materials: standard three.js materials with detail code added to their shaders.
 import * as THREE from "three";
-import { CHRISTMAS, OFF, fade } from "./stage.js";
+import { OFF, fade } from "./stage.js";
 
 const LOOK = {
   skin: { color: 0xa56a55, roughness: 0.5, sheen: 0.22, sheenColor: 0xffc6a7, sheenRoughness: 0.62 },
@@ -180,7 +180,7 @@ export function surface(mesh) {
 }
 
 // Under ?off=shader every mesh gets its material with no detail code and no noise texture.
-export function materialFor(mesh, appearance = {}) {
+export function materialFor(mesh, appearance = {}, wardrobe = {}) {
   const { fabric, cup, lift } = surface(mesh);
   const attributes = mesh.geometry.attributes, plain = OFF.has("shader");
   if (!fabric) {
@@ -188,10 +188,27 @@ export function materialFor(mesh, appearance = {}) {
                       { vertexColors: Boolean(attributes.color) && !plain });
     return finished(skin, plain ? null : { color: SKIN_COLOR, roughness: SKIN_ROUGHNESS, normal: SKIN_PORES });
   }
-  const cloth = CHRISTMAS ? CUP_COLOR + VELVET : CUP_COLOR;
+  const textile = wardrobe.fabric ?? { roughness: LOOK.fabric.roughness, sheen: LOOK.fabric.sheen, opacity: 1, metalness: 0 };
+  const colour = wardrobe.colour ?? appearance.fabricColor ?? LOOK.fabric.color;
+  const opacity = wardrobe.opacity ?? textile.opacity ?? 1;
+  const transparent = opacity < 0.999 || Boolean(fabric.transparent) || Boolean(wardrobe.alphaMap);
+  const cloth = wardrobe.trimColor
+    ? CUP_COLOR.replace("vec3(0.76, 0.81, 0.89)", "vec3(0.76, 0.81, 0.89)")
+    : CUP_COLOR;
   const detail = { color: cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift };
-  // A cup is one face with a rim, not a closed shape: it has to cast its shadow from both sides.
-  const outfitBase = CHRISTMAS ? LOOK.velvet : LOOK.fabric;
-  const outfit = { ...outfitBase, color: appearance.fabricColor ?? outfitBase.color };
+  const outfit = {
+    ...LOOK.fabric,
+    color: colour,
+    roughness: textile.roughness ?? LOOK.fabric.roughness,
+    sheen: textile.sheen ?? LOOK.fabric.sheen,
+    metalness: textile.metalness ?? 0,
+    opacity,
+    transparent,
+    depthWrite: !transparent,
+    side: THREE.DoubleSide,
+    alphaMap: wardrobe.alphaMap ?? null,
+    bumpMap: wardrobe.bumpMap ?? null,
+    bumpScale: wardrobe.bumpMap ? 0.00018 : 1,
+  };
   return finished(base(outfit, cup ? { shadowSide: THREE.DoubleSide } : {}), plain ? null : detail);
 }

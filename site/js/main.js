@@ -5,11 +5,13 @@ import { countFrame, loadFailed, showLoading } from "./hud.js";
 import { dragging } from "./input.js";
 import { materialFor } from "./look.js";
 import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js";
-import { CHRISTMAS, OFF, camera, easeZoom, renderer, scene } from "./stage.js";
+import { OFF, camera, easeZoom, renderer, scene, setStageTheme } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
 import { playBoink, ringBell } from "./sound.js";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
+import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js";
+import { getTheme, mountThemeGallery } from "./themes.js";
 
 const MAX_FRAME_S = 0.05, HAPTIC_MS = 12;
 const loader = new GLTFLoader();
@@ -18,6 +20,12 @@ let currentModel = null;
 let currentEntry = null;
 let currentAppearance = null;
 let gallery = null;
+let wardrobePanel = null;
+let themeGallery = null;
+let currentWardrobe = { ...DEFAULT_WARDROBE };
+let currentTheme = getTheme("studio");
+let currentGeometry = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1 };
+let modelCatalogue = null;
 let loadSequence = 0;
 
 function disposeTree(root) {
@@ -44,34 +52,67 @@ function clearOrnaments() {
   if (ornaments.parent) ornaments.parent.remove(ornaments);
 }
 
-function paletteFor(entry, appearance) {
-  return {
-    skinColor: appearance?.skinColor,
-    fabricColor: entry?.fabricColor,
-  };
+function rebuildThemeEffects(model = currentModel) {
+  clearOrnaments();
+  if (model && currentTheme.decoration === "christmas") {
+    dress(model);
+    if (!OFF.has("snow")) startSnow(model, ornaments);
+    scene.add(ornaments);
+  }
+}
+
+function refreshModelMaterials(model = currentModel) {
+  if (!model) return;
+  modes?.resetModel();
+  applyWardrobe(model, currentWardrobe, currentAppearance, materialFor);
+  modes?.enableLooks(model);
+  rebuildThemeEffects(model);
 }
 
 function applyAppearance(appearance) {
   currentAppearance = appearance;
-  if (!currentModel) return true;
-
-  // Return meshes from a Studio filter to their base materials before replacing those materials.
-  modes?.resetModel();
-  const replaced = [];
-  currentModel.traverse(object => {
-    if (!object.isMesh) return;
-    const previous = object.material;
-    object.material = materialFor(object, paletteFor(currentEntry, currentAppearance));
-    replaced.push(previous);
-  });
-  for (const material of replaced) {
-    const list = Array.isArray(material) ? material : material ? [material] : [];
-    for (const item of list) item.dispose();
-  }
-  modes?.enableLooks(currentModel);
+  refreshModelMaterials();
   return true;
 }
 
+function applyTheme(theme) {
+  currentTheme = theme;
+  setStageTheme(theme);
+  themeGallery?.setSelected(theme.id);
+  rebuildThemeEffects();
+  return true;
+}
+
+function getLookSnapshot() {
+  return {
+    modelId: currentEntry?.id ?? modelCatalogue?.models?.[0]?.id,
+    appearanceId: currentAppearance?.id ?? modelCatalogue?.appearances?.[0]?.id,
+    wardrobe: { ...currentWardrobe },
+    themeId: currentTheme.id,
+    geometry: { ...currentGeometry },
+  };
+}
+
+async function loadLookSnapshot(snapshot) {
+  if (!snapshot) return;
+  const entry = modelCatalogue.models.find(item => item.id === snapshot.modelId);
+  if (entry && entry.id !== currentEntry?.id) {
+    const loaded = await switchModel(entry);
+    if (!loaded) return;
+  }
+  const appearance = modelCatalogue.appearances.find(item => item.id === snapshot.appearanceId);
+  if (appearance) {
+    applyAppearance(appearance);
+    gallery?.setSelectedAppearance(appearance.id);
+  }
+  if (snapshot.wardrobe) wardrobePanel?.setConfig(snapshot.wardrobe);
+  if (snapshot.geometry) {
+    currentGeometry = { ...currentGeometry, ...snapshot.geometry };
+    setGeometrySettings(currentGeometry);
+    gallery?.setGeometry(currentGeometry);
+  }
+  applyTheme(getTheme(snapshot.themeId));
+}
 function switchModel(entry) {
   const ticket = ++loadSequence;
   showLoading(0);
@@ -85,26 +126,15 @@ function switchModel(entry) {
 
       const next = gltf.scene;
       try {
-        next.traverse(object => {
-          if (!object.isMesh) return;
-          object.material = materialFor(object, paletteFor(entry, currentAppearance));
-          object.castShadow = object.receiveShadow = true;
-          object.frustumCulled = false;
-        });
         next.updateMatrixWorld(true);
         attach(next, entry);
-
-        clearOrnaments();
-        if (CHRISTMAS) {
-          dress(next);
-          if (!OFF.has("snow")) startSnow(next, ornaments);
-          scene.add(ornaments);
-        }
+        applyWardrobe(next, currentWardrobe, currentAppearance, materialFor);
 
         scene.add(next);
         const previous = currentModel;
         currentModel = next;
         currentEntry = entry;
+        rebuildThemeEffects(next);
         if (modes) {
           modes.enableLooks(next);
         } else {
@@ -166,12 +196,26 @@ onJiggle(() => {
 
 async function start() {
   const catalogue = await loadModelCatalogue();
+  modelCatalogue = catalogue;
   currentAppearance = catalogue.appearances[0];
   gallery = mountModelGallery(catalogue, {
     onSelectModel: switchModel,
     onSelectAppearance: applyAppearance,
-    onGeometryChange: setGeometrySettings,
+    onGeometryChange: values => {
+      currentGeometry = { ...values };
+      setGeometrySettings(currentGeometry);
+    },
   });
+  wardrobePanel = mountWardrobe({
+    onChange: config => {
+      currentWardrobe = { ...config };
+      refreshModelMaterials();
+    },
+    getSnapshot: getLookSnapshot,
+    onLoadSnapshot: loadLookSnapshot,
+  });
+  themeGallery = mountThemeGallery(applyTheme);
+  applyTheme(currentTheme);
   const first = catalogue.models[0];
   const loaded = await switchModel(first);
   if (!loaded) throw new Error(`The default model could not be loaded: ${first.asset}`);

@@ -40,10 +40,12 @@
   #name { position: fixed; top: 0.75rem; left: 0.75rem; pointer-events: none; }
   #models { position: fixed; top: 3.125rem; left: 0.75rem; }
   #look { position: fixed; top: 5.375rem; left: 0.75rem; }
+  #wardrobe-open { position: fixed; top: 7.625rem; left: 0.75rem; }
+  #themes-open { position: fixed; top: 9.875rem; left: 0.75rem; }
   #look:disabled { visibility: hidden; }
   /* The update label: a paper tag with a point and a hole at its left end, hung under the look button. It
      swings a little about the hole. */
-  #update { position: fixed; top: 8.125rem; left: 0.625rem; padding: 0.3125rem 0.75rem 0.3125rem 1.25rem;
+  #update { position: fixed; top: 12.125rem; left: 0.625rem; padding: 0.3125rem 0.75rem 0.3125rem 1.25rem;
             background: #b3243a; color: #fff1e8; font: 700 0.75rem system-ui, sans-serif; letter-spacing: 0.03em;
             clip-path: polygon(0.75rem 0, 100% 0, 100% 100%, 0.75rem 100%, 0 50%); transform: rotate(-6deg);
             transform-origin: 0.72rem center; animation: sway 2.6s ease-in-out infinite alternate;
@@ -78,6 +80,29 @@
            border: 1px solid #ffffff2e; border-radius: 1.25rem; outline: 0; background: #2a1420a6; color: #e6dcea;
            font: 0.875rem/1.5 system-ui, sans-serif; }
   #sheet h1 { margin: 0 0 0.375rem; font-size: 1.125rem; font-weight: 600; }
+
+
+  body[data-theme="halloween"]::after,body[data-theme="summer"]::after,body[data-theme="valentine"]::after,
+  body[data-theme="cyberpunk"]::after { content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22; }
+  body[data-theme="halloween"]::after {
+    background-image:radial-gradient(circle at 18% 22%,#ffb35a 0 1px,transparent 3px),
+      radial-gradient(circle at 72% 68%,#cf7aff 0 1px,transparent 3px),radial-gradient(circle at 48% 82%,#ff8745 0 1px,transparent 3px);
+    background-size:190px 210px,250px 230px,290px 280px;animation:theme-drift 24s linear infinite;
+  }
+  body[data-theme="valentine"]::after { content:"♥     ♡      ♥       ♡";color:#ffd4e1;font-size:clamp(1.2rem,4vw,3rem);
+    letter-spacing:2rem;text-shadow:0 0 1.2rem #f36f9a;opacity:.12;animation:theme-drift 30s linear infinite; }
+  body[data-theme="summer"]::after {
+    background-image:radial-gradient(circle at 22% 30%,#fff5bf 0 1px,transparent 3px),
+      radial-gradient(circle at 75% 62%,#8df8ef 0 1px,transparent 3px);
+    background-size:180px 170px,230px 210px;opacity:.28;animation:theme-drift 32s linear infinite;
+  }
+  body[data-theme="cyberpunk"]::after {
+    background-image:linear-gradient(#ff58d318 1px,transparent 1px),linear-gradient(90deg,#50bffb18 1px,transparent 1px);
+    background-size:38px 38px,38px 38px;opacity:.35;
+    mask-image:linear-gradient(transparent,black 30%,black 80%,transparent);
+  }
+  @keyframes theme-drift { from { transform:translate3d(0,-1.5rem,0); } to { transform:translate3d(0,1.5rem,0); } }
+  @media(prefers-reduced-motion:reduce) { body[data-theme]::after { animation:none; } }
 
   #models-card { box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0;
                  padding: 1rem; border: 0; overflow-y: auto; background: #18091259;
@@ -115,6 +140,51 @@
   #geometry-actions { display: flex; justify-content: flex-end; margin-top: 0.65rem; }
   @media (max-width: 24rem) { #geometry-controls { grid-template-columns: 1fr; } }
 
+
+  #wardrobe-card,#themes-card { box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;
+    padding:1rem;border:0;overflow-y:auto;background:#18091259;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px); }
+  #wardrobe-card[open],#themes-card[open] { display:flex; }
+  #wardrobe-card::backdrop,#themes-card::backdrop { background:none; }
+  #wardrobe-sheet,#themes-sheet { box-sizing:border-box;width:100%;max-width:48em;max-height:92dvh;overflow-y:auto;
+    margin:auto;padding:1.125rem 1.375rem;border:1px solid #ffffff2e;border-radius:1.25rem;
+    background:#24141fee;color:#e6dcea;font:0.875rem/1.5 system-ui,sans-serif; }
+  #wardrobe-sheet h1,#themes-sheet h1 { margin:0 0 .35rem;font-size:1.15rem;font-weight:650; }
+  #wardrobe-sheet h2,#themes-sheet h2 { margin:1.1rem 0 .5rem;color:#c5b5c7;font-size:.73rem;
+    letter-spacing:.08em;text-transform:uppercase; }
+  #wardrobe-sheet p,#themes-sheet p { margin:0 0 .65rem;color:#b9aec6; }
+  #bra-style-list { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem; }
+  .wardrobe-option,.fabric-option { min-height:2.4rem;padding:.5rem .65rem;border:1px solid #ffffff24;border-radius:.65rem;
+    background:#ffffff0b;color:#e6dcea;font:inherit;text-align:center; }
+  .wardrobe-option[aria-pressed="true"],.fabric-option[aria-pressed="true"] { border-color:#efb5cd;background:#ffffff20; }
+  #colour-list { display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.5rem; }
+  .colour-swatch { display:grid;place-items:center;aspect-ratio:1;border:1px solid #ffffff45;border-radius:50%;
+    background:var(--swatch);min-width:0; }
+  .colour-swatch[aria-pressed="true"] { outline:2px solid #fff;outline-offset:3px; }
+  #colour-tools { display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:.7rem; }
+  #custom-colour { width:2.5rem;height:2.25rem;padding:0;border:1px solid #ffffff55;border-radius:.5rem;background:transparent; }
+  #fabric-list { display:flex;flex-wrap:wrap;gap:.45rem; }
+  #sheer-opacity-row { display:grid;grid-template-columns:1fr auto;gap:.25rem .75rem;align-items:center;margin-top:.65rem; }
+  #sheer-opacity-row input { grid-column:1/-1;width:100%;accent-color:#e8a7bd; }
+  #saved-look-tools { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem; }
+  #saved-look-name,#saved-look-list { box-sizing:border-box;min-width:0;width:100%;padding:.55rem .65rem;border:1px solid #ffffff2a;
+    border-radius:.6rem;background:#1a101a;color:#eee;font:inherit; }
+  #saved-look-actions { display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem; }
+  #saved-look-actions button:disabled { opacity:.4; }
+  #wardrobe-close-row,#themes-close-row { display:flex;justify-content:flex-end;margin-top:1rem; }
+  #theme-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem; }
+  .theme-option { display:grid;grid-template-columns:3.75rem minmax(0,1fr);grid-template-rows:auto auto;
+    gap:.15rem .7rem;align-items:center;padding:.65rem;border:1px solid #ffffff28;border-radius:.75rem;
+    background:#ffffff0b;color:#e6dcea;font:inherit;text-align:left; }
+  .theme-option[aria-pressed="true"] { border-color:#efb5cd;background:#ffffff1a; }
+  .theme-swatch { grid-row:1/3;width:3.75rem;height:3rem;border:1px solid #ffffff24;border-radius:.45rem; }
+  .theme-option strong { font-size:.85rem; }
+  .theme-option span:last-child { color:#b9aec6;font-size:.7rem; }
+  @media(max-width:34rem) {
+    #bra-style-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #colour-list { grid-template-columns:repeat(8,minmax(0,1fr));gap:.38rem; }
+    #theme-list { grid-template-columns:1fr; }
+  }
+
   #models-actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
   @media (max-width: 24rem) { #model-list { grid-template-columns: 1fr; } }
 
@@ -141,8 +211,8 @@
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=3", "./js/look.js": "./js/look.js?v=3",
-               "./js/physics.js": "./js/physics.js?v=3", "./js/stage.js": "./js/stage.js?v=3" } }
+               "./js/input.js": "./js/input.js?v=3", "./js/look.js": "./js/look.js?v=4",
+               "./js/physics.js": "./js/physics.js?v=3", "./js/stage.js": "./js/stage.js?v=4", "./js/models.js": "./js/models.js?v=4", "./js/wardrobe.js": "./js/wardrobe.js?v=4", "./js/themes.js": "./js/themes.js?v=4" } }
 </script>
 </head>
 <body>
@@ -150,6 +220,8 @@
 <div id="name" class="chip">BoobLab</div>
 <button id="models" class="chip">Models · Classic</button>
 <button id="look" class="chip" disabled><span aria-live="polite">Studio</span></button>
+<button id="wardrobe-open" class="chip">Wardrobe</button>
+<button id="themes-open" class="chip">Themes</button>
 <div id="update" hidden>Christmas Update!</div>
 <div id="boinks" class="tag" hidden><b></b>boinks</div>
 <div id="jiggles" class="tag" hidden><b></b>jiggles</div>
@@ -173,7 +245,7 @@
 <div id="links">
 <button id="privacy" class="chip">Privacy</button>
 <a id="github" class="chip" href="https://github.com/eddie-klyntar/booblab" target="_blank" rel="noopener noreferrer"
-   aria-label="View Booboink source on GitHub (opens in a new tab)" title="View source on GitHub">
+   aria-label="View BoobLab source on GitHub (opens in a new tab)" title="View BoobLab source on GitHub">
   <img src="github.svg" alt="" width="16" height="16">
 </a>
 <a id="coffee" class="chip" href="https://buymeacoffee.com/SlimeCodex" target="_blank" rel="noopener noreferrer"
@@ -192,7 +264,7 @@
 <p>An interactive 3D soft-body physics playground featuring fictional adult models, customizable proportions and appearance presets.</p>
 <p>BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original attribution is preserved in this repository.</p>
 <h2>Privacy</h2>
-<p>No accounts, cookies or ads, and nothing that tracks you. Nothing is saved on your device.</p>
+<p>No accounts, cookies or ads. Saved looks are stored locally in your browser and can be deleted in Wardrobe Studio.</p>
 <p class="shared">Motion and touch stay on your device. The page sends only counts (your boinks, how many by finger
 or hard, and your jiggles), with no ID, and keeps one connection open for the live totals.</p>
 <p class="shared">The site keeps totals only, nothing about any one visitor: boinks, jiggles and page opens per day,
@@ -206,7 +278,7 @@ in memory while the page is open and a minute or two after, never on disk.</p>
 the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. The support link belongs to the original project creator. Neither opens unless tapped.</p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.2</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.3</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -235,6 +307,46 @@ the page resets both counters.</p>
     <div id="models-actions"><button id="models-close" class="chip">Done</button></div>
   </div>
 </dialog>
+
+<dialog id="wardrobe-card">
+  <div id="wardrobe-sheet" tabindex="-1">
+    <h1>Wardrobe Studio</h1>
+    <p>Mix garment cuts, fabric finishes and colours independently. Sheer fabric has an adjustable opacity setting.</p>
+    <h2>Bra style · 12 silhouettes</h2>
+    <div id="bra-style-list" aria-label="Bra styles"></div>
+    <h2>Colour library · 32 colours</h2>
+    <div id="colour-list" aria-label="Fabric colours"></div>
+    <div id="colour-tools">
+      <label for="custom-colour">Custom colour</label>
+      <input id="custom-colour" type="color" value="#8c0019">
+    </div>
+    <h2>Fabric and finish</h2>
+    <div id="fabric-list" aria-label="Fabric and material presets"></div>
+    <label id="sheer-opacity-row" hidden><span>Sheer fabric opacity</span><output id="sheer-opacity-value">38%</output>
+      <input id="sheer-opacity" type="range" min="0.10" max="0.95" step="0.01" value="0.38"></label>
+    <h2>Saved looks · stored on this device</h2>
+    <div id="saved-look-tools">
+      <input id="saved-look-name" type="text" maxlength="32" placeholder="Name this look">
+      <select id="saved-look-list"><option value="">Choose a saved look</option></select>
+    </div>
+    <div id="saved-look-actions">
+      <button id="save-look" class="chip">Save look</button>
+      <button id="load-look" class="chip" disabled>Load</button>
+      <button id="duplicate-look" class="chip" disabled>Duplicate</button>
+      <button id="delete-look" class="chip" disabled>Delete</button>
+    </div>
+    <div id="wardrobe-close-row"><button id="wardrobe-close" class="chip">Done</button></div>
+  </div>
+</dialog>
+
+<dialog id="themes-card">
+  <div id="themes-sheet" tabindex="-1">
+    <h1>Theme Library</h1>
+    <p>Change the environment and lighting without changing the model or its outfit.</p>
+    <div id="theme-list" aria-label="Environment themes"></div>
+    <div id="themes-close-row"><button id="themes-close" class="chip">Done</button></div>
+  </div>
+</dialog>
 <script>
   // A phone or tablet shows no console. If one of the page's own files fails before the figure is there, the
   // reason goes in the hint line. A file from elsewhere that a blocker stops is not the page failing.
@@ -248,6 +360,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/main.js?v=3"></script>
+<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>
