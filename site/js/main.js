@@ -34,6 +34,10 @@ function syncAdultDetailsButton() {
   adultDetailsButton.textContent = "18+ Details: " + (adultDetailsEnabled ? "On" : "Off");
   adultDetailsButton.setAttribute("aria-pressed", String(adultDetailsEnabled));
   adultDetailsButton.disabled = !currentEntry;
+  const seeThrough = ["sheer", "mesh", "lace"].includes(currentWardrobe.fabric);
+  adultDetailsButton.title = adultDetailsEnabled && !seeThrough
+    ? "Details are beneath the garment and covered by opaque fabric. Choose Sheer, Mesh or Lace to reveal them through the wardrobe."
+    : "Toggle optional detail meshes. Standard Mode remains unchanged.";
 }
 
 function disposeTree(root) {

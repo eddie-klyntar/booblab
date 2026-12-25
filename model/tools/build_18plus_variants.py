@@ -232,6 +232,19 @@ def process_model(model_id, models_dir, args):
     if body is None or armature is None:
         raise RuntimeError(source.name + " does not contain the expected body mesh and rig armature.")
 
+    # Blender's importer may create a second datablock named fabric.001 for
+    # the cups. Reuse the canonical fabric datablock so exported variants stay
+    # consistent with the wardrobe and Studio material classifiers.
+    canonical_fabric = bpy.data.materials.get("fabric")
+    if canonical_fabric is None:
+        raise RuntimeError(source.name + " is missing the canonical fabric material.")
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH" or obj.name not in {"cup_left", "cup_right", "bands", "ties"}:
+            continue
+        for slot in obj.material_slots:
+            if slot.material and slot.material.name.startswith("fabric"):
+                slot.material = canonical_fabric
+
     depsgraph = bpy.context.evaluated_depsgraph_get()
     areola_material = make_material("adult_areola_material", (0.30, 0.13, 0.14, 1.0))
     nipple_material = make_material("adult_nipple_material", (0.34, 0.16, 0.16, 1.0))

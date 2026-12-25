@@ -173,9 +173,16 @@ function base(look, more) {
 }
 
 // Keep the exported fabric name in Studio so the other looks can use the same depth offsets.
+const GARMENT_MESHES = new Set(["cup_left", "cup_right", "bands", "ties"]);
+
 export function surface(mesh) {
-  if (mesh.material.name !== "fabric") return { fabric: false, cup: false, lift: 0 };
-  const cup = Boolean(mesh.geometry.attributes.color);
+  // Blender's glTF exporter can duplicate a shared material as "fabric.001".
+  // Mesh identity is authoritative: wardrobe and Studio shading must not depend
+  // on a fragile material datablock name.
+  const fabric = GARMENT_MESHES.has(mesh.name) || mesh.material?.name?.startsWith("fabric");
+  if (!fabric) return { fabric: false, cup: false, lift: 0 };
+  const cup = mesh.name === "cup_left" || mesh.name === "cup_right"
+    || Boolean(mesh.geometry.attributes.color);
   return { fabric: true, cup, lift: cup ? CUP_LIFT : mesh.name === "bands" ? BAND_LIFT : CORD_LIFT };
 }
 

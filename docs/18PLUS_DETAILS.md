@@ -4,7 +4,7 @@ BoobLab keeps its existing standard GLBs unchanged. The optional detail presenta
 
 ## What the generator does
 
-The script at model/tools/build_18plus_variants.py imports the four existing files in site/models/, finds the existing rig, body, tip_L, and tip_R, and adds separate surface-detail meshes. The meshes are weighted to the existing tip bones, so they follow the current soft-body rig rather than introducing new bones or changing the main body mesh.
+The script at model/tools/build_18plus_variants.py imports the four existing files in site/models/, finds the existing rig, body, tip_L, and tip_R, and adds separate surface-detail meshes. The meshes are weighted to the existing tip bones, so they follow the current soft-body rig rather than introducing new bones or changing the main body mesh. The runtime identifies garment meshes by their object roles, not by exact material datablock names, because Blender may export duplicate names such as fabric.001. Optional body details remain beneath opaque garments and are revealed only by the Sheer, Mesh, or Lace wardrobe finishes.
 
 The generated files are separate siblings:
 

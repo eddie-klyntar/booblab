@@ -119,9 +119,13 @@ export function applyWardrobe(model, config, appearance, materialFor) {
     mesh.frustumCulled=false;
     const isCup=mesh.name==="cup_left"||mesh.name==="cup_right";
     const isCloth=["cup_left","cup_right","ties","bands"].includes(mesh.name);
+    const isAdultDetail=mesh.name.startsWith("adult_areola_")||mesh.name.startsWith("adult_nipple_");
     if(isCup)deformCup(mesh,style.profile);
     if(mesh.name==="ties")mesh.visible=style.straps;
     if(mesh.name==="bands")mesh.visible=true;
+    // Optional body details sit underneath the garment. Opaque fabrics should
+    // cover them naturally; transparent/mesh/lace fabrics can reveal them.
+    if(isAdultDetail)mesh.visible=["sheer","mesh","lace"].includes(fabric.id);
     const previousMaterial=mesh.material;
     mesh.material=materialFor(mesh,appearance,{
       ...config,
