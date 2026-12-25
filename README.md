@@ -51,7 +51,7 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 
 - A helper creates an independent body_18plus copy while keeping the Standard Mode body untouched.
 - The user sculpts that duplicate once, preserving vertex count and order.
-- The builder transfers authored vertex displacement and optional point-domain vertex-colour edits to all four model variants.
+- The builder transfers authored vertex displacement to all four model variants. Original body vertex colours are preserved; Vertex Paint edits from the authoring file are intentionally ignored.
 - The builder patches only body positions and normals in each GLB. Clothing, materials, skin weights, rig nodes and all non-body data remain unchanged.
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
@@ -65,6 +65,14 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Adds eight visual shader modes: Pearlescent, Aurora, Molten, Frost, Hologram, Neon Pulse, Porcelain, and Carbon Weave.
 - The visual modes operate on the currently loaded model, including the optional 18+ body asset; wardrobe and visual appearance remain independent.
 - Standard Mode remains the default and its original assets are unchanged.
+
+## Version 0.2.0-alpha.6.1 — Prevent Accidental Skin Paint Imprints
+
+- Changes the 18+ surface builder to transfer geometry only.
+- Keeps the original body `COLOR_0` vertex colours unchanged in all four 18+ GLBs.
+- Ignores Vertex Paint marks from the Blender authoring file, preventing stray brush strokes from being baked into the skin.
+- Reuses the existing saved authoring `.blend`; no additional modelling or Blender session is required for the rebuild.
+- Standard model assets remain untouched.
 
 ## Wardrobe & Theme Studio
 
@@ -109,4 +117,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.6 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.6.1 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.

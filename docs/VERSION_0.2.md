@@ -1,6 +1,6 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.3.2 — 18+ Entry Acknowledgement
+**Current preview:** 0.2.0-alpha.6.1 — Adult wardrobe option, expanded visual modes, and geometry-only 18+ surface transfer
 
 ## Implemented in alpha.1
 
@@ -44,6 +44,18 @@
 - Stored acknowledgement flags and a timestamp locally; no date of birth or identity document is collected.
 - Added a reset control in the Privacy dialog.
 - Documented that self-attestation is not formal age or identity verification.
+
+## Implemented in alpha.5 and alpha.6
+
+- Integrated user-authored 18+ surface variants across four rig-compatible models.
+- Added an adult-only No Bra wardrobe option and eight additional visual shader modes.
+- Added a geometry-only surface rebuild that ignores Vertex Paint edits and preserves original skin colour attributes.
+
+## Implemented in alpha.6.1
+
+- Prevented accidental Vertex Paint strokes from being transferred to the 18+ skin assets.
+- Preserved original body vertex-colour data and Standard Mode assets.
+- Reused the saved Blender authoring file for asset regeneration without another manual sculpting session.
 
 ## Architecture
 
