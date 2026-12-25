@@ -31,24 +31,25 @@ py serve.py
 
 The helper creates a self-signed certificate in `out/` using OpenSSL. Device-motion permission and secure-context requirements vary by browser.
 
-## Version 0.2 — Multi-model foundation
+## Version 0.2.0-alpha.1 — Multi-model preview
 
 The first BoobLab milestone focuses on:
 
-- A model catalogue and model switching
-- Multiple independently generated adult model presets
-- Parameterized model geometry (including size and shape)
-- Appearance presets that are independent of geometry
-- Compatible rig naming and a shared runtime physics engine
-- Per-model configuration metadata
-- Preservation of the original model as the baseline preset
+- A working model gallery with Classic, Petite, Fuller, and Wide-set presets
+- Separate complexion swatches independent of model proportions
+- Per-preset rig scale and physics profiles
+- A shared rig/physics engine with explicit reset when switching models
+- Separate GLB asset paths for each preset, retaining the original GLB as the seed asset
+- Preservation of the original appearance as the Classic reference preset
 
-The 0.2 implementation should be delivered incrementally and tested locally before expanding the feature set. Existing rendering, interactions, and physics are to be preserved unless a change is required for model compatibility.
+The first preview uses the same reference GLB bytes in four separate asset slots; size variation is applied through the existing rig. The slots are ready to be replaced with individually regenerated Blender meshes in a subsequent 0.2 patch. Existing rendering, interactions, and physics remain the baseline.
 
 ## Project structure
 
 - `site/` — browser application and static assets
 - `site/js/` — Three.js scene, physics, input, rendering, audio, and UI
+- `site/data/models.json` — model and appearance catalogue
+- `site/models/` — per-preset GLB asset slots
 - `model/` — Blender model-generation pipeline
 - `serve.py` — optional HTTPS development server
 
@@ -62,4 +63,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-The repository is being initialized. Version 0.2 features are planned and are not yet represented as completed functionality.
+BoobLab 0.2.0-alpha.1 introduces the model gallery, proportion presets, independent complexion choices, model switching, and model lifecycle resets. Test the build locally before treating it as a stable release.

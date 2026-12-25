@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "note": "The four initial entries are separate GLB asset slots seeded from the original reference mesh. Their visible size profiles are applied by the shared rig; replace each asset with its separately generated Blender mesh as the model library grows.",
+  "models": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "description": "The original Booboink reference proportions.",
+      "detail": "Reference · balanced profile",
+      "asset": "models/classic.glb",
+      "geometry": {
+        "sizeScale": 1,
+        "lateralScale": 1
+      },
+      "physics": {
+        "frequencyScale": 1,
+        "dampingScale": 1
+      },
+      "fabricColor": "#8c0019"
+    },
+    {
+      "id": "petite",
+      "name": "Petite",
+      "description": "A more compact proportion preset.",
+      "detail": "Compact · lighter response",
+      "asset": "models/petite.glb",
+      "geometry": {
+        "sizeScale": 0.88,
+        "lateralScale": 0.94
+      },
+      "physics": {
+        "frequencyScale": 1.06,
+        "dampingScale": 1.04
+      },
+      "fabricColor": "#a21e43"
+    },
+    {
+      "id": "fuller",
+      "name": "Fuller",
+      "description": "A larger overall proportion preset.",
+      "detail": "Fuller · softer response",
+      "asset": "models/fuller.glb",
+      "geometry": {
+        "sizeScale": 1.15,
+        "lateralScale": 1.08
+      },
+      "physics": {
+        "frequencyScale": 0.94,
+        "dampingScale": 1.08
+      },
+      "fabricColor": "#7d2447"
+    },
+    {
+      "id": "wide",
+      "name": "Wide-set",
+      "description": "A wider lateral proportion preset.",
+      "detail": "Wider · balanced response",
+      "asset": "models/wide.glb",
+      "geometry": {
+        "sizeScale": 1.02,
+        "lateralScale": 1.18
+      },
+      "physics": {
+        "frequencyScale": 1,
+        "dampingScale": 1
+      },
+      "fabricColor": "#8b3b58"
+    }
+  ],
+  "appearances": [
+    {
+      "id": "light",
+      "name": "Light",
+      "skinColor": "#d0a087"
+    },
+    {
+      "id": "warm",
+      "name": "Warm",
+      "skinColor": "#b98264"
+    },
+    {
+      "id": "olive",
+      "name": "Olive",
+      "skinColor": "#9b704f"
+    },
+    {
+      "id": "brown",
+      "name": "Brown",
+      "skinColor": "#80543d"
+    },
+    {
+      "id": "deep",
+      "name": "Deep",
+      "skinColor": "#583a2e"
+    }
+  ]
+}

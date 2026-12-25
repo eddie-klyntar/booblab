@@ -37,7 +37,17 @@ function sample(mesh) {
   }
 }
 
+export function clearSurface() {
+  vertices.length = 0;
+  faces.length = 0;
+  pose.length = 0;
+  for (const bin of bins) bin.length = 0;
+  counts.fill(0);
+  patches.clear();
+}
+
 export function makeSurface(model) {
+  clearSurface();
   for (const name of ["body", "cup_left", "cup_right"]) sample(model.getObjectByName(name));
   for (const { x, y } of springs) {
     for (const delta of [x, y]) pose.push({ delta, last: new THREE.Vector3(Infinity, 0, 0) });

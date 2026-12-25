@@ -180,16 +180,18 @@ export function surface(mesh) {
 }
 
 // Under ?off=shader every mesh gets its material with no detail code and no noise texture.
-export function materialFor(mesh) {
+export function materialFor(mesh, appearance = {}) {
   const { fabric, cup, lift } = surface(mesh);
   const attributes = mesh.geometry.attributes, plain = OFF.has("shader");
   if (!fabric) {
-    const skin = base(LOOK.skin, { vertexColors: Boolean(attributes.color) && !plain });
+    const skin = base({ ...LOOK.skin, color: appearance.skinColor ?? LOOK.skin.color },
+                      { vertexColors: Boolean(attributes.color) && !plain });
     return finished(skin, plain ? null : { color: SKIN_COLOR, roughness: SKIN_ROUGHNESS, normal: SKIN_PORES });
   }
   const cloth = CHRISTMAS ? CUP_COLOR + VELVET : CUP_COLOR;
   const detail = { color: cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift };
   // A cup is one face with a rim, not a closed shape: it has to cast its shadow from both sides.
-  const outfit = CHRISTMAS ? LOOK.velvet : LOOK.fabric;
+  const outfitBase = CHRISTMAS ? LOOK.velvet : LOOK.fabric;
+  const outfit = { ...outfitBase, color: appearance.fabricColor ?? outfitBase.color };
   return finished(base(outfit, cup ? { shadowSide: THREE.DoubleSide } : {}), plain ? null : detail);
 }

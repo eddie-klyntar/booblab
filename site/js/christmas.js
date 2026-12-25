@@ -46,6 +46,7 @@ function makeBell() {
 }
 
 export function dress(model) {
+  samples.length = 0;
   tie = model.getObjectByName("ties");
   lift = surface(tie).lift;
   skin = model.getObjectByName("body");

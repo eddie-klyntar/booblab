@@ -45,21 +45,37 @@ export function onBoink(fn) {
   heard = fn;
 }
 
-export function attach(model) {
+export function detach() {
+  springs.length = 0;
+  drive.set(0, 0, 0);
+  restGap = press = 0;
+  parted = true;
+  sinceJiggle = JIGGLE_GAP;
+  pushed = false;
+  driveAtJiggle.set(0, 0, 0);
+}
+
+export function attach(model, profile = {}) {
+  detach();
+  const geometry = profile.geometry ?? {};
+  const physics = profile.physics ?? {};
   BONES.forEach((name, i) => {
     const bone = model.getObjectByName(name);
+    const tip = model.getObjectByName(TIPS[i]);
+    if (!bone || !tip) throw new Error(`Model rig is missing ${name} or ${TIPS[i]}.`);
     // which of the bone's own axes points sideways, to squash along it
     const world = bone.getWorldQuaternion(new THREE.Quaternion());
     const along = (axis) => new THREE.Vector3().setComponent(axis, 1).applyQuaternion(world);
     const side = [0, 1, 2].sort((p, q) => Math.abs(along(q).x) - Math.abs(along(p).x))[0];
-    const tip = model.getObjectByName(TIPS[i]);
     springs.push({ bone, restP: bone.position.clone(), restQ: bone.quaternion.clone(), side,
                    tip, tipP: tip.position.clone(), tipQ: tip.quaternion.clone(), tipToLocal: world.clone().invert(),
                    y: new THREE.Vector3(), u: new THREE.Vector3(),
                    toLocal: bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),
                    centre: bone.getWorldPosition(new THREE.Vector3()),
                    x: new THREE.Vector3(), v: new THREE.Vector3(), heading: new THREE.Vector3(), slow: 0,
-                   w: 2 * Math.PI * FREQ_HZ * (1 + FREQ_SPREAD * i), zeta: DAMPING * (1 + DAMPING_SPREAD * i) });
+                   sizeScale: geometry.sizeScale ?? 1, lateralScale: geometry.lateralScale ?? 1,
+                   w: 2 * Math.PI * FREQ_HZ * (1 + FREQ_SPREAD * i) * (physics.frequencyScale ?? 1),
+                   zeta: DAMPING * (1 + DAMPING_SPREAD * i) * (physics.dampingScale ?? 1) });
   });
   restGap = springs[0].centre.distanceTo(springs[1].centre);
 }
@@ -187,7 +203,7 @@ function pose() {
     offset.copy(s.x).multiplyScalar(SLIDE).applyQuaternion(s.toLocal);
     s.bone.position.copy(s.restP).add(offset);
     lean(s.bone, s.x, SWING, s.toLocal, s.restQ);
-    s.bone.scale.setScalar(grow).setComponent(s.side, narrow);
+    s.bone.scale.setScalar(s.sizeScale * grow).setComponent(s.side, s.sizeScale * s.lateralScale * narrow);
     s.tip.position.copy(s.tipP).add(offset.copy(s.y).applyQuaternion(s.tipToLocal));
     lean(s.tip, s.y, TIP_SWING, s.tipToLocal, s.tipQ);
   }

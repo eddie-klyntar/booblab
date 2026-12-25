@@ -146,6 +146,18 @@ function resize() {
 
 export function startSnow(model, ornaments) {
   makeSurface(model);
+  for (const flake of flakes) {
+    flake.face = null;
+    flake.asleep = false;
+    flake.age = 0;
+    flake.held = 0;
+    flake.alpha = 1;
+  }
+  resting = 0;
+  strokes.clear();
+  jolt = false;
+  stir = 0;
+  time = 0;
   ornaments.add(snow);
   onDrag((id, x, y, endX, endY) => {
     if (!ornaments.visible) return;

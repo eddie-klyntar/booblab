@@ -38,7 +38,22 @@ function filter({ fabric, cup, lift }) {
   });
 }
 
+function clearParts() {
+  for (const part of parts) {
+    part.mesh.geometry = part.geometry;
+    part.mesh.material = part.studio;
+    part.mesh.castShadow = part.mesh.receiveShadow = true;
+  }
+  parts.length = 0;
+}
+
+export function resetModel() {
+  clearParts();
+  show(MODE.STUDIO);
+}
+
 export function enableLooks(model) {
+  resetModel();
   model.traverse((mesh) => {
     if (!mesh.isMesh) return;
     parts.push({ mesh, surface: surface(mesh), geometry: mesh.geometry, studio: mesh.material });
