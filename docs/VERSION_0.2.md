@@ -1,6 +1,6 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.3 — Wardrobe & Theme Studio
+**Current preview:** 0.2.0-alpha.3.2 — 18+ Entry Acknowledgement
 
 ## Implemented in alpha.1
 
@@ -28,45 +28,55 @@
 - Dynamic stage lighting and theme backgrounds.
 - Retained Christmas snow, fur trim and animated bell as a selectable theme.
 - Local saved looks with save, load, duplicate and delete operations.
-- Saved looks include model, complexion, wardrobe, theme and geometry settings.
-- Theme attachments are rebuilt after model and garment geometry changes.
+
+## Implemented in alpha.3.1
+
+- Improved sheer textile visibility with a procedural weave, revised default opacity and clearer garment trim.
+- Removed the support/donation shortcut.
+- Grouped the primary controls in a responsive toolbar.
+
+## Implemented in alpha.3.2
+
+- Added an 18+ self-attestation gate before loading the 3D runtime.
+- Required separate opt-in and model/asset permission acknowledgements.
+- Kept Standard Mode as the default presentation.
+- Made background controls inert and trapped keyboard focus while the gate is active.
+- Stored acknowledgement flags and a timestamp locally; no date of birth or identity document is collected.
+- Added a reset control in the Privacy dialog.
+- Documented that self-attestation is not formal age or identity verification.
 
 ## Architecture
 
-- `model/booblab/presets.py`: canonical geometry, physics, appearance and display definitions.
-- `model/booboink/body.py`: signed-distance-field model generator.
-- `model/build.py`: Blender build orchestration.
-- `site/models/`: distinct, rig-compatible GLB assets.
-- `site/data/models.json`: browser-readable model catalogue.
-- `site/js/models.js`: model gallery and geometry controls.
-- `site/js/wardrobe.js`: garment profiles, colours, fabric finishes, transparency and saved-look UI.
+- `site/js/age-gate.js`: first-run age, opt-in and asset-rights acknowledgement.
+- `site/js/wardrobe.js`: garment profiles, fabrics, colours, material pattern maps and saved-look UI.
 - `site/js/themes.js`: theme catalogue and theme picker.
 - `site/js/stage.js`: dynamic theme lighting and background.
 - `site/js/look.js`: skin and fabric material pipeline.
 - `site/js/main.js`: model, wardrobe and theme lifecycle.
+- `site/index.html`: app shell, acknowledgement gate and user interface.
 
 ## Acceptance checks
 
-- The Classic model loads with the original reference geometry.
-- All model assets retain the expected rig bones.
-- Appearance, garment style, colour, fabric and theme can be selected independently.
-- All twelve garment style profiles produce repeatable geometry changes.
-- Sheer opacity is adjustable and displays the underlying rigged model through the fabric.
-- Theme switching changes the environment without reloading the application.
-- Christmas remains available and its accessories are correctly rebuilt after garment changes.
-- Saved looks restore model, complexion, wardrobe, theme and geometry configuration.
-- Saved looks remain local to the browser.
-- Repeated model/wardrobe/theme changes do not create duplicate animation loops or stale geometry references.
-- Mouse, touch, device motion, counters, audio, zoom and Studio looks continue working.
+- The gate is visible by default when no valid local acknowledgement exists.
+- The 3D runtime does not load until all three acknowledgement checks are complete.
+- The rest of the interface is inert while the gate is open.
+- Keyboard focus cannot tab behind the gate; Escape does not dismiss it.
+- A valid acknowledgement is stored locally and accepted on a later visit.
+- The Privacy reset control clears the acknowledgement and reloads the gate.
+- If persistent storage is blocked, session storage is used when available.
+- Standard Mode remains the default presentation.
+- The gate clearly states that it is self-attestation, not formal age verification.
+- Existing models, wardrobe, themes, physics, audio and interactions continue to work after entry.
 
 ## Not in 0.2
 
+- Formal identity or age verification.
 - Cloud accounts, cloud saves or community sharing.
 - User-uploaded models or user-authored garment meshes.
-- Arbitrary vertex sculpting.
+- Explicit anatomy assets or reveal mode.
 - Replacing the spring physics engine wholesale.
 - Replacing Three.js or the Blender pipeline.
 
 ## Validation status
 
-Repository-side syntax and source wiring are checked. Actual browser rendering and interaction must still be tested locally, particularly the garment silhouettes, sheer material, theme transitions and saved-look workflow.
+Repository-side JavaScript syntax and control wiring are checked. Browser testing is still needed for the first-run gate, persisted acknowledgement, reset flow, and normal app startup after acceptance.

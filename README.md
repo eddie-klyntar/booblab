@@ -33,9 +33,21 @@ py serve.py
 
 The helper creates a self-signed certificate in `out/` using OpenSSL.
 
-## Version 0.2.0-alpha.3.1 — Sheer Material & Interface Polish
+## Version 0.2.0-alpha.3.2 — 18+ Entry Acknowledgement
 
-Alpha.3 adds a modular cosmetic and environment layer:
+Alpha.3.2 adds a first-run acknowledgement gate before the 3D runtime loads:
+
+- Separate confirmations for age 18+, opt-in to the adult-oriented app, and model/asset permission.
+- Standard Mode remains the default built-in presentation.
+- The main 3D module is loaded only after all acknowledgement checks pass.
+- Background controls are inert while the gate is active, keyboard focus stays inside it, and Escape cannot dismiss it.
+- Acknowledgement is stored on the device in localStorage, with sessionStorage fallback if persistent storage is blocked.
+- A Reset 18+ acknowledgement control is available in Privacy.
+- The acknowledgement stores only flags, a schema version and a timestamp; no date of birth or identity document is requested.
+
+**Important:** this is user self-attestation, not identity checking or formal age verification. It can be reset or bypassed by clearing browser storage. A public release must separately assess age-assurance requirements in each distribution jurisdiction.
+
+## Wardrobe & Theme Studio
 
 - Twelve garment silhouette profiles: Triangle, Balconette, Plunge, Full coverage, Bandeau, Sports, Bralette, Sweetheart, Longline, Halter, Racerback, and Demi cup.
 - Thirty-two named fabric colours plus a custom colour picker.
@@ -43,30 +55,27 @@ Alpha.3 adds a modular cosmetic and environment layer:
 - Adjustable sheer-fabric opacity with a visible fine-weave pattern, clearer garment trim and improved translucency defaults.
 - Six independent environment themes: Default Studio, Christmas Wonderland, Halloween, Valentine, Summer Escape, and Cyberpunk.
 - Christmas remains available with snow, fur trim, and the animated bell.
-- Saved looks support save, load, duplicate, and delete. Each saved look includes model, complexion, wardrobe, theme, and geometry settings.
+- Saved looks support save, load, duplicate, and delete. Each saved look includes model, complexion, wardrobe, theme and geometry settings.
 - Saved looks remain in local browser storage; there are no accounts or cloud uploads.
 
-Garment styles use repeatable geometry profiles applied to the existing rigged cup meshes. Fabrics, colours, themes, lighting, and geometry are independent settings.
+Garment styles use repeatable geometry profiles applied to the existing rigged cup meshes. Fabrics, colours, themes, lighting and geometry are independent settings.
 
 ## Project structure
 
 - `site/` — browser application and static assets
-- `site/js/` — Three.js scene, physics, input, rendering, audio, UI, wardrobe and theme systems
+- `site/js/` — Three.js scene, physics, input, rendering, audio, UI, wardrobe, themes and age gate
 - `site/data/models.json` — browser-readable model and appearance catalogue
-- `site/models/` — distinct rigged GLB model assets
+- `site/models/` — distinct rigged GLB assets
 - `model/booblab/presets.py` — canonical model and appearance definitions
-- `model/booboink/` — procedural signed-distance-field body, clothing, appearance, and rig modules
+- `model/booboink/` — procedural signed-distance-field body, clothing, appearance and rig modules
 - `model/build.py` — Blender model-library build command
 - `serve.py` — optional HTTPS development server
-
-## Interface refinement
-
-The support/donation shortcut has been removed. Models, Studio, Wardrobe and Themes are grouped in a clearer responsive toolbar. The sheer material has a visible procedural weave and a 42–92% opacity range.
 
 ## Documentation
 
 - [Model generation](docs/BUILD_MODELS.md)
 - [Wardrobe, fabrics, themes and saved looks](docs/WARDROBE_THEMES.md)
+- [Age and consent acknowledgement](docs/AGE_GATE.md)
 - [Version 0.2 roadmap](docs/VERSION_0.2.md)
 
 ## Attribution and licensing
@@ -79,4 +88,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.3.1 refines sheer-fabric rendering and the application interface. The browser modules and repository wiring are syntax-checked, but final visual checks of transparency, garment styles, seasonal effects and saved-look workflows still require hands-on browser testing.
+BoobLab 0.2.0-alpha.3.2 adds a local 18+ self-attestation and asset-rights acknowledgement before the application runtime loads, while retaining Standard Mode as the default presentation. The gate is not formal age verification. Browser interaction and distribution-specific compliance still require review before a stable public release.

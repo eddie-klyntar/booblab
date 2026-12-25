@@ -46,6 +46,7 @@
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 .35rem 1.2rem #10091235; }
   #toolbar .chip { background:#ffffff0b;color:#f5eef5;border:1px solid #ffffff12;transition:background .16s,border-color .16s; }
   #toolbar .chip:hover:not(:disabled) { background:#ffffff21;border-color:#ffffff35; }
+  #presentation-mode { color:#f4c5d8;background:#8c46601f;border:1px solid #efb6d02e;font-weight:700; }
   #toolbar .chip:focus-visible,#links .chip:focus-visible { outline:2px solid #f3bdd2;outline-offset:2px; }
   #look:disabled { display:none; }
   #corner { z-index:10; }
@@ -220,6 +221,31 @@
   /* Rotate takes the place of Full screen: a page can only turn itself while it is full screen. */
   :fullscreen #full, #rotate { display: none; }
   :fullscreen #rotate:not([hidden]) { display: inline-block; }
+
+  #age-gate { position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;
+    padding:1.25rem;background:#0d0a11f5;color:#f6edf5;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px); }
+  #age-gate[hidden] { display:none !important; }
+  #age-gate-card { box-sizing:border-box;width:min(100%,36rem);padding:clamp(1.25rem,4vw,2rem);
+    border:1px solid #ffffff35;border-radius:1.25rem;background:#211722;color:#f6edf5;
+    box-shadow:0 1.25rem 5rem #0009;font:1rem/1.55 system-ui,sans-serif; }
+  #age-gate-kicker { display:inline-flex;align-items:center;gap:.45rem;margin-bottom:.75rem;
+    color:#f1b6cf;font-size:.72rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase; }
+  #age-gate-card h1 { margin:0 0 .45rem;font-size:clamp(1.6rem,5vw,2.1rem);line-height:1.1; }
+  #age-gate-card p { margin:.6rem 0;color:#c9bdca; }
+  #age-gate-checks { display:grid;gap:.7rem;margin:1.25rem 0; }
+  .age-check { display:grid;grid-template-columns:1.1rem minmax(0,1fr);gap:.7rem;align-items:start;
+    padding:.75rem;border:1px solid #ffffff25;border-radius:.75rem;background:#ffffff08;color:#eee2ee;font-size:.88rem; }
+  .age-check input { width:1.05rem;height:1.05rem;margin:.18rem 0 0;accent-color:#e4a8c2; }
+  #age-gate-actions { display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem; }
+  #age-enter,#age-leave { min-height:2.65rem;padding:.65rem 1rem;border:1px solid #ffffff2a;border-radius:.75rem;
+    background:#ffffff12;color:#f8edf5;font:650 .9rem system-ui,sans-serif; }
+  #age-enter { background:#a64d73;color:white;border-color:#d58cab; }
+  #age-enter:disabled { opacity:.38;cursor:not-allowed; }
+  #age-leave { background:transparent; }
+  #age-gate-note { margin-top:1rem !important;padding-top:.85rem;border-top:1px solid #ffffff1f;font-size:.75rem;color:#a99baa !important; }
+  #age-gate-status { min-height:1.25em;color:#f4c4d2 !important;font-size:.8rem; }
+  #reset-age-ack { margin-top:.5rem; }
+
 </style>
 <!-- The ?v=3 addresses: until 2026-11-13 Cloudflare told browsers to keep the scripts for 4 hours. A browser that
      still holds such copies would mix them with new ones; under a new address it fetches them all again. -->
@@ -232,10 +258,42 @@
 </script>
 </head>
 <body>
+
+<section id="age-gate" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="age-gate-title" aria-describedby="age-gate-description">
+  <div id="age-gate-card">
+    <div id="age-gate-kicker"><span aria-hidden="true">18+</span> Adult audience</div>
+    <h1 id="age-gate-title">Welcome to BoobLab</h1>
+    <p id="age-gate-description">BoobLab is an adult-oriented interactive 3D application featuring fictional adult models. Standard Mode is the default presentation.</p>
+    <form id="age-gate-form">
+      <div id="age-gate-checks">
+        <label class="age-check">
+          <input id="age-confirm" type="checkbox" required>
+          <span><strong>I confirm that I am 18 years of age or older.</strong></span>
+        </label>
+        <label class="age-check">
+          <input id="adult-opt-in" type="checkbox" required>
+          <span>I choose to enter this adult-oriented experience and understand that the built-in presentation opens in Standard Mode.</span>
+        </label>
+        <label class="age-check">
+          <input id="asset-rights-confirm" type="checkbox" required>
+          <span>I will only use model files and add-ons that I created or am authorized to use. Any real-person likeness or scan must be used with that adult person's informed permission.</span>
+        </label>
+      </div>
+      <div id="age-gate-actions">
+        <button id="age-enter" type="submit" disabled>Continue to Standard Mode</button>
+        <button id="age-leave" type="button">Leave</button>
+      </div>
+    </form>
+    <p id="age-gate-status" role="status" aria-live="polite"></p>
+    <p id="age-gate-note">This is a local self-attestation, not identity checking or formal age verification. Your acknowledgement is stored on this device only. You can reset it later from Privacy.</p>
+  </div>
+</section>
+
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
   <nav id="toolbar" aria-label="Main controls">
+    <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="models" class="chip">Models · Classic</button>
     <button id="look" class="chip" disabled><span aria-live="polite">Studio</span></button>
     <button id="wardrobe-open" class="chip">Wardrobe</button>
@@ -277,6 +335,7 @@
 <p>BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original attribution is preserved in this repository.</p>
 <h2>Privacy</h2>
 <p>No accounts, cookies or ads. Saved looks are stored locally in your browser and can be deleted in Wardrobe Studio.</p>
+<p>Age acknowledgement: stored locally on this device. <button id="reset-age-ack" class="chip" type="button">Reset 18+ acknowledgement</button></p>
 <p class="shared">Motion and touch stay on your device. The page sends only counts (your boinks, how many by finger
 or hard, and your jiggles), with no ID, and keeps one connection open for the live totals.</p>
 <p class="shared">The site keeps totals only, nothing about any one visitor: boinks, jiggles and page opens per day,
@@ -290,7 +349,7 @@ in memory while the page is open and a minute or two after, never on disk.</p>
 the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.3.1</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.3.2</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -372,6 +431,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/age-gate.js?v=1"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "0.2.0-alpha.3.1",
+  "version": "0.2.0-alpha.3.2",
   "note": "Each model is a distinct rigged GLB generated from an independent Blender geometry profile. Shape dimensions are baked into the model asset; runtime fine-tuning controls apply additional proportional adjustments.",
   "models": [
     {
