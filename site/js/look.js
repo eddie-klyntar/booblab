@@ -184,8 +184,17 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
   const { fabric, cup, lift } = surface(mesh);
   const attributes = mesh.geometry.attributes, plain = OFF.has("shader");
   if (!fabric) {
-    const skin = base({ ...LOOK.skin, color: appearance.skinColor ?? LOOK.skin.color },
-                      { vertexColors: Boolean(attributes.color) && !plain });
+    const detailKind = mesh.name.startsWith("adult_areola_") ? "areola" :
+      mesh.name.startsWith("adult_nipple_") ? "nipple" : null;
+    let skinColour = new THREE.Color(appearance.skinColor ?? LOOK.skin.color);
+    if (detailKind === "areola") {
+      skinColour.multiplyScalar(0.66).lerp(new THREE.Color(0x7b3d46), 0.16);
+    } else if (detailKind === "nipple") {
+      skinColour.multiplyScalar(0.76).lerp(new THREE.Color(0x76404a), 0.12);
+    }
+    const skin = base({ ...LOOK.skin, color: detailKind ? skinColour.getHex() :
+      (appearance.skinColor ?? LOOK.skin.color) },
+      { vertexColors: !detailKind && Boolean(attributes.color) && !plain });
     return finished(skin, plain ? null : { color: SKIN_COLOR, roughness: SKIN_ROUGHNESS, normal: SKIN_PORES });
   }
   const textile = wardrobe.fabric ?? { roughness: LOOK.fabric.roughness, sheen: LOOK.fabric.sheen, opacity: 1, metalness: 0 };

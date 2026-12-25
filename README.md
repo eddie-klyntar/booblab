@@ -33,7 +33,7 @@ py serve.py
 
 The helper creates a self-signed certificate in `out/` using OpenSSL.
 
-## Version 0.2.0-alpha.3.2 — 18+ Entry Acknowledgement
+## Version 0.2.0-alpha.4 — Optional 18+ Detail Variants
 
 Alpha.3.2 adds a first-run acknowledgement gate before the 3D runtime loads:
 
@@ -46,6 +46,15 @@ Alpha.3.2 adds a first-run acknowledgement gate before the 3D runtime loads:
 - The acknowledgement stores only flags, a schema version and a timestamp; no date of birth or identity document is requested.
 
 **Important:** this is user self-attestation, not identity checking or formal age verification. It can be reset or bypassed by clearing browser storage. A public release must separately assess age-assurance requirements in each distribution jurisdiction.
+
+Alpha.4 adds a separate, opt-in detail presentation while preserving the original standard model assets:
+
+- Standard Mode remains the default; the 18+ Details switch starts Off.
+- A Blender Python generator creates four sibling GLBs using the existing left/right tip bones.
+- The generated detail meshes are separate from the standard model assets and follow the existing rig.
+- A Windows helper runs Blender in background mode, stages only the generated GLBs, commits them, and pushes to main.
+- Complexion selection also recolours the optional surface details; saved looks remember the switch state.
+- Generation instructions are in docs/18PLUS_DETAILS.md.
 
 ## Wardrobe & Theme Studio
 
@@ -69,6 +78,7 @@ Garment styles use repeatable geometry profiles applied to the existing rigged c
 - `model/booblab/presets.py` — canonical model and appearance definitions
 - `model/booboink/` — procedural signed-distance-field body, clothing, appearance and rig modules
 - `model/build.py` — Blender model-library build command
+- `model/tools/` — optional detail-variant generator and Windows build/push helper
 - `serve.py` — optional HTTPS development server
 
 ## Documentation
@@ -76,6 +86,7 @@ Garment styles use repeatable geometry profiles applied to the existing rigged c
 - [Model generation](docs/BUILD_MODELS.md)
 - [Wardrobe, fabrics, themes and saved looks](docs/WARDROBE_THEMES.md)
 - [Age and consent acknowledgement](docs/AGE_GATE.md)
+- [Optional 18+ detail variants](docs/18PLUS_DETAILS.md)
 - [Version 0.2 roadmap](docs/VERSION_0.2.md)
 
 ## Attribution and licensing
@@ -88,4 +99,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.3.2 adds a local 18+ self-attestation and asset-rights acknowledgement before the application runtime loads, while retaining Standard Mode as the default presentation. The gate is not formal age verification. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.4 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. The gate is not formal age verification. Generated 18+ model variants are built locally from the committed generator and then pushed as separate GLB assets. Browser interaction and distribution-specific compliance still require review before a stable public release.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "0.2.0-alpha.3.2",
+  "version": "0.2.0-alpha.4",
   "note": "Each model is a distinct rigged GLB generated from an independent Blender geometry profile. Shape dimensions are baked into the model asset; runtime fine-tuning controls apply additional proportional adjustments.",
   "models": [
     {
@@ -23,7 +23,8 @@
         "dampingScale": 1,
         "contactRadiusScale": 1
       },
-      "fabricColor": "#8c0019"
+      "fabricColor": "#8c0019",
+      "adultAsset": "models/classic-18plus.glb"
     },
     {
       "id": "petite",
@@ -45,7 +46,8 @@
         "dampingScale": 1.04,
         "contactRadiusScale": 0.8742
       },
-      "fabricColor": "#a21e43"
+      "fabricColor": "#a21e43",
+      "adultAsset": "models/petite-18plus.glb"
     },
     {
       "id": "fuller",
@@ -67,7 +69,8 @@
         "dampingScale": 1.08,
         "contactRadiusScale": 1.1556
       },
-      "fabricColor": "#7d2447"
+      "fabricColor": "#7d2447",
+      "adultAsset": "models/fuller-18plus.glb"
     },
     {
       "id": "wide",
@@ -89,7 +92,8 @@
         "dampingScale": 1,
         "contactRadiusScale": 1.071
       },
-      "fabricColor": "#8b3b58"
+      "fabricColor": "#8b3b58",
+      "adultAsset": "models/wide-18plus.glb"
     }
   ],
   "appearances": [

@@ -27,6 +27,14 @@ let currentTheme = getTheme("studio");
 let currentGeometry = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1 };
 let modelCatalogue = null;
 let loadSequence = 0;
+let adultDetailsEnabled = false;
+const adultDetailsButton = document.getElementById("adult-details");
+
+function syncAdultDetailsButton() {
+  adultDetailsButton.textContent = "18+ Details: " + (adultDetailsEnabled ? "On" : "Off");
+  adultDetailsButton.setAttribute("aria-pressed", String(adultDetailsEnabled));
+  adultDetailsButton.disabled = !currentEntry;
+}
 
 function disposeTree(root) {
   const geometries = new Set(), materials = new Set(), textures = new Set();
@@ -90,14 +98,17 @@ function getLookSnapshot() {
     wardrobe: { ...currentWardrobe },
     themeId: currentTheme.id,
     geometry: { ...currentGeometry },
+    adultDetails: adultDetailsEnabled,
   };
 }
 
 async function loadLookSnapshot(snapshot) {
   if (!snapshot) return;
   const entry = modelCatalogue.models.find(item => item.id === snapshot.modelId);
-  if (entry && entry.id !== currentEntry?.id) {
-    const loaded = await switchModel(entry);
+  const wantedAdultDetails = typeof snapshot.adultDetails === "boolean"
+    ? snapshot.adultDetails : adultDetailsEnabled;
+  if (entry && (entry.id !== currentEntry?.id || wantedAdultDetails !== adultDetailsEnabled)) {
+    const loaded = await switchModel(entry, wantedAdultDetails);
     if (!loaded) return;
   }
   const appearance = modelCatalogue.appearances.find(item => item.id === snapshot.appearanceId);
@@ -113,11 +124,18 @@ async function loadLookSnapshot(snapshot) {
   }
   applyTheme(getTheme(snapshot.themeId));
 }
-function switchModel(entry) {
+function switchModel(entry, adultDetails = adultDetailsEnabled) {
+  const asset = adultDetails ? entry.adultAsset : entry.asset;
+  if (!asset) {
+    const hint = document.getElementById("hint");
+    hint.textContent = "Optional 18+ detail assets have not been generated for this model yet.";
+    hint.style.opacity = 1;
+    return Promise.resolve(false);
+  }
   const ticket = ++loadSequence;
   showLoading(0);
   return new Promise(resolve => {
-    loader.load(entry.asset, gltf => {
+    loader.load(asset, gltf => {
       if (ticket !== loadSequence) {
         disposeTree(gltf.scene);
         resolve(false);
@@ -134,6 +152,8 @@ function switchModel(entry) {
         const previous = currentModel;
         currentModel = next;
         currentEntry = entry;
+        adultDetailsEnabled = adultDetails;
+        syncAdultDetailsButton();
         rebuildThemeEffects(next);
         if (modes) {
           modes.enableLooks(next);
@@ -169,7 +189,7 @@ function switchModel(entry) {
       if (ticket === loadSequence && progress.total > 0) showLoading(progress.loaded / progress.total);
     }, error => {
       if (ticket !== loadSequence) return resolve(false);
-      console.error("Model asset failed to load", entry.asset, error);
+      console.error("Model asset failed to load", asset, error);
       if (!currentModel) loadFailed();
       else {
         const hint = document.getElementById("hint");
@@ -192,6 +212,17 @@ onBoink((hard, speed) => {
 onJiggle(() => {
   addJiggle();
   shakeSnow();
+});
+
+adultDetailsButton.addEventListener("click", async () => {
+  if (!currentEntry || adultDetailsButton.disabled) return;
+  const wanted = !adultDetailsEnabled;
+  adultDetailsButton.disabled = true;
+  try {
+    await switchModel(currentEntry, wanted);
+  } finally {
+    syncAdultDetailsButton();
+  }
 });
 
 async function start() {
