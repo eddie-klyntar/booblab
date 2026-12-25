@@ -35,7 +35,7 @@ The helper creates a self-signed certificate in `out/` using OpenSSL.
 
 ## Version 0.2.0-alpha.4 — Optional 18+ Detail Variants
 
-Alpha.3.2 adds a first-run acknowledgement gate before the 3D runtime loads:
+The age gate, introduced in Alpha.3.2, adds a first-run acknowledgement before the 3D runtime loads:
 
 - Separate confirmations for age 18+, opt-in to the adult-oriented app, and model/asset permission.
 - Standard Mode remains the default built-in presentation.

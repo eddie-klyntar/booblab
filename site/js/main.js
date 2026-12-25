@@ -146,6 +146,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
       try {
         next.updateMatrixWorld(true);
         attach(next, entry);
+        setGeometrySettings(currentGeometry);
         applyWardrobe(next, currentWardrobe, currentAppearance, materialFor);
 
         scene.add(next);
