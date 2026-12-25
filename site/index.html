@@ -47,6 +47,7 @@
   #toolbar .chip { background:#ffffff0b;color:#f5eef5;border:1px solid #ffffff12;transition:background .16s,border-color .16s; }
   #toolbar .chip:hover:not(:disabled) { background:#ffffff21;border-color:#ffffff35; }
   #presentation-mode { color:#f4c5d8;background:#8c46601f;border:1px solid #efb6d02e;font-weight:700; }
+  #adult-details[aria-pressed="true"] { border-color:#efb6d0;background:#8c46603b;color:#fff; }
   #toolbar .chip:focus-visible,#links .chip:focus-visible { outline:2px solid #f3bdd2;outline-offset:2px; }
   #look:disabled { display:none; }
   #corner { z-index:10; }
@@ -253,7 +254,7 @@
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=3", "./js/look.js": "./js/look.js?v=5",
+               "./js/input.js": "./js/input.js?v=3", "./js/look.js": "./js/look.js?v=6",
                "./js/physics.js": "./js/physics.js?v=3", "./js/stage.js": "./js/stage.js?v=4", "./js/models.js": "./js/models.js?v=4", "./js/wardrobe.js": "./js/wardrobe.js?v=5", "./js/themes.js": "./js/themes.js?v=4" } }
 </script>
 </head>
@@ -294,6 +295,7 @@
   <div id="name" class="chip">BoobLab</div>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
+    <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
     <button id="models" class="chip">Models · Classic</button>
     <button id="look" class="chip" disabled><span aria-live="polite">Studio</span></button>
     <button id="wardrobe-open" class="chip">Wardrobe</button>
@@ -349,7 +351,7 @@ in memory while the page is open and a minute or two after, never on disk.</p>
 the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.3.2</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.4</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
