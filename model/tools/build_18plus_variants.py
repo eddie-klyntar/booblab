@@ -1,9 +1,10 @@
 """Apply a user-authored body surface sculpt to optional 18+ GLB variants.
 
-No anatomical geometry is generated here. The script reads vertex displacement
-from model/work/18plus_surface_work.blend, then patches only body POSITION and
-NORMAL accessors in each original GLB. Original COLOR_0 vertex colours are kept
-unchanged; Vertex Paint marks from the authoring workspace are intentionally ignored.
+No anatomical geometry is generated here. The script reads a user-authored
+Blender sculpt, converts its Z-up vertex deltas to glTF Y-up, then patches the
+body POSITION and NORMAL accessors. It also rebuilds body COLOR_0 using natural
+body-fold occlusion only, deliberately omitting the bikini-contact shade baked
+into the standard model. Vertex Paint marks are ignored.
 
 Run:
   blender -b --python model/tools/build_18plus_variants.py -- --repo-root .
@@ -73,7 +74,7 @@ def load_authored_deltas(path: Path):
             "The largest vertex displacement is " + f"{max_distance:.4f} m" +
             ". This is unusually large for a local surface edit; check for accidental whole-object movement."
         )
-    print("Ignoring Vertex Paint edits; only geometry changes are transferred.")
+    print("Ignoring Vertex Paint edits; sculpt geometry is converted from Blender Z-up to glTF Y-up.")
     print("Read " + str(changed) + " sculpted vertices; max displacement " + f"{max_distance * 1000:.2f} mm")
     return deltas
 
@@ -165,7 +166,54 @@ def recalculate_normals(positions, triangles, old_normals):
     return result
 
 
-def patch_body(gltf, binary, deltas, label):
+
+def rebuild_natural_skin_colours(gltf, binary, colour_accessor_index, positions_glb, label, model_id, repo_root):
+    """Replace the bikini-contact vertex mask with natural body-fold occlusion only."""
+    import numpy as np
+
+    model_path = str((repo_root / "model").resolve())
+    if model_path not in sys.path:
+        sys.path.insert(0, model_path)
+    from booboink import body as body_field
+    from booblab.presets import get_preset
+
+    body_field.configure(get_preset(model_id)["geometry"])
+    # glTF Y-up -> Blender Z-up: (x, y, z)gltf -> (x, -z, y) Blender.
+    positions_blender = np.asarray(
+        [(point[0], -point[2], point[1]) for point in positions_glb],
+        dtype=np.float64,
+    )
+    normals_blender = body_field.grad(positions_blender)
+    natural_occlusion = body_field.occlusion(positions_blender, normals_blender)
+
+    accessor = gltf["accessors"][colour_accessor_index]
+    if accessor.get("type") != "VEC4" or accessor.get("count") != len(positions_glb):
+        raise RuntimeError(label + " COLOR_0 accessor does not match the body topology.")
+    view = gltf["bufferViews"][accessor["bufferView"]]
+    if view.get("buffer", 0) != 0:
+        raise RuntimeError("Only the embedded GLB buffer is supported.")
+    component_type = accessor.get("componentType")
+    stride = int(view.get("byteStride", 8 if component_type == 5123 else 16))
+    start = int(view.get("byteOffset", 0)) + int(accessor.get("byteOffset", 0))
+
+    if component_type == 5123 and accessor.get("normalized", False):
+        for index, shade in enumerate(natural_occlusion):
+            value = int(round(float(max(0.0, min(1.0, shade))) * 65535.0))
+            struct.pack_into("<HHHH", binary, start + index * stride, value, value, value, 65535)
+    elif component_type == FLOAT_COMPONENT:
+        for index, shade in enumerate(natural_occlusion):
+            value = float(max(0.0, min(1.0, shade)))
+            struct.pack_into("<ffff", binary, start + index * stride, value, value, value, 1.0)
+    else:
+        raise RuntimeError(label + " COLOR_0 must be normalized unsigned-short or float VEC4 data.")
+
+    print(
+        "  " + label + ": rebuilt COLOR_0 from natural body occlusion "
+        "(range " + f"{float(natural_occlusion.min()):.3f}-{float(natural_occlusion.max()):.3f}" + "); "
+        "bikini contact shading removed."
+    )
+
+def patch_body(gltf, binary, deltas, label, model_id, repo_root):
     body_node = next((node for node in gltf.get("nodes", [])
                       if node.get("name") == "body" and "mesh" in node), None)
     if body_node is None:
@@ -185,7 +233,8 @@ def patch_body(gltf, binary, deltas, label):
             label + " has " + str(len(old_positions)) + " body vertices; sculpt source has " +
             str(len(deltas)) + ". The source models no longer share matching topology."
         )
-    new_positions = [(p[0]+d[0], p[1]+d[1], p[2]+d[2]) for p, d in zip(old_positions, deltas)]
+    # Blender is Z-up; the exported GLB stores Y-up coordinates.
+    new_positions = [(p[0]+d[0], p[1]+d[2], p[2]-d[1]) for p, d in zip(old_positions, deltas)]
     triangles = read_indices(gltf, binary, primitive["indices"]) if "indices" in primitive else list(range(len(new_positions)))
     if len(triangles) % 3:
         raise RuntimeError(label + " body index count is not divisible by three.")
@@ -200,6 +249,10 @@ def patch_body(gltf, binary, deltas, label):
     pos_accessor["max"] = [max(v[axis] for v in new_positions) for axis in range(3)]
     nor_accessor["min"] = [min(v[axis] for v in new_normals) for axis in range(3)]
     nor_accessor["max"] = [max(v[axis] for v in new_normals) for axis in range(3)]
+    colour_accessor_index = primitive["attributes"].get("COLOR_0")
+    if colour_accessor_index is None:
+        raise RuntimeError(label + " body mesh has no COLOR_0 skin-occlusion attribute.")
+    rebuild_natural_skin_colours(gltf, binary, colour_accessor_index, new_positions, label, model_id, repo_root)
     return len(new_positions)
 
 def write_glb(path, version, chunks, gltf, binary):
@@ -220,13 +273,13 @@ def write_glb(path, version, chunks, gltf, binary):
         output.extend(data)
     path.write_bytes(output)
 
-def process_model(model_id, models_dir, deltas):
+def process_model(model_id, models_dir, deltas, repo_root):
     source = models_dir / (model_id + ".glb")
     destination = models_dir / (model_id + "-18plus.glb")
     if not source.is_file():
         raise FileNotFoundError("Missing source model: " + str(source))
     version, chunks, gltf, binary = parse_glb(source)
-    count = patch_body(gltf, binary, deltas, model_id)
+    count = patch_body(gltf, binary, deltas, model_id, model_id, repo_root)
     write_glb(destination, version, chunks, gltf, binary)
     print("  " + model_id + ": patched " + str(count) +
           " body vertices; preserved all other GLB meshes/materials/nodes.")
@@ -245,7 +298,7 @@ def main():
     deltas = load_authored_deltas(authoring)
     for model_id in args.models:
         print("\n=== " + model_id + " ===")
-        process_model(model_id, models_dir, deltas)
+        process_model(model_id, models_dir, deltas, root)
     print("\nDone. No separate detail objects were generated.")
     print("Standard GLB files and all non-body GLB data remain untouched.")
 

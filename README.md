@@ -66,6 +66,13 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - The visual modes operate on the currently loaded model, including the optional 18+ body asset; wardrobe and visual appearance remain independent.
 - Standard Mode remains the default and its original assets are unchanged.
 
+## Version 0.2.0-alpha.6.3 — Remove Baked Bikini Contact Imprints
+
+- The original body generator bakes bikini cup/cord contact shading into the skin COLOR_0 attribute.
+- The 18+ builder now regenerates COLOR_0 using natural body-fold occlusion only, excluding bikini-contact shade.
+- Blender Z-up sculpt deltas are converted correctly to glTF Y-up before they are applied.
+- Standard GLBs and all non-body GLB data remain untouched.
+
 ## Version 0.2.0-alpha.6.2 — Remove No-Bra Garment Shadow Imprints
 
 - No Bra now disables shadow casting on hidden cup, band, and tie meshes.

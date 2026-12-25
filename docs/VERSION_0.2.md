@@ -1,6 +1,6 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.6.1 — Adult wardrobe option, expanded visual modes, and geometry-only 18+ surface transfer
+**Current preview:** 0.2.0-alpha.6.3 — No-bra contact-shading removal and Blender/glTF axis correction
 
 ## Implemented in alpha.1
 
@@ -56,6 +56,13 @@
 - Prevented accidental Vertex Paint strokes from being transferred to the 18+ skin assets.
 - Preserved original body vertex-colour data and Standard Mode assets.
 - Reused the saved Blender authoring file for asset regeneration without another manual sculpting session.
+
+## Implemented in alpha.6.3
+
+- Recomputed the 18+ body's COLOR_0 mask from natural body-fold occlusion only.
+- Removed baked bikini cup/cord contact shading from the no-bra skin asset.
+- Converted Blender Z-up sculpt deltas correctly to glTF Y-up coordinates.
+- Regenerated all four 18+ GLBs while preserving garment meshes, materials, rig and skin weights.
 
 ## Architecture
 

@@ -44,7 +44,7 @@ if (-not (Test-Path $AuthoringBlend)) {
     Write-Host ""
     Write-Host "SCULPT STEP: edit only body_18plus. Keep topology unchanged." -ForegroundColor Yellow
     Write-Host "Do not use Dyntopo, remesh, subdivide, decimate, or add/delete vertices."
-    Write-Host "Vertex Paint edits are intentionally ignored; only geometry changes are transferred."
+    Write-Host "Vertex Paint edits are ignored; body contact shading is rebuilt without bikini imprints."
     Write-Host "When finished, press Ctrl+S and close Blender. PowerShell will then continue."
     & $BlenderExe $AuthoringBlend
     if ($LASTEXITCODE -ne 0) { throw "Blender closed with an error." }
