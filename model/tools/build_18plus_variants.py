@@ -1,296 +1,251 @@
-"""Build optional 18+ detail GLBs from the existing BoobLab model assets.
+"""Apply a user-authored body surface sculpt to optional 18+ GLB variants.
 
-This script does not edit the source GLBs. It imports each one, adds small surface
-patches and raised detail meshes at the existing tip_L / tip_R rest positions,
-weights them to those existing bones, then exports a sibling *-18plus.glb file.
+No anatomical geometry is generated here. The script reads vertex displacement
+from model/work/18plus_surface_work.blend, then patches only body POSITION and
+NORMAL accessors in each original GLB. Other meshes/materials/skin weights/nodes
+remain unchanged.
 
-Run from the repository root (Blender 5.3+):
+Run:
   blender -b --python model/tools/build_18plus_variants.py -- --repo-root .
-
-The generated files are:
-  site/models/classic-18plus.glb
-  site/models/petite-18plus.glb
-  site/models/fuller-18plus.glb
-  site/models/wide-18plus.glb
 """
 from __future__ import annotations
-
 import argparse
+import json
+import math
+import struct
 import sys
 from pathlib import Path
-
 import bpy
-from mathutils import Vector
 
 MODEL_IDS = ("classic", "petite", "fuller", "wide")
-AREOLA_RADIUS = 0.010
-NIPPLE_RADIUS = 0.0032
-NIPPLE_HEIGHT = 0.0022
-AREOLA_SEGMENTS = 48
-AREOLA_RINGS = 6
-NIPPLE_SEGMENTS = 32
-NIPPLE_RINGS = 8
-SURFACE_OFFSET = 0.00035
-
+GLB_MAGIC = b"glTF"
+JSON_CHUNK = 0x4E4F534A
+BIN_CHUNK = 0x004E4942
+FLOAT_COMPONENT = 5126
+COMPONENT_FORMATS = {5121: ("B", 1), 5123: ("H", 2), 5125: ("I", 4)}
 
 def arguments():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Build optional BoobLab 18+ detail model variants.")
+    parser = argparse.ArgumentParser(description="Apply user-authored surface sculpt to optional GLB variants.")
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--authoring-blend", type=Path, default=None)
     parser.add_argument("--models", nargs="+", choices=MODEL_IDS, default=list(MODEL_IDS))
-    parser.add_argument("--areola-radius", type=float, default=AREOLA_RADIUS)
-    parser.add_argument("--nipple-radius", type=float, default=NIPPLE_RADIUS)
-    parser.add_argument("--nipple-height", type=float, default=NIPPLE_HEIGHT)
     return parser.parse_args(argv)
 
+def matrix_close(a, b, tolerance=1e-6):
+    return all(abs(a[row][col] - b[row][col]) <= tolerance for row in range(4) for col in range(4))
 
-def _ray_cast(body, origin, direction, distance, depsgraph):
-    try:
-        return body.ray_cast(origin, direction, distance=distance, depsgraph=depsgraph)
-    except TypeError:
-        return body.ray_cast(origin, direction, distance=distance)
+def load_authored_deltas(path: Path):
+    if not path.is_file():
+        raise FileNotFoundError(
+            "Missing authoring file: " + str(path) +
+            ". Run build_18plus_variants.ps1 once; it creates and opens the sculpt workspace."
+        )
+    bpy.ops.wm.open_mainfile(filepath=str(path))
+    base = bpy.data.objects.get("body")
+    authored = bpy.data.objects.get("body_18plus")
+    if base is None or authored is None or base.type != "MESH" or authored.type != "MESH":
+        raise RuntimeError("The authoring file must contain both 'body' and 'body_18plus' mesh objects.")
+    if len(base.data.vertices) != len(authored.data.vertices):
+        raise RuntimeError(
+            "Topology changed: body has " + str(len(base.data.vertices)) +
+            " vertices but body_18plus has " + str(len(authored.data.vertices)) +
+            ". Do not remesh, subdivide, decimate, use Dyntopo, or add/delete vertices. Recreate the template."
+        )
+    if not matrix_close(base.matrix_world, authored.matrix_world):
+        raise RuntimeError("The body_18plus object transform changed. Undo object-level transforms; sculpt in Sculpt Mode.")
 
+    deltas, max_distance, changed = [], 0.0, 0
+    for original, sculpted in zip(base.data.vertices, authored.data.vertices):
+        delta = sculpted.co - original.co
+        distance = delta.length
+        max_distance = max(max_distance, distance)
+        if distance > 1e-7:
+            changed += 1
+        deltas.append((float(delta.x), float(delta.y), float(delta.z)))
+    if changed < 12 or max_distance < 0.00005:
+        raise RuntimeError(
+            "No meaningful sculpt changes were found on body_18plus. Make your surface edits, press Ctrl+S, "
+            "close Blender, and run the build helper again."
+        )
+    if max_distance > 0.04:
+        raise RuntimeError(
+            "The largest vertex displacement is " + f"{max_distance:.4f} m" +
+            ". This is unusually large for a local surface edit; check for accidental whole-object movement."
+        )
+    print("Read " + str(changed) + " edited vertices; max displacement " + f"{max_distance * 1000:.2f} mm")
+    return deltas
 
-def _closest(body, point, distance, depsgraph):
-    try:
-        return body.closest_point_on_mesh(point, distance=distance, depsgraph=depsgraph)
-    except TypeError:
-        return body.closest_point_on_mesh(point, distance=distance)
+def parse_glb(path: Path):
+    raw = path.read_bytes()
+    if len(raw) < 20:
+        raise RuntimeError(path.name + " is too small to be a valid GLB.")
+    magic, version, declared_length = struct.unpack_from("<4sII", raw, 0)
+    if magic != GLB_MAGIC or version != 2 or declared_length != len(raw):
+        raise RuntimeError(path.name + " has an invalid GLB header.")
+    chunks, offset = [], 12
+    while offset < len(raw):
+        if offset + 8 > len(raw):
+            raise RuntimeError(path.name + " has a truncated GLB chunk header.")
+        length, chunk_type = struct.unpack_from("<II", raw, offset)
+        start, end = offset + 8, offset + 8 + length
+        if end > len(raw):
+            raise RuntimeError(path.name + " has a truncated GLB chunk.")
+        chunks.append((chunk_type, raw[start:end]))
+        offset = end
+    json_chunks = [chunk for kind, chunk in chunks if kind == JSON_CHUNK]
+    bin_chunks = [chunk for kind, chunk in chunks if kind == BIN_CHUNK]
+    if len(json_chunks) != 1 or len(bin_chunks) != 1:
+        raise RuntimeError(path.name + " must contain exactly one JSON chunk and one BIN chunk.")
+    gltf = json.loads(json_chunks[0].decode("utf-8").rstrip(" \t\r\n\0"))
+    return version, chunks, gltf, bytearray(bin_chunks[0])
 
+def accessor_location(gltf, binary, accessor_index, expected_type):
+    accessor = gltf["accessors"][accessor_index]
+    if accessor.get("componentType") != FLOAT_COMPONENT or accessor.get("type") != expected_type:
+        raise RuntimeError("Expected a float " + expected_type + " accessor.")
+    view = gltf["bufferViews"][accessor["bufferView"]]
+    if view.get("buffer", 0) != 0:
+        raise RuntimeError("Only the embedded GLB buffer is supported.")
+    component_count = 3 if expected_type == "VEC3" else 1
+    element_size = component_count * 4
+    stride = int(view.get("byteStride", element_size))
+    start = int(view.get("byteOffset", 0)) + int(accessor.get("byteOffset", 0))
+    if stride < element_size:
+        raise RuntimeError("Invalid accessor byte stride.")
+    return accessor, start, stride
 
-def find_surface(body, armature, bone_name, depsgraph):
-    """Cast inward from beyond a tip bone to find the body surface at its apex."""
-    bone = armature.data.bones.get(bone_name)
-    if bone is None:
-        raise RuntimeError("The rig is missing bone " + bone_name)
+def read_vec3_accessor(gltf, binary, accessor_index):
+    accessor, start, stride = accessor_location(gltf, binary, accessor_index, "VEC3")
+    return [struct.unpack_from("<fff", binary, start + index * stride)
+            for index in range(accessor["count"])]
 
-    arm_to_body = body.matrix_world.inverted_safe() @ armature.matrix_world
-    head = arm_to_body @ bone.head_local
-    tail = arm_to_body @ bone.tail_local
-    axis = (tail - head).normalized()
-    if axis.length_squared < 1e-10:
-        raise RuntimeError("Bone " + bone_name + " has a zero-length direction.")
+def read_indices(gltf, binary, accessor_index):
+    accessor = gltf["accessors"][accessor_index]
+    if accessor.get("type") != "SCALAR":
+        raise RuntimeError("Mesh index accessor must be SCALAR.")
+    fmt, size = COMPONENT_FORMATS.get(accessor.get("componentType"), (None, None))
+    if not fmt:
+        raise RuntimeError("Unsupported mesh index component type.")
+    view = gltf["bufferViews"][accessor["bufferView"]]
+    if view.get("buffer", 0) != 0:
+        raise RuntimeError("Only the embedded GLB buffer is supported.")
+    stride = int(view.get("byteStride", size))
+    start = int(view.get("byteOffset", 0)) + int(accessor.get("byteOffset", 0))
+    return [struct.unpack_from("<" + fmt, binary, start + i * stride)[0]
+            for i in range(accessor["count"])]
 
-    # The tip bone starts inside the surface. Starting farther along its own
-    # axis and ray-casting inward makes the front-surface intersection stable.
-    ray_origin = head + axis * 0.10
-    hit, location, normal, _face = _ray_cast(body, ray_origin, -axis, 0.25, depsgraph)
-    if not hit:
-        # Fallback for Blender builds whose ray cast handles an inside origin differently.
-        probe = head + axis * 0.025
-        hit, location, normal, _face = _closest(body, probe, 0.10, depsgraph)
-    if not hit:
-        probe = head + axis * 0.05
-        hit, location, normal, _face = _closest(body, probe, 0.15, depsgraph)
-    if not hit:
-        raise RuntimeError("Could not locate the surface for " + bone_name)
+def recalculate_normals(positions, triangles, old_normals):
+    accum = [[0.0, 0.0, 0.0] for _ in positions]
+    for offset in range(0, len(triangles), 3):
+        ia, ib, ic = triangles[offset:offset + 3]
+        a, b, c = positions[ia], positions[ib], positions[ic]
+        ab = (b[0]-a[0], b[1]-a[1], b[2]-a[2])
+        ac = (c[0]-a[0], c[1]-a[1], c[2]-a[2])
+        cross = (
+            ab[1]*ac[2] - ab[2]*ac[1],
+            ab[2]*ac[0] - ab[0]*ac[2],
+            ab[0]*ac[1] - ab[1]*ac[0],
+        )
+        for vertex_index in (ia, ib, ic):
+            accum[vertex_index][0] += cross[0]
+            accum[vertex_index][1] += cross[1]
+            accum[vertex_index][2] += cross[2]
+    reference = [sum(v[i] for v in old_normals) for i in range(3)]
+    orientation = sum(sum(accum[k][i] * old_normals[k][i] for i in range(3)) for k in range(len(accum)))
+    flip = orientation < 0
+    result = []
+    for index, normal in enumerate(accum):
+        if flip:
+            normal = [-normal[0], -normal[1], -normal[2]]
+        length = math.sqrt(normal[0]**2 + normal[1]**2 + normal[2]**2)
+        result.append(old_normals[index] if length < 1e-12
+                      else (normal[0]/length, normal[1]/length, normal[2]/length))
+    return result
 
-    normal.normalize()
-    if normal.dot(axis) < 0:
-        normal.negate()
-    return location.copy(), normal.copy()
+def patch_body(gltf, binary, deltas, label):
+    body_node = next((node for node in gltf.get("nodes", [])
+                      if node.get("name") == "body" and "mesh" in node), None)
+    if body_node is None:
+        raise RuntimeError(label + " has no node named 'body'.")
+    primitives = gltf["meshes"][body_node["mesh"]].get("primitives", [])
+    if len(primitives) != 1:
+        raise RuntimeError(label + " body mesh must have exactly one primitive.")
+    primitive = primitives[0]
+    if primitive.get("mode", 4) != 4:
+        raise RuntimeError(label + " body primitive is not triangles.")
+    position_accessor_index = primitive["attributes"]["POSITION"]
+    normal_accessor_index = primitive["attributes"]["NORMAL"]
+    old_positions = read_vec3_accessor(gltf, binary, position_accessor_index)
+    old_normals = read_vec3_accessor(gltf, binary, normal_accessor_index)
+    if len(old_positions) != len(deltas) or len(old_normals) != len(deltas):
+        raise RuntimeError(
+            label + " has " + str(len(old_positions)) + " body vertices; sculpt source has " +
+            str(len(deltas)) + ". The source models no longer share matching topology."
+        )
+    new_positions = [(p[0]+d[0], p[1]+d[1], p[2]+d[2]) for p, d in zip(old_positions, deltas)]
+    triangles = read_indices(gltf, binary, primitive["indices"]) if "indices" in primitive else list(range(len(new_positions)))
+    if len(triangles) % 3:
+        raise RuntimeError(label + " body index count is not divisible by three.")
+    new_normals = recalculate_normals(new_positions, triangles, old_normals)
+    pos_accessor, pos_start, pos_stride = accessor_location(gltf, binary, position_accessor_index, "VEC3")
+    nor_accessor, nor_start, nor_stride = accessor_location(gltf, binary, normal_accessor_index, "VEC3")
+    for index, value in enumerate(new_positions):
+        struct.pack_into("<fff", binary, pos_start + index * pos_stride, *value)
+    for index, value in enumerate(new_normals):
+        struct.pack_into("<fff", binary, nor_start + index * nor_stride, *value)
+    pos_accessor["min"] = [min(v[axis] for v in new_positions) for axis in range(3)]
+    pos_accessor["max"] = [max(v[axis] for v in new_positions) for axis in range(3)]
+    nor_accessor["min"] = [min(v[axis] for v in new_normals) for axis in range(3)]
+    nor_accessor["max"] = [max(v[axis] for v in new_normals) for axis in range(3)]
+    return len(new_positions)
 
+def write_glb(path, version, chunks, gltf, binary):
+    json_data = json.dumps(gltf, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    json_data += b" " * ((4 - len(json_data) % 4) % 4)
+    output_chunks = []
+    for chunk_type, old_data in chunks:
+        if chunk_type == JSON_CHUNK:
+            output_chunks.append((chunk_type, json_data))
+        elif chunk_type == BIN_CHUNK:
+            output_chunks.append((chunk_type, bytes(binary)))
+        else:
+            output_chunks.append((chunk_type, old_data))
+    total_length = 12 + sum(8 + len(data) for _, data in output_chunks)
+    output = bytearray(struct.pack("<4sII", GLB_MAGIC, version, total_length))
+    for chunk_type, data in output_chunks:
+        output.extend(struct.pack("<II", len(data), chunk_type))
+        output.extend(data)
+    path.write_bytes(output)
 
-def surface_sample(body, point, reference_normal, depsgraph):
-    hit, location, normal, _face = _closest(body, point, 0.05, depsgraph)
-    if not hit:
-        return point.copy(), reference_normal.copy()
-    normal.normalize()
-    if normal.dot(reference_normal) < 0:
-        normal.negate()
-    return location.copy() + normal * SURFACE_OFFSET, normal
-
-
-def make_material(name, rgba):
-    material = bpy.data.materials.get(name)
-    if material is None:
-        material = bpy.data.materials.new(name)
-    material.diffuse_color = rgba
-    material.use_nodes = True
-    bsdf = next((node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED"), None)
-    if bsdf:
-        bsdf.inputs["Base Color"].default_value = rgba
-        bsdf.inputs["Roughness"].default_value = 0.48
-        bsdf.inputs["Subsurface Weight"].default_value = 0.08
-    return material
-
-
-def make_mesh_object(name, vertices, faces, material, body, armature, bone_name):
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata([tuple(vertex) for vertex in vertices], [], faces)
-    mesh.update()
-    for polygon in mesh.polygons:
-        polygon.use_smooth = True
-    mesh.materials.append(material)
-
-    obj = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    obj.parent = armature
-    obj.matrix_parent_inverse = armature.matrix_world.inverted_safe()
-    obj.matrix_world = body.matrix_world.copy()
-
-    group = obj.vertex_groups.new(name=bone_name)
-    group.add(list(range(len(vertices))), 1.0, "REPLACE")
-    modifier = obj.modifiers.new("BoobLab detail rig", "ARMATURE")
-    modifier.object = armature
-    modifier.use_deform_preserve_volume = False
-    obj["booblab_optional_detail"] = True
-    obj["booblab_bone"] = bone_name
-    return obj
-
-
-def make_areola(body, armature, bone_name, centre, normal, radius, material, depsgraph):
-    import math
-
-    up = Vector((0.0, 0.0, 1.0))
-    tangent_u = up.cross(normal)
-    if tangent_u.length_squared < 1e-8:
-        tangent_u = Vector((1.0, 0.0, 0.0))
-    tangent_u.normalize()
-    tangent_v = normal.cross(tangent_u).normalized()
-
-    vertices = [centre + normal * SURFACE_OFFSET]
-    faces = []
-    rings = []
-    for ring in range(1, AREOLA_RINGS + 1):
-        ring_indices = []
-        ring_radius = radius * ring / AREOLA_RINGS
-        for segment in range(AREOLA_SEGMENTS):
-            angle = 2.0 * math.pi * segment / AREOLA_SEGMENTS
-            point = centre + tangent_u * (ring_radius * math.cos(angle))
-            point += tangent_v * (ring_radius * math.sin(angle))
-            projected, _surface_normal = surface_sample(body, point, normal, depsgraph)
-            ring_indices.append(len(vertices))
-            vertices.append(projected)
-        rings.append(ring_indices)
-
-    first = rings[0]
-    for segment in range(AREOLA_SEGMENTS):
-        faces.append((0, first[segment], first[(segment + 1) % AREOLA_SEGMENTS]))
-    for ring_index in range(1, len(rings)):
-        inner, outer = rings[ring_index - 1], rings[ring_index]
-        for segment in range(AREOLA_SEGMENTS):
-            nxt = (segment + 1) % AREOLA_SEGMENTS
-            faces.append((inner[segment], outer[segment], outer[nxt], inner[nxt]))
-
-    return make_mesh_object("adult_areola_" + bone_name[-1], vertices, faces, material,
-                            body, armature, bone_name)
-
-
-def make_nipple(body, armature, bone_name, centre, normal, radius, height, material, depsgraph):
-    import math
-
-    up = Vector((0.0, 0.0, 1.0))
-    tangent_u = up.cross(normal)
-    if tangent_u.length_squared < 1e-8:
-        tangent_u = Vector((1.0, 0.0, 0.0))
-    tangent_u.normalize()
-    tangent_v = normal.cross(tangent_u).normalized()
-
-    vertices = [centre + normal * (SURFACE_OFFSET + height)]
-    faces = []
-    rings = []
-    for ring in range(1, NIPPLE_RINGS + 1):
-        fraction = ring / NIPPLE_RINGS
-        ring_radius = radius * fraction
-        dome_height = height * max(0.0, 1.0 - fraction * fraction) ** 1.15
-        indices = []
-        for segment in range(NIPPLE_SEGMENTS):
-            angle = 2.0 * math.pi * segment / NIPPLE_SEGMENTS
-            point = centre + tangent_u * (ring_radius * math.cos(angle))
-            point += tangent_v * (ring_radius * math.sin(angle))
-            projected, _surface_normal = surface_sample(body, point, normal, depsgraph)
-            indices.append(len(vertices))
-            vertices.append(projected + normal * dome_height)
-        rings.append(indices)
-
-    for segment in range(NIPPLE_SEGMENTS):
-        faces.append((0, rings[0][segment], rings[0][(segment + 1) % NIPPLE_SEGMENTS]))
-    for ring_index in range(1, len(rings)):
-        inner, outer = rings[ring_index - 1], rings[ring_index]
-        for segment in range(NIPPLE_SEGMENTS):
-            nxt = (segment + 1) % NIPPLE_SEGMENTS
-            faces.append((inner[segment], outer[segment], outer[nxt], inner[nxt]))
-
-    return make_mesh_object("adult_nipple_" + bone_name[-1], vertices, faces, material,
-                            body, armature, bone_name)
-
-
-def process_model(model_id, models_dir, args):
+def process_model(model_id, models_dir, deltas):
     source = models_dir / (model_id + ".glb")
     destination = models_dir / (model_id + "-18plus.glb")
     if not source.is_file():
         raise FileNotFoundError("Missing source model: " + str(source))
-
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(source))
-
-    body = next((obj for obj in bpy.context.scene.objects
-                 if obj.type == "MESH" and obj.name == "body"), None)
-    armature = next((obj for obj in bpy.context.scene.objects
-                     if obj.type == "ARMATURE" and obj.name == "rig"), None)
-    if body is None or armature is None:
-        raise RuntimeError(source.name + " does not contain the expected body mesh and rig armature.")
-
-    # Blender's importer may create a second datablock named fabric.001 for
-    # the cups. Reuse the canonical fabric datablock so exported variants stay
-    # consistent with the wardrobe and Studio material classifiers.
-    canonical_fabric = bpy.data.materials.get("fabric")
-    if canonical_fabric is None:
-        raise RuntimeError(source.name + " is missing the canonical fabric material.")
-    for obj in bpy.context.scene.objects:
-        if obj.type != "MESH" or obj.name not in {"cup_left", "cup_right", "bands", "ties"}:
-            continue
-        for slot in obj.material_slots:
-            if slot.material and slot.material.name.startswith("fabric"):
-                slot.material = canonical_fabric
-
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    areola_material = make_material("adult_areola_material", (0.30, 0.13, 0.14, 1.0))
-    nipple_material = make_material("adult_nipple_material", (0.34, 0.16, 0.16, 1.0))
-
-    for side_name, bone_name in (("L", "tip_L"), ("R", "tip_R")):
-        centre, normal = find_surface(body, armature, bone_name, depsgraph)
-        make_areola(body, armature, bone_name, centre, normal,
-                    args.areola_radius, areola_material, depsgraph)
-        make_nipple(body, armature, bone_name, centre, normal,
-                    args.nipple_radius, args.nipple_height, nipple_material, depsgraph)
-        print("  " + side_name + ": surface centre " + ", ".join(f"{value:.5f}" for value in centre))
-
-    bpy.context.view_layer.update()
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    result = bpy.ops.export_scene.gltf(
-        filepath=str(destination),
-        export_format="GLB",
-        export_apply=True,
-        export_skins=True,
-        export_animations=False,
-        export_cameras=False,
-        export_lights=False,
-        export_vertex_color="ACTIVE",
-        export_active_vertex_color_when_no_material=True,
-    )
-    if "FINISHED" not in result or not destination.is_file():
-        raise RuntimeError("Blender did not export " + str(destination))
-    print("  wrote " + str(destination) + " (" + str(round(destination.stat().st_size / 1_000_000, 2)) + " MB)")
-
+    version, chunks, gltf, binary = parse_glb(source)
+    count = patch_body(gltf, binary, deltas, model_id)
+    write_glb(destination, version, chunks, gltf, binary)
+    print("  " + model_id + ": patched " + str(count) +
+          " body vertices; preserved all other GLB meshes/materials/nodes.")
+    print("  wrote " + str(destination) + " (" +
+          str(round(destination.stat().st_size / 1_000_000, 2)) + " MB)")
 
 def main():
     args = arguments()
     root = args.repo_root.resolve()
     models_dir = root / "site" / "models"
-    if args.areola_radius <= 0 or args.nipple_radius <= 0 or args.nipple_height <= 0:
-        raise SystemExit("Detail dimensions must all be positive.")
-    if args.nipple_radius >= args.areola_radius:
-        raise SystemExit("Nipple radius must be smaller than areola radius.")
-
-    print("BoobLab optional detail asset builder")
+    authoring = args.authoring_blend or (root / "model" / "work" / "18plus_surface_work.blend")
+    authoring = authoring.resolve()
+    print("BoobLab integrated 18+ surface build")
     print("Repository: " + str(root))
+    print("Authoring file: " + str(authoring))
+    deltas = load_authored_deltas(authoring)
     for model_id in args.models:
         print("\n=== " + model_id + " ===")
-        process_model(model_id, models_dir, args)
-    print("\nDone. Standard model GLBs were not modified.")
-
+        process_model(model_id, models_dir, deltas)
+    print("\nDone. No separate detail objects were generated.")
+    print("Standard GLB files and all non-body GLB data remain untouched.")
 
 if __name__ == "__main__":
     main()

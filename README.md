@@ -33,7 +33,7 @@ py serve.py
 
 The helper creates a self-signed certificate in `out/` using OpenSSL.
 
-## Version 0.2.0-alpha.4 — Optional 18+ Detail Variants
+## Version 0.2.0-alpha.5 — Integrated 18+ Surface Workflow
 
 The age gate, introduced in Alpha.3.2, adds a first-run acknowledgement before the 3D runtime loads:
 
@@ -47,13 +47,14 @@ The age gate, introduced in Alpha.3.2, adds a first-run acknowledgement before t
 
 **Important:** this is user self-attestation, not identity checking or formal age verification. It can be reset or bypassed by clearing browser storage. A public release must separately assess age-assurance requirements in each distribution jurisdiction.
 
-Alpha.4 adds a separate, opt-in detail presentation while preserving the original standard model assets:
+Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integrated into the existing body surface:
 
-- Standard Mode remains the default; the 18+ Details switch starts Off.
-- A Blender Python generator creates four sibling GLBs using the existing left/right tip bones.
-- The generated detail meshes are separate from the standard model assets and follow the existing rig.
-- A Windows helper runs Blender in background mode, stages only the generated GLBs, commits them, and pushes to main.
-- Complexion selection also recolours the optional surface details; saved looks remember the switch state.
+- A helper creates an independent body_18plus copy while keeping the Standard Mode body untouched.
+- The user sculpts that duplicate once, preserving vertex count and order.
+- The builder transfers the authored vertex displacement to all four model variants.
+- The builder patches only body positions and normals in each GLB. Clothing, materials, skin weights, rig nodes and all non-body data remain unchanged.
+- A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
+- Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
 ## Wardrobe & Theme Studio
@@ -78,7 +79,7 @@ Garment styles use repeatable geometry profiles applied to the existing rigged c
 - `model/booblab/presets.py` — canonical model and appearance definitions
 - `model/booboink/` — procedural signed-distance-field body, clothing, appearance and rig modules
 - `model/build.py` — Blender model-library build command
-- `model/tools/` — optional detail-variant generator and Windows build/push helper
+- `model/tools/` — optional surface authoring template, GLB surface-delta builder, and Windows build/push helper
 - `serve.py` — optional HTTPS development server
 
 ## Documentation
@@ -86,7 +87,7 @@ Garment styles use repeatable geometry profiles applied to the existing rigged c
 - [Model generation](docs/BUILD_MODELS.md)
 - [Wardrobe, fabrics, themes and saved looks](docs/WARDROBE_THEMES.md)
 - [Age and consent acknowledgement](docs/AGE_GATE.md)
-- [Optional 18+ detail variants](docs/18PLUS_DETAILS.md)
+- [Optional 18+ surface variants](docs/18PLUS_DETAILS.md)
 - [Version 0.2 roadmap](docs/VERSION_0.2.md)
 
 ## Attribution and licensing
@@ -99,4 +100,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.4 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. The gate is not formal age verification. Generated 18+ model variants are built locally from the committed generator and then pushed as separate GLB assets. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.5 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes without re-exporting the rest of each GLB. Browser interaction and distribution-specific compliance still require review before a stable public release.
