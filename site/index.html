@@ -255,7 +255,7 @@
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
                "./js/input.js": "./js/input.js?v=3", "./js/look.js": "./js/look.js?v=7",
-               "./js/physics.js": "./js/physics.js?v=3", "./js/stage.js": "./js/stage.js?v=4", "./js/models.js": "./js/models.js?v=4", "./js/wardrobe.js": "./js/wardrobe.js?v=6", "./js/themes.js": "./js/themes.js?v=4" } }
+               "./js/physics.js": "./js/physics.js?v=3", "./js/stage.js": "./js/stage.js?v=4", "./js/models.js": "./js/models.js?v=4", "./js/wardrobe.js": "./js/wardrobe.js?v=7", "./js/themes.js": "./js/themes.js?v=4" } }
 </script>
 </head>
 <body>
@@ -351,7 +351,7 @@ in memory while the page is open and a minute or two after, never on disk.</p>
 the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.5</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.6</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -385,7 +385,8 @@ the page resets both counters.</p>
   <div id="wardrobe-sheet" tabindex="-1">
     <h1>Wardrobe Studio</h1>
     <p>Mix garment cuts, fabric finishes and colours independently. Sheer fabric has visible fine-weave detail, defined garment edges and adjustable opacity. Higher opacity makes the fabric more visible.</p>
-    <h2>Bra style · 12 silhouettes</h2>
+    <h2>Wardrobe style · 13 options</h2>
+    <p>The No Bra option appears only while 18+ Details is enabled. It hides the garment meshes and uses the opted-in adult body asset.</p>
     <div id="bra-style-list" aria-label="Bra styles"></div>
     <h2>Colour library · 32 colours</h2>
     <div id="colour-list" aria-label="Fabric colours"></div>
@@ -433,6 +434,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=3"></script>
+<script type="module" src="js/age-gate.js?v=4"></script>
 </body>
 </html>

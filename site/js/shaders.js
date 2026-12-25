@@ -157,6 +157,90 @@ vec3 touchHeat(vec3 r, float face, float light, float hem) {
   return mix(cool, hot, tile * smoothstep(0.0, 0.3, t)) + vec3(0.65, 0.085, 0.004) * sqrt(glow);
 }
 
+
+vec3 pearlescent(vec3 n, vec3 view, float face, float hem) {
+  float fresnel = pow(1.0 - face, 2.2);
+  float wave = 0.5 + 0.5 * sin(vRest.x * 24.0 + vRest.y * 13.0 + uTime * 0.72);
+  vec3 spectrum = 0.5 + 0.5 * cos(6.28318 * (vec3(wave) + vec3(0.0, 0.33, 0.67)));
+  vec3 base = mix(vec3(0.77, 0.81, 0.89), spectrum, 0.46);
+  return base * (0.58 + 0.42 * face) + spectrum * (0.20 * fresnel) - vec3(0.08 * hem);
+}
+vec3 aurora(float light, float hem) {
+  vec2 p = vRest.xy * 17.0;
+  float wave = sin(p.x + sin(p.y * 0.58 + uTime * 0.54) * 2.1 - uTime * 0.22);
+  float ribbon = smoothstep(0.22, 0.92, 0.5 + 0.5 * wave);
+  float noise = texture2D(uNoise, vRest.xy * 2.4 + vec2(uTime * 0.012, -uTime * 0.009)).g;
+  vec3 green = vec3(0.035, 0.82, 0.58);
+  vec3 violet = vec3(0.42, 0.16, 0.88);
+  vec3 cyan = vec3(0.08, 0.62, 0.96);
+  vec3 col = mix(green, violet, smoothstep(0.12, 0.88, 0.5 + 0.5 * sin(p.y * 0.31 - uTime * 0.38)));
+  col = mix(col, cyan, smoothstep(0.74, 0.98, noise + ribbon * 0.22));
+  return col * (0.40 + 0.65 * light) * (0.62 + 0.38 * ribbon) + vec3(0.08 * hem);
+}
+vec3 molten(float light, float hem) {
+  vec2 p = vRest.xy;
+  float noise = texture2D(uNoise, p * 3.0 + vec2(0.0, uTime * 0.025)).r;
+  float flow = sin(p.x * 39.0 + p.y * 22.0 + noise * 5.5 - uTime * 1.25);
+  float crack = 1.0 - smoothstep(0.02, 0.22, abs(flow));
+  float glow = 0.5 + 0.5 * sin(uTime * 1.7 + p.y * 5.0);
+  vec3 deep = vec3(0.12, 0.012, 0.006);
+  vec3 red = vec3(0.72, 0.055, 0.008);
+  vec3 orange = vec3(1.0, 0.31, 0.025);
+  vec3 col = mix(deep, red, smoothstep(0.18, 0.78, noise));
+  col = mix(col, orange, crack * (0.62 + 0.30 * glow));
+  return col * (0.52 + 0.56 * light) + vec3(0.10 * hem);
+}
+vec3 frost(float light, float hem) {
+  vec2 p = vRest.xy * 34.0;
+  vec3 noise = variation(p * 0.10 + vec2(uTime * 0.003));
+  float grain = texture2D(uNoise, p * 0.07 + noise.rg * 0.08).b;
+  float facets = smoothstep(0.30, 0.86, grain + 0.20 * sin(p.x + p.y * 0.7));
+  float rim = pow(1.0 - max(0.0, dot(normalize(vNormal), normalize(vEye))), 2.0);
+  vec3 ice = mix(vec3(0.035, 0.18, 0.30), vec3(0.22, 0.79, 0.96), facets);
+  ice = mix(ice, vec3(0.78, 0.94, 1.0), rim * 0.62);
+  return ice * (0.56 + 0.52 * light) + vec3(0.11 * hem);
+}
+vec3 hologram(float light, float hem) {
+  float scan = 0.5 + 0.5 * sin(vRest.y * 175.0 - uTime * 18.0);
+  float bands = 0.5 + 0.5 * sin(vRest.x * 27.0 + vRest.y * 9.0 + uTime * 1.4);
+  float edge = pow(1.0 - max(0.0, dot(normalize(vNormal), normalize(vEye))), 2.0);
+  vec3 cyan = vec3(0.02, 0.84, 0.96);
+  vec3 magenta = vec3(0.86, 0.12, 0.88);
+  vec3 col = mix(cyan, magenta, bands);
+  col *= 0.55 + 0.45 * scan;
+  col += vec3(0.25, 0.62, 1.0) * edge * 0.82;
+  return col * (0.48 + 0.58 * light) + vec3(0.12 * hem);
+}
+vec3 neonPulse(float light, float hem) {
+  float pulse = 0.5 + 0.5 * sin(uTime * 2.5 + length(vRest.xy) * 18.0);
+  float stripe = 0.5 + 0.5 * sin(vRest.x * 44.0 - vRest.y * 16.0 - uTime * 2.0);
+  vec3 blue = vec3(0.025, 0.18, 1.0);
+  vec3 pink = vec3(1.0, 0.025, 0.42);
+  vec3 col = mix(blue, pink, smoothstep(0.18, 0.86, stripe));
+  col += vec3(0.08, 0.92, 1.0) * pow(pulse, 3.0) * 0.42;
+  return col * (0.46 + light * 0.64) + vec3(0.08 * hem);
+}
+vec3 porcelain(float light, float hem) {
+  float fresnel = pow(1.0 - max(0.0, dot(normalize(vNormal), normalize(vEye))), 2.6);
+  float mottling = texture2D(uNoise, vRest.xy * 2.2).r * 0.045;
+  vec3 ivory = vec3(0.91, 0.87, 0.80);
+  vec3 shadow = vec3(0.34, 0.48, 0.62);
+  vec3 col = mix(shadow, ivory, 0.42 + 0.48 * light);
+  col -= mottling;
+  col += vec3(0.55, 0.70, 0.88) * fresnel * 0.40;
+  return col - vec3(0.10 * hem);
+}
+vec3 carbonWeave(float light, float hem) {
+  vec2 p = vRest.xy * 92.0;
+  vec2 cell = abs(fract(p) - 0.5);
+  float thread = smoothstep(0.04, 0.18, max(cell.x, cell.y));
+  float weavePhase = 0.5 + 0.5 * sin((floor(p.x) + floor(p.y)) * 0.5);
+  vec3 dark = vec3(0.018, 0.024, 0.034);
+  vec3 fibre = vec3(0.13, 0.18, 0.23);
+  vec3 col = mix(dark, fibre, thread * (0.55 + 0.45 * weavePhase));
+  return col * (0.42 + 0.64 * light) + vec3(0.04 * hem);
+}
+
 void main() {
   vec3 n = normalize(vNormal), view = normalize(vEye), r = reflect(-view, n);
   float face = clamp(dot(n, view), 0.0, 1.0);
@@ -170,6 +254,14 @@ void main() {
   else if (uMode == BUBBLE) col = soap(r, face, hem);
   else if (uMode == JELLY) col = jelly(n, view, r, face, hem);
   else if (uMode == STRESS) col = stress(face, light, hem);
+  else if (uMode == PEARL) col = pearlescent(n, view, face, hem);
+  else if (uMode == AURORA) col = aurora(light, hem);
+  else if (uMode == LAVA) col = molten(light, hem);
+  else if (uMode == FROST) col = frost(light, hem);
+  else if (uMode == HOLO) col = hologram(light, hem);
+  else if (uMode == NEON) col = neonPulse(light, hem);
+  else if (uMode == PORCELAIN) col = porcelain(light, hem);
+  else if (uMode == CARBON) col = carbonWeave(light, hem);
   else col = touchHeat(r, face, light, hem);
   float contact = uCloth || uMode == THERMAL || uMode == XRAY ? 1.0 : mix(0.48, 1.0, vMask);
   gl_FragColor = vec4(clamp(col * contact, 0.0, 1.0), 1.0);

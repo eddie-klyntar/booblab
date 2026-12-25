@@ -32,7 +32,13 @@ The helper requires Git credentials and permission to push to the repository.
 
 - Standard GLB files are never modified.
 - The authoring .blend file is never staged or uploaded.
-- The 18+ output GLBs begin as exact copies of the standard GLBs; only the body POSITION and NORMAL accessors are changed.
+- The 18+ output GLBs begin as exact copies of the standard GLBs; only the body POSITION and NORMAL accessors, plus optional authored COLOR_0 vertex-colour data, are changed.
 - Garment meshes, wardrobe materials, rig joints, skin weights, and all non-body mesh data remain unchanged.
 - The app starts in Standard Mode with optional 18+ Details Off.
 - The age gate is a local self-attestation, not identity verification or formal age assurance.
+
+## Wardrobe and visual modes
+
+The Wardrobe Studio exposes a No Bra · 18+ option only while the optional adult body asset is active. It hides the existing cup, band, and tie meshes; it does not create or modify anatomical geometry. Turning the 18+ Details switch Off restores the default Triangle outfit.
+
+Saved looks continue to store both the adult-detail setting and wardrobe configuration. Visual shader modes are independent of the wardrobe choice and apply to whichever model asset is currently loaded.

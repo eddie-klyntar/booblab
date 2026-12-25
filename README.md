@@ -57,6 +57,15 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
+## Version 0.2.0-alpha.6 — Adult Wardrobe Option & Expanded Visual Modes
+
+- Adds a **No Bra · 18+** wardrobe option, shown only while the optional 18+ body asset is enabled.
+- Selecting it hides the cup, tie, and band garment meshes; turning 18+ Details Off automatically restores the default Triangle outfit.
+- Saved looks preserve the adult-detail switch and wardrobe selection, while older saved looks remain compatible.
+- Adds eight visual shader modes: Pearlescent, Aurora, Molten, Frost, Hologram, Neon Pulse, Porcelain, and Carbon Weave.
+- The visual modes operate on the currently loaded model, including the optional 18+ body asset; wardrobe and visual appearance remain independent.
+- Standard Mode remains the default and its original assets are unchanged.
+
 ## Wardrobe & Theme Studio
 
 - Twelve garment silhouette profiles: Triangle, Balconette, Plunge, Full coverage, Bandeau, Sports, Bralette, Sweetheart, Longline, Halter, Racerback, and Demi cup.
@@ -100,4 +109,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.5 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes without re-exporting the rest of each GLB. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.6 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.

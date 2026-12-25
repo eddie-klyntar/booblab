@@ -13,6 +13,7 @@ export const BRA_STYLES = [
   {id:"halter",name:"Halter",description:"A higher neckline with a halter-inspired fit.",profile:{width:0.98,depth:1,height:1.10,topLift:0.014,centerDip:0,lowerDrop:0},straps:true},
   {id:"racerback",name:"Racerback",description:"A higher, more enclosed athletic profile.",profile:{width:0.98,depth:0.94,height:1.12,topLift:0.016,centerDip:0,lowerDrop:0.002},straps:true},
   {id:"demi",name:"Demi cup",description:"A lower-cut, softly rounded cup.",profile:{width:1.05,depth:1.04,height:0.90,topLift:-0.008,centerDip:0.002,lowerDrop:0},straps:true},
+  {id:"no-bra",name:"No Bra · 18+",description:"Hides all garment meshes and shows the optional adult body asset. Available only when 18+ Details is On.",profile:null,straps:false,adultOnly:true,bare:true},
 ];
 
 export const FABRICS = [
@@ -110,8 +111,10 @@ function deformCup(mesh, profile) {
   if(previous!==source) previous.dispose();
 }
 
-export function applyWardrobe(model, config, appearance, materialFor) {
-  const style=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
+export function applyWardrobe(model, config, appearance, materialFor, adultDetailsEnabled=false) {
+  const requestedStyle=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
+  const style=requestedStyle.adultOnly&&!adultDetailsEnabled?BRA_STYLES[0]:requestedStyle;
+  const bare=Boolean(style.bare&&adultDetailsEnabled);
   const fabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
   model.traverse(mesh=>{
     if(!mesh.isMesh)return;
@@ -120,12 +123,9 @@ export function applyWardrobe(model, config, appearance, materialFor) {
     const isCup=mesh.name==="cup_left"||mesh.name==="cup_right";
     const isCloth=["cup_left","cup_right","ties","bands"].includes(mesh.name);
     const isAdultDetail=mesh.name.startsWith("adult_areola_")||mesh.name.startsWith("adult_nipple_");
-    if(isCup)deformCup(mesh,style.profile);
-    if(mesh.name==="ties")mesh.visible=style.straps;
-    if(mesh.name==="bands")mesh.visible=true;
-    // Optional body details sit underneath the garment. Opaque fabrics should
-    // cover them naturally; transparent/mesh/lace fabrics can reveal them.
-    if(isAdultDetail)mesh.visible=["sheer","mesh","lace"].includes(fabric.id);
+    if(isCup&&!bare)deformCup(mesh,style.profile);
+    if(isCloth)mesh.visible=!bare&&(mesh.name!=="ties"||style.straps);
+    if(isAdultDetail)mesh.visible=adultDetailsEnabled&&(["sheer","mesh","lace"].includes(fabric.id)||bare);
     const previousMaterial=mesh.material;
     mesh.material=materialFor(mesh,appearance,{
       ...config,
@@ -150,7 +150,7 @@ function readSaved(){
 }
 function writeSaved(items){localStorage.setItem("booblab.savedLooks.v1",JSON.stringify(items));}
 
-export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot}){
+export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=()=>false}){
   const dialog=document.getElementById("wardrobe-card");
   const open=document.getElementById("wardrobe-open");
   const close=document.getElementById("wardrobe-close");
@@ -167,18 +167,26 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot}){
   const loadButton=document.getElementById("load-look");
   const deleteButton=document.getElementById("delete-look");
   let config={...DEFAULT_WARDROBE};
+  let adultMode=Boolean(isAdultMode());
   let saved=readSaved();
 
   const changed=()=>onChange({...config});
   function renderStyles(){
     styleList.replaceChildren();
-    for(const style of BRA_STYLES){
+    for(const style of BRA_STYLES.filter(item=>!item.adultOnly||adultMode)){
       const button=document.createElement("button");button.type="button";button.className="wardrobe-option";
       button.textContent=style.name;button.setAttribute("aria-pressed",String(config.style===style.id));
       button.title=style.description;
       button.addEventListener("click",()=>{config.style=style.id;renderStyles();changed();});
       styleList.append(button);
     }
+    const bare=config.style==="no-bra";
+    colourList.previousElementSibling.hidden=bare;
+    colourList.hidden=bare;
+    document.getElementById("colour-tools").hidden=bare;
+    fabricList.previousElementSibling.hidden=bare;
+    fabricList.hidden=bare;
+    opacityRow.hidden=bare||config.fabric!=="sheer";
   }
   function renderColours(){
     colourList.replaceChildren();
@@ -203,7 +211,7 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot}){
       });
       fabricList.append(button);
     }
-    opacityRow.hidden=config.fabric!=="sheer";
+    opacityRow.hidden=config.style==="no-bra"||config.fabric!=="sheer";
     opacityInput.value=String(config.opacity);
     document.getElementById("sheer-opacity-value").textContent=`${Math.round(config.opacity*100)}%`;
   }
@@ -247,6 +255,18 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot}){
   renderStyles();renderColours();renderFabrics();refreshSaved();
   return {
     getConfig:()=>({...config}),
-    setConfig(next){config={...DEFAULT_WARDROBE,...next};config.opacity=THREE.MathUtils.clamp(Number(config.opacity??0.68),0.42,0.92);colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();changed();},
+    setAdultMode(enabled){
+      adultMode=Boolean(enabled);
+      let reset=false;
+      if(!adultMode&&config.style==="no-bra"){config.style=DEFAULT_WARDROBE.style;reset=true;}
+      renderStyles();
+      if(reset)changed();
+    },
+    setConfig(next){
+      config={...DEFAULT_WARDROBE,...next};
+      if(config.style==="no-bra"&&!adultMode)config.style=DEFAULT_WARDROBE.style;
+      config.opacity=THREE.MathUtils.clamp(Number(config.opacity??0.68),0.42,0.92);
+      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();changed();
+    },
   };
 }

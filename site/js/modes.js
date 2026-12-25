@@ -5,7 +5,7 @@ import { enableHeat, heat, heatScale, updateHeat } from "./heat.js";
 import { film, warmth } from "./imaging.js";
 import { noiseMap, surface } from "./look.js";
 import { springs } from "./physics.js";
-import { fragmentShader, vertexShader } from "./shaders.js";
+import { fragmentShader, vertexShader } from "./shaders.js?v=1";
 import { fade, thermalCamera } from "./stage.js";
 import { strainGeometry } from "./strain.js";
 
@@ -19,6 +19,14 @@ const LOOKS = [
   ["JELLY", "Jelly", "#6b1225"],
   ["STRESS", "Stress map", "#273344"],
   ["TOUCH", "Touch heat", "#172631"],
+  ["PEARL", "Pearlescent", "#6f617f"],
+  ["AURORA", "Aurora", "#153d43"],
+  ["LAVA", "Molten", "#5b1b0b"],
+  ["FROST", "Frost", "#17465c"],
+  ["HOLO", "Hologram", "#3c2760"],
+  ["NEON", "Neon pulse", "#30134b"],
+  ["PORCELAIN", "Porcelain", "#666d80"],
+  ["CARBON", "Carbon weave", "#26313b"],
 ];
 const MODE = Object.fromEntries(LOOKS.map(([name], i) => [name, i]));
 const HOT_SPEED = 0.45, WARM_RATE = 6, COOL_RATE = 1.2, FLASH_RATE = 5;
@@ -92,7 +100,7 @@ function show(mode) {
   document.body.style.setProperty("--glow", glow);
   document.body.classList.toggle("filtered", !studio);
   button.querySelector("span").textContent = name;
-  button.title = "Switch to " + LOOKS[(mode + 1) % LOOKS.length][1];
+  button.title = `Next visual mode (${LOOKS.length} total): ${LOOKS[(mode + 1) % LOOKS.length][1]}`;
   button.setAttribute("aria-label", name + ". " + button.title);
 }
 

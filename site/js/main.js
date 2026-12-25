@@ -76,7 +76,7 @@ function rebuildThemeEffects(model = currentModel) {
 function refreshModelMaterials(model = currentModel) {
   if (!model) return;
   modes?.resetModel();
-  applyWardrobe(model, currentWardrobe, currentAppearance, materialFor);
+  applyWardrobe(model, currentWardrobe, currentAppearance, materialFor, adultDetailsEnabled);
   modes?.enableLooks(model);
   rebuildThemeEffects(model);
 }
@@ -151,19 +151,20 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         next.updateMatrixWorld(true);
         attach(next, entry);
         setGeometrySettings(currentGeometry);
-        applyWardrobe(next, currentWardrobe, currentAppearance, materialFor);
+        applyWardrobe(next, currentWardrobe, currentAppearance, materialFor, adultDetails);
 
         scene.add(next);
         const previous = currentModel;
         currentModel = next;
         currentEntry = entry;
         adultDetailsEnabled = adultDetails;
+        wardrobePanel?.setAdultMode(adultDetailsEnabled);
         syncAdultDetailsButton();
         rebuildThemeEffects(next);
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js").then(module => {
+          import("./modes.js?v=2").then(module => {
             modes = module;
             // A second model may have been selected while the module was loading.
             if (currentModel) modes.enableLooks(currentModel);
@@ -249,6 +250,7 @@ async function start() {
     },
     getSnapshot: getLookSnapshot,
     onLoadSnapshot: loadLookSnapshot,
+    isAdultMode: () => adultDetailsEnabled,
   });
   themeGallery = mountThemeGallery(applyTheme);
   applyTheme(currentTheme);
