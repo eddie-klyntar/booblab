@@ -4,7 +4,7 @@ import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
 import { dragging } from "./input.js";
 import { materialFor } from "./look.js";
-import { advance, attach, onBoink, onJiggle } from "./physics.js";
+import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js";
 import { CHRISTMAS, OFF, camera, easeZoom, renderer, scene } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
@@ -170,6 +170,7 @@ async function start() {
   gallery = mountModelGallery(catalogue, {
     onSelectModel: switchModel,
     onSelectAppearance: applyAppearance,
+    onGeometryChange: setGeometrySettings,
   });
   const first = catalogue.models[0];
   const loaded = await switchModel(first);

@@ -1,68 +1,93 @@
 {
-  "schemaVersion": 1,
-  "note": "The four initial entries are separate GLB asset slots seeded from the original reference mesh. Their visible size profiles are applied by the shared rig; replace each asset with its separately generated Blender mesh as the model library grows.",
+  "schemaVersion": 2,
+  "version": "0.2.0-alpha.2",
+  "note": "Each model is a distinct rigged GLB generated from an independent Blender geometry profile. Shape dimensions are baked into the model asset; runtime fine-tuning controls apply additional proportional adjustments.",
   "models": [
     {
       "id": "classic",
       "name": "Classic",
-      "description": "The original Booboink reference proportions.",
-      "detail": "Reference · balanced profile",
+      "description": "The original reference geometry.",
+      "detail": "Reference · teardrop profile",
       "asset": "models/classic.glb",
       "geometry": {
-        "sizeScale": 1,
-        "lateralScale": 1
+        "size": 1,
+        "width": 1,
+        "projection": 1,
+        "vertical": 1,
+        "spacing": 1,
+        "fullness": 1,
+        "shape": "teardrop"
       },
       "physics": {
         "frequencyScale": 1,
-        "dampingScale": 1
+        "dampingScale": 1,
+        "contactRadiusScale": 1
       },
       "fabricColor": "#8c0019"
     },
     {
       "id": "petite",
       "name": "Petite",
-      "description": "A more compact proportion preset.",
-      "detail": "Compact · lighter response",
+      "description": "Compact proportions with a softer vertical profile.",
+      "detail": "Compact · petite profile",
       "asset": "models/petite.glb",
       "geometry": {
-        "sizeScale": 0.88,
-        "lateralScale": 0.94
+        "size": 0.93,
+        "width": 0.94,
+        "projection": 0.91,
+        "vertical": 0.96,
+        "spacing": 1.02,
+        "fullness": 0.91,
+        "shape": "compact"
       },
       "physics": {
         "frequencyScale": 1.06,
-        "dampingScale": 1.04
+        "dampingScale": 1.04,
+        "contactRadiusScale": 0.8742
       },
       "fabricColor": "#a21e43"
     },
     {
       "id": "fuller",
       "name": "Fuller",
-      "description": "A larger overall proportion preset.",
-      "detail": "Fuller · softer response",
+      "description": "More volume and forward projection with a rounded profile.",
+      "detail": "Rounded · fuller profile",
       "asset": "models/fuller.glb",
       "geometry": {
-        "sizeScale": 1.15,
-        "lateralScale": 1.08
+        "size": 1.08,
+        "width": 1.07,
+        "projection": 1.12,
+        "vertical": 1.05,
+        "spacing": 1,
+        "fullness": 1.13,
+        "shape": "round"
       },
       "physics": {
         "frequencyScale": 0.94,
-        "dampingScale": 1.08
+        "dampingScale": 1.08,
+        "contactRadiusScale": 1.1556
       },
       "fabricColor": "#7d2447"
     },
     {
       "id": "wide",
       "name": "Wide-set",
-      "description": "A wider lateral proportion preset.",
-      "detail": "Wider · balanced response",
+      "description": "Wider spacing with a flatter, broader profile.",
+      "detail": "Broad · wide-set profile",
       "asset": "models/wide.glb",
       "geometry": {
-        "sizeScale": 1.02,
-        "lateralScale": 1.18
+        "size": 1.02,
+        "width": 1.05,
+        "projection": 0.96,
+        "vertical": 1,
+        "spacing": 1.16,
+        "fullness": 0.97,
+        "shape": "wide"
       },
       "physics": {
         "frequencyScale": 1,
-        "dampingScale": 1
+        "dampingScale": 1,
+        "contactRadiusScale": 1.071
       },
       "fabricColor": "#8b3b58"
     }

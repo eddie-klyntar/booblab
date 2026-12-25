@@ -1,54 +1,56 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Preview status:** 0.2.0-alpha.1 implements the first model gallery and switching workflow.
+**Current preview:** 0.2.0-alpha.2
 
 ## Goal
 
-Turn the single hardcoded model into a model catalogue powered by a shared browser runtime and a parameterized Blender pipeline.
+Turn the single hardcoded model into a real model library powered by a shared browser runtime and a parameterized Blender pipeline.
 
-## Scope
+## Implemented in alpha.1
 
-1. Preserve the existing Booboink model as the Classic reference/default model.
-2. Introduce a model manifest describing id, display name, asset path, geometry preset, and physics profile.
-3. Add selectable proportion presets; the initial preview applies size and lateral scale through the existing rig.
-4. Keep appearance independent from geometry; complexion swatches can be changed without changing the selected model.
-5. Keep rig bone names compatible (`breast_L`, `breast_R`, `tip_L`, `tip_R`) so the shared physics engine can attach to each asset.
-6. Add a model gallery and switcher with loading feedback, error recovery, and a stable default. (Implemented in alpha.1.)
-7. Reset rig, seasonal meshes, snow-surface references, and Studio-mode references during model switching; dispose replaced model resources.
+- Preserve the original Booboink geometry as the Classic reference model.
+- Add the model gallery and switching workflow.
+- Add separate appearance presets that are not coupled to geometry.
+- Reset rig, seasonal meshes, snow-surface references, and Studio-mode references during model switching.
 
-## Proposed architecture
+## Implemented in alpha.2
 
-- `model/booblab/`: reusable geometry, appearance, clothing, and rig-generation modules.
-- `model/presets/`: data-only model preset definitions.
-- `site/models/`: generated GLB assets and thumbnails.
-- `site/data/models.json`: browser-readable catalogue manifest.
-- `site/js/models.js`: manifest loading, validation, asset lifecycle, and switching.
-- `site/js/gallery.js`: selection UI.
-- `site/js/main.js`: initialize selected model and keep the existing scene/physics lifecycle.
+- Replace duplicate model slots with distinct rigged GLB assets for Classic, Petite, Fuller, and Wide-set.
+- Define geometry with independent parameters: size, width, projection, vertical fullness, spacing, and shape family.
+- Add live browser fine-tuning for size, width, projection, spacing, and fullness.
+- Keep per-model spring frequency, damping, and contact radius profiles.
+- Add a canonical Python preset module shared by the Blender generator and browser catalogue output.
+- Add a multi-preset Blender build command.
+
+## Architecture
+
+- `model/booblab/presets.py`: canonical geometry, physics, appearance and display definitions.
+- `model/booboink/body.py`: signed-distance-field body generator with profile configuration.
+- `model/build.py`: Blender build orchestration for one or all model presets.
+- `site/models/`: distinct, rig-compatible GLB assets.
+- `site/data/models.json`: browser-readable model catalogue.
+- `site/js/models.js`: catalogue loading, gallery, appearance selection, and geometry controls.
+- `site/js/physics.js`: shared spring simulation and live geometry modifiers.
+- `site/js/main.js`: model asset lifecycle, switching, and resource disposal.
 
 ## Acceptance checks
 
-- The original reference model still loads and behaves as before.
-- At least three distinct model presets are selectable.
-- Model shape and size are generated from documented parameters rather than post-export mesh scaling alone.
-- Appearance selection is independent of geometry selection.
-- All models expose the expected rig bones and load without console errors.
-- Switching models repeatedly does not leak geometries, materials, textures, skeletons, or event listeners.
-- Mouse, touch, device motion, counters, audio, zoom, and studio looks continue to work.
-- The model catalogue has a sensible failure state when a GLB or thumbnail is missing.
+- The Classic model loads with the original baseline geometry.
+- Every catalogue entry points to a different GLB asset with the expected rig bones.
+- Each GLB has distinct baked mesh positions, not merely a different filename.
+- Model shape and size are generated from documented geometry parameters.
+- Appearance can be changed independently of geometry.
+- Live geometry controls update the current model without reloading.
+- Model switching resets spring state and does not create multiple render loops.
+- Repeated switching does not leak geometries, materials, textures, or skeleton references.
+- Mouse, touch, device motion, counters, audio, zoom, snow, and Studio looks continue to work.
+- A missing GLB leaves the current model active and reports a useful error.
+- The Blender pipeline can regenerate all four assets and the browser catalogue.
 
 ## Not in 0.2
 
-- Full arbitrary character creator.
 - User-uploaded models.
 - Cloud accounts or cloud saves.
+- Arbitrary sculpting or vertex-level editing.
 - Replacing the spring physics engine wholesale.
-- Replacing the Three.js renderer or Blender pipeline.
-
-
-## Alpha.1 implementation notes
-
-- Four model catalogue entries: Classic, Petite, Fuller, and Wide-set.
-- Five independent complexion swatches.
-- Each model entry has its own GLB path under `site/models/`; the initial four files share the original reference GLB data, with visible proportion changes applied through per-model rig scales.
-- The next model-content step is to rebuild those asset slots as distinct Blender-generated meshes using parameterized geometry presets.
+- Replacing Three.js or the Blender pipeline.

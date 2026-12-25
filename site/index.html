@@ -106,6 +106,15 @@
                        color: #e6dcea; font: 0.75rem system-ui, sans-serif; }
   .appearance-option[aria-pressed="true"] { border-color: #e8a7bd; background: #ffffff1b; }
   .appearance-swatch { width: 0.9rem; height: 0.9rem; border: 1px solid #ffffff66; border-radius: 50%; }
+
+  #geometry-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1rem; }
+  .geometry-control { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.2rem 0.65rem;
+                      color: #e6dcea; font: 0.78rem system-ui, sans-serif; }
+  .geometry-control output { color: #e8a7bd; font-variant-numeric: tabular-nums; }
+  .geometry-control input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: #e8a7bd; }
+  #geometry-actions { display: flex; justify-content: flex-end; margin-top: 0.65rem; }
+  @media (max-width: 24rem) { #geometry-controls { grid-template-columns: 1fr; } }
+
   #models-actions { display: flex; justify-content: flex-end; margin-top: 1rem; }
   @media (max-width: 24rem) { #model-list { grid-template-columns: 1fr; } }
 
@@ -197,17 +206,32 @@ in memory while the page is open and a minute or two after, never on disk.</p>
 the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. The support link belongs to the original project creator. Neither opens unless tapped.</p>
-<form method="dialog"><span>BoobLab · 0.2 preview</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.2</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
 <dialog id="models-card">
   <div id="models-sheet" tabindex="-1">
     <h1>Model gallery</h1>
-    <p>Choose a proportion preset. Complexion is selected separately and is not tied to model shape.</p>
+    <p>Choose a distinct model asset, then adjust its proportions. Complexion is selected independently.</p>
     <div id="model-list" aria-label="Available models"></div>
     <h2>Complexion</h2>
     <div id="appearance-list" aria-label="Appearance presets"></div>
+    <h2>Fine-tune geometry</h2>
+    <p>Adjust the selected model's proportions in real time. These controls are local to the current session.</p>
+    <div id="geometry-controls">
+      <label class="geometry-control"><span>Overall size</span><output data-value="size">100%</output>
+        <input type="range" min="0.75" max="1.25" step="0.01" value="1" data-geometry="size"></label>
+      <label class="geometry-control"><span>Width</span><output data-value="width">100%</output>
+        <input type="range" min="0.75" max="1.25" step="0.01" value="1" data-geometry="width"></label>
+      <label class="geometry-control"><span>Projection</span><output data-value="projection">100%</output>
+        <input type="range" min="0.75" max="1.25" step="0.01" value="1" data-geometry="projection"></label>
+      <label class="geometry-control"><span>Spacing</span><output data-value="spacing">100%</output>
+        <input type="range" min="0.75" max="1.25" step="0.01" value="1" data-geometry="spacing"></label>
+      <label class="geometry-control"><span>Fullness</span><output data-value="fullness">100%</output>
+        <input type="range" min="0.75" max="1.25" step="0.01" value="1" data-geometry="fullness"></label>
+    </div>
+    <div id="geometry-actions"><button id="geometry-reset" class="chip">Reset geometry</button></div>
     <div id="models-actions"><button id="models-close" class="chip">Done</button></div>
   </div>
 </dialog>

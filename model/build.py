@@ -1,8 +1,15 @@
-"""Build the Booboink bust in headless Blender: meshes, jiggle rig, site/booboink.glb for the web page, .blend and stills.
+"""Build BoobLab's rig-compatible model library in headless Blender.
 
-& "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe" -b --factory-startup -P model/build.py -- [--voxel 0.0025] [--no-render]
+Build every preset:
+  blender -b --factory-startup -P model/build.py -- --all-presets --no-render
+
+Build one preset:
+  blender -b --factory-startup -P model/build.py -- --preset fuller --no-render
+
+The original single-model output remains available with no preset arguments.
 """
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -15,6 +22,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from booboink import bikini, body, look, rig  # noqa: E402
+from booblab.presets import APPEARANCES, PRESETS, get_preset  # noqa: E402
 
 OUT, WEB = ROOT / "out", ROOT / "site"
 CORD_BEVEL_RESOLUTION = 3
@@ -29,6 +37,8 @@ def arguments():
     ap.add_argument("--voxel", type=float, default=body.VOXEL)
     ap.add_argument("--samples", type=int, default=look.SAMPLES)
     ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--preset", choices=[p["id"] for p in PRESETS], help="Build one named library preset.")
+    ap.add_argument("--all-presets", action="store_true", help="Build every model into site/models/.")
     return ap.parse_args(argv)
 
 
@@ -146,17 +156,71 @@ def export(path):
     print("glb", path, f"{path.stat().st_size / 1e6:.1f} MB")
 
 
+def write_catalogue():
+    """Write the browser model catalogue from the same presets used by Blender."""
+    data_dir = WEB / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schemaVersion": 2,
+        "version": "0.2.0-alpha.2",
+        "note": "Each model is a distinct rigged GLB generated from an independent Blender geometry profile. Runtime fine-tuning controls apply additional proportional adjustments.",
+        "models": PRESETS,
+        "appearances": APPEARANCES,
+    }
+    path = data_dir / "models.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print("catalogue", path)
+
+
+def build_one(args, preset=None):
+    """Build one configured model into a GLB, editable .blend, and optional stills."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if preset:
+        body.configure(preset["geometry"])
+        model_id = preset["id"]
+        web_path = WEB / "models" / f"{model_id}.glb"
+        blend_path = OUT / "models" / f"{model_id}.blend"
+        still_dir = OUT / "models" / model_id
+    else:
+        body.configure()
+        web_path = WEB / "booboink.glb"
+        blend_path = OUT / "booboink.blend"
+        still_dir = OUT
+
+    web_path.parent.mkdir(parents=True, exist_ok=True)
+    blend_path.parent.mkdir(parents=True, exist_ok=True)
+    assemble(args.voxel)
+    export(web_path)
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
+    if not args.no_render:
+        still_dir.mkdir(parents=True, exist_ok=True)
+        for path in look.stills(still_dir, args.samples):
+            print("render", path)
+
+
 def main():
     args = arguments()
     OUT.mkdir(exist_ok=True)
     WEB.mkdir(exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    assemble(args.voxel)
-    export(WEB / "booboink.glb")
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "booboink.blend"))
-    if not args.no_render:
-        for path in look.stills(OUT, args.samples):
-            print("render", path)
+
+    if args.all_presets and args.preset:
+        raise SystemExit("Choose either --preset or --all-presets, not both.")
+
+    if args.all_presets:
+        selected = PRESETS
+    elif args.preset:
+        selected = [get_preset(args.preset)]
+    else:
+        # Keep the original one-model command compatible with the upstream project.
+        selected = [None]
+
+    for preset in selected:
+        label = preset["id"] if preset else "legacy default"
+        print(f"\n=== Building {label} ===")
+        build_one(args, preset)
+
+    if args.all_presets or args.preset:
+        write_catalogue()
 
 
 if __name__ == "__main__":

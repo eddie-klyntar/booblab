@@ -38,6 +38,7 @@ const lag = new THREE.Vector3();
 const swing = new THREE.Quaternion(), back = new THREE.Quaternion(), euler = new THREE.Euler();
 let restGap = 0, press = 0, parted = true, heard = () => {};
 let sinceJiggle = JIGGLE_GAP, pushed = false, felt = () => {};
+let geometrySettings = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1 };
 const driveAtJiggle = new THREE.Vector3(), shift = new THREE.Vector3();
 
 // fn(hard, speed) receives the closing speed in metres per second.
@@ -57,8 +58,8 @@ export function detach() {
 
 export function attach(model, profile = {}) {
   detach();
-  const geometry = profile.geometry ?? {};
   const physics = profile.physics ?? {};
+  geometrySettings = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1 };
   BONES.forEach((name, i) => {
     const bone = model.getObjectByName(name);
     const tip = model.getObjectByName(TIPS[i]);
@@ -66,18 +67,53 @@ export function attach(model, profile = {}) {
     // which of the bone's own axes points sideways, to squash along it
     const world = bone.getWorldQuaternion(new THREE.Quaternion());
     const along = (axis) => new THREE.Vector3().setComponent(axis, 1).applyQuaternion(world);
-    const side = [0, 1, 2].sort((p, q) => Math.abs(along(q).x) - Math.abs(along(p).x))[0];
-    springs.push({ bone, restP: bone.position.clone(), restQ: bone.quaternion.clone(), side,
+    const axes = [0, 1, 2];
+    const side = [...axes].sort((p, q) => Math.abs(along(q).x) - Math.abs(along(p).x))[0];
+    const remaining = axes.filter(axis => axis !== side);
+    const projection = [...remaining].sort((p, q) => Math.abs(along(q).y) - Math.abs(along(p).y))[0];
+    const vertical = remaining.find(axis => axis !== projection);
+    const baseRestP = bone.position.clone();
+    springs.push({ bone, restP: baseRestP.clone(), baseRestP, restQ: bone.quaternion.clone(), side, projection, vertical,
                    tip, tipP: tip.position.clone(), tipQ: tip.quaternion.clone(), tipToLocal: world.clone().invert(),
                    y: new THREE.Vector3(), u: new THREE.Vector3(),
                    toLocal: bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),
                    centre: bone.getWorldPosition(new THREE.Vector3()),
                    x: new THREE.Vector3(), v: new THREE.Vector3(), heading: new THREE.Vector3(), slow: 0,
-                   sizeScale: geometry.sizeScale ?? 1, lateralScale: geometry.lateralScale ?? 1,
+                   radiusScale: physics.contactRadiusScale ?? 1,
                    w: 2 * Math.PI * FREQ_HZ * (1 + FREQ_SPREAD * i) * (physics.frequencyScale ?? 1),
                    zeta: DAMPING * (1 + DAMPING_SPREAD * i) * (physics.dampingScale ?? 1) });
   });
   restGap = springs[0].centre.distanceTo(springs[1].centre);
+  setGeometrySettings(geometrySettings);
+}
+
+export function setGeometrySettings(settings = {}) {
+  geometrySettings = {
+    size: THREE.MathUtils.clamp(Number(settings.size ?? 1), 0.75, 1.25),
+    width: THREE.MathUtils.clamp(Number(settings.width ?? 1), 0.75, 1.25),
+    projection: THREE.MathUtils.clamp(Number(settings.projection ?? 1), 0.75, 1.25),
+    spacing: THREE.MathUtils.clamp(Number(settings.spacing ?? 1), 0.75, 1.25),
+    fullness: THREE.MathUtils.clamp(Number(settings.fullness ?? 1), 0.75, 1.25),
+  };
+  for (const spring of springs) {
+    spring.restP.copy(spring.baseRestP);
+    spring.restP.x *= geometrySettings.spacing;
+    spring.bone.position.copy(spring.restP);
+    spring.bone.parent.updateMatrixWorld(true);
+    spring.bone.updateMatrixWorld(true);
+    spring.centre.copy(spring.bone.getWorldPosition(new THREE.Vector3()));
+    spring.x.set(0, 0, 0);
+    spring.v.set(0, 0, 0);
+    spring.y.set(0, 0, 0);
+    spring.u.set(0, 0, 0);
+    spring.slow = 0;
+    spring.heading.set(0, 0, 0);
+  }
+  if (springs.length === 2) restGap = springs[0].centre.distanceTo(springs[1].centre);
+  press = 0;
+  parted = true;
+  sinceJiggle = JIGGLE_GAP;
+  pushed = false;
 }
 
 // fn() is called once for each jiggle.
@@ -198,12 +234,21 @@ function settle() {
 function pose() {
   // each mass narrows by its share of the overlap, a little exaggerated so it reads, and keeps its volume by
   // growing forward and up
-  const narrow = 1 - SQUASH * Math.min(press, CONTACT_MAX) / BREAST_RADIUS, grow = 1 / Math.sqrt(narrow);
   for (const s of springs) {
+    const narrow = 1 - SQUASH * Math.min(press, CONTACT_MAX) / (BREAST_RADIUS * s.radiusScale);
+    const grow = 1 / Math.sqrt(Math.max(0.1, narrow));
     offset.copy(s.x).multiplyScalar(SLIDE).applyQuaternion(s.toLocal);
     s.bone.position.copy(s.restP).add(offset);
     lean(s.bone, s.x, SWING, s.toLocal, s.restQ);
-    s.bone.scale.setScalar(s.sizeScale * grow).setComponent(s.side, s.sizeScale * s.lateralScale * narrow);
+    const scale = new THREE.Vector3(
+      geometrySettings.size * grow,
+      geometrySettings.size * grow,
+      geometrySettings.size * grow,
+    );
+    scale.setComponent(s.side, geometrySettings.size * geometrySettings.width * narrow);
+    scale.setComponent(s.projection, geometrySettings.size * geometrySettings.projection);
+    scale.setComponent(s.vertical, geometrySettings.size * geometrySettings.fullness);
+    s.bone.scale.copy(scale);
     s.tip.position.copy(s.tipP).add(offset.copy(s.y).applyQuaternion(s.tipToLocal));
     lean(s.tip, s.y, TIP_SWING, s.tipToLocal, s.tipQ);
   }

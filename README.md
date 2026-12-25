@@ -49,7 +49,8 @@ The first preview uses the same reference GLB bytes in four separate asset slots
 - `site/` — browser application and static assets
 - `site/js/` — Three.js scene, physics, input, rendering, audio, and UI
 - `site/data/models.json` — model and appearance catalogue
-- `site/models/` — per-preset GLB asset slots
+- `site/models/` — distinct rigged GLB models
+- `model/booblab/presets.py` — canonical model and appearance profiles
 - `model/` — Blender model-generation pipeline
 - `serve.py` — optional HTTPS development server
 
@@ -61,6 +62,10 @@ The original Booboink project is licensed under the MIT License. Its copyright a
 
 Original project: https://github.com/SlimeCodex/Booboink
 
+## Build the model library
+
+See [docs/BUILD_MODELS.md](docs/BUILD_MODELS.md) for Blender requirements and the command to regenerate every model asset.
+
 ## Development status
 
-BoobLab 0.2.0-alpha.1 introduces the model gallery, proportion presets, independent complexion choices, model switching, and model lifecycle resets. Test the build locally before treating it as a stable release.
+BoobLab 0.2.0-alpha.2 introduces distinct model geometry assets, live proportion controls, independent appearance presets, and a parameterized Blender pipeline. This is an alpha build; browser and Blender validation are still required before a stable release.

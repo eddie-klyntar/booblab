@@ -12,12 +12,15 @@ export async function loadModelCatalogue() {
   return catalogue;
 }
 
-export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance }) {
+export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance, onGeometryChange }) {
   const openButton = document.getElementById("models");
   const dialog = document.getElementById("models-card");
   const closeButton = document.getElementById("models-close");
   const modelList = document.getElementById("model-list");
   const appearanceList = document.getElementById("appearance-list");
+  const geometryControls = document.getElementById("geometry-controls");
+  const geometryReset = document.getElementById("geometry-reset");
+  const geometryFields = ["size", "width", "projection", "spacing", "fullness"];
   let selectedModelId = catalogue.models[0].id;
   let selectedAppearanceId = catalogue.appearances[0].id;
   let busyModelId = null;
@@ -59,6 +62,7 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
         if (succeeded) {
           selectedModelId = model.id;
           openButton.textContent = `Models · ${model.name}`;
+          resetGeometry();
           dialog.close();
         }
         renderModels();
@@ -66,6 +70,38 @@ export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance
       modelList.append(button);
     }
   }
+
+  function geometryValues() {
+    return Object.fromEntries(geometryFields.map(name => {
+      const input = geometryControls.querySelector(`[data-geometry="${name}"]`);
+      return [name, Number(input.value)];
+    }));
+  }
+
+  function updateGeometryReadouts() {
+    for (const name of geometryFields) {
+      const input = geometryControls.querySelector(`[data-geometry="${name}"]`);
+      const output = geometryControls.querySelector(`[data-value="${name}"]`);
+      output.textContent = `${Math.round(Number(input.value) * 100)}%`;
+    }
+  }
+
+  function resetGeometry() {
+    for (const name of geometryFields) {
+      geometryControls.querySelector(`[data-geometry="${name}"]`).value = "1";
+    }
+    updateGeometryReadouts();
+    onGeometryChange?.(geometryValues());
+  }
+
+  for (const input of geometryControls.querySelectorAll("[data-geometry]")) {
+    input.addEventListener("input", () => {
+      updateGeometryReadouts();
+      onGeometryChange?.(geometryValues());
+    });
+  }
+  geometryReset.addEventListener("click", resetGeometry);
+  updateGeometryReadouts();
 
   function renderAppearances() {
     appearanceList.replaceChildren();

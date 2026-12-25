@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 VOXEL = 0.0025
-BOUNDS = ((-0.18, 0.18), (-0.20, 0.035), (-0.15, 0.18))
+BOUNDS = ((-0.22, 0.22), (-0.22, 0.045), (-0.15, 0.18))
 Z_TOP, Z_BOTTOM, Y_BACK = 0.165, -0.135, 0.02
 # a face counts as lying on a cut plane when all its corners are within this many voxels of it
 CUT_SLACK = 0.1
@@ -46,6 +46,55 @@ WEIGHT_DEPTH = (-0.07, -0.02)
 # share of that weight that goes to the tip bone, by depth along the axis in metres: none behind the first, all of
 # it from the second, the apex
 TIP_DEPTH = (0.02, BREAST_RY)
+
+# The base values are retained so multiple presets can be generated in one Blender process.
+_BASE_GEOMETRY = {
+    "breast_x": BREAST_X, "breast_rx": BREAST_RX, "breast_ry": BREAST_RY,
+    "rz_top": BREAST_RZ_TOP, "rz_bottom": BREAST_RZ_BOTTOM,
+    "droop": BREAST_DROOP, "sag": BREAST_SAG, "upper_taper": UPPER_TAPER,
+}
+_SHAPES = {
+    "teardrop": {"droop": 1.0, "sag": 1.0, "top": 1.0, "bottom": 0.90, "taper": 1.0},
+    "compact": {"droop": 0.78, "sag": 0.68, "top": 0.96, "bottom": 0.96, "taper": 0.88},
+    "round": {"droop": 0.48, "sag": 0.42, "top": 1.06, "bottom": 1.06, "taper": 0.58},
+    "wide": {"droop": 0.62, "sag": 0.60, "top": 0.98, "bottom": 0.98, "taper": 0.82},
+}
+
+
+def configure(geometry=None):
+    """Apply one geometry profile before building a model; dimensions are in metres."""
+    global BREAST_X, BREAST_RX, BREAST_RY, BREAST_RZ_TOP, BREAST_RZ_BOTTOM
+    global BREAST_DROOP, BREAST_SAG, UPPER_TAPER, TIP_DEPTH
+
+    geometry = geometry or {}
+    size = float(geometry.get("size", 1.0))
+    width = float(geometry.get("width", 1.0))
+    projection = float(geometry.get("projection", 1.0))
+    vertical = float(geometry.get("vertical", 1.0))
+    spacing = float(geometry.get("spacing", 1.0))
+    fullness = float(geometry.get("fullness", 1.0))
+    shape = _SHAPES.get(geometry.get("shape", "teardrop"))
+    if shape is None:
+        raise ValueError(f"Unknown geometry shape: {geometry.get('shape')}")
+
+    for name, value in (("size", size), ("width", width), ("projection", projection),
+                        ("vertical", vertical), ("spacing", spacing), ("fullness", fullness)):
+        if not 0.65 <= value <= 1.4:
+            raise ValueError(f"Geometry parameter {name} must be between 0.65 and 1.4.")
+
+    BREAST_X = _BASE_GEOMETRY["breast_x"] * spacing
+    BREAST_RX = _BASE_GEOMETRY["breast_rx"] * size * width
+    BREAST_RY = _BASE_GEOMETRY["breast_ry"] * size * projection * (0.9 + 0.1 * fullness)
+    BREAST_RZ_TOP = _BASE_GEOMETRY["rz_top"] * size * vertical * fullness * shape["top"]
+    BREAST_RZ_BOTTOM = _BASE_GEOMETRY["rz_bottom"] * size * vertical * (0.9 + 0.1 * (2.0 - fullness)) * shape["bottom"]
+    BREAST_DROOP = _BASE_GEOMETRY["droop"] * shape["droop"]
+    BREAST_SAG = _BASE_GEOMETRY["sag"] * shape["sag"]
+    UPPER_TAPER = _BASE_GEOMETRY["upper_taper"] * shape["taper"]
+    TIP_DEPTH = (0.02, BREAST_RY)
+
+
+configure()
+
 OCCLUSION_STRENGTH = 0.7
 # occlusion probes along the normal: distance and weight
 OCCLUSION = ((0.004, 0.35), (0.010, 0.25), (0.020, 0.20), (0.035, 0.12), (0.050, 0.08))
