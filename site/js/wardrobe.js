@@ -323,9 +323,14 @@ function garmentPanelGeometry(bodyMesh, coverage) {
     for(const current of poly){
       const currentValue=valueAt(current),currentInside=currentValue>=-1e-9;
       if(currentInside!==previousInside){
-        const denominator=previousValue-currentValue;
-        const t=Math.abs(denominator)<1e-12?0.5:THREE.MathUtils.clamp(previousValue/denominator,0,1);
-        clipped.push(mixVertex(previous,current,t));
+        let lo=0,hi=1;
+        for(let step=0;step<20;step++){
+          const t=(lo+hi)*0.5;
+          const point={p:previous.p.map((value,axis)=>value+(current.p[axis]-value)*t)};
+          const middleInside=valueAt(point)>=0;
+          if(middleInside===previousInside)lo=t;else hi=t;
+        }
+        clipped.push(mixVertex(previous,current,(lo+hi)*0.5));
       }
       if(currentInside)clipped.push(current);
       previous=current;previousValue=currentValue;previousInside=currentInside;
