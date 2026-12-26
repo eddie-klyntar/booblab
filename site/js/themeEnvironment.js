@@ -468,6 +468,7 @@ function resetThemeMotion(theme) {
         : id === "halloween" ? -(18 + random() * 48)
         : id === "desert" ? -(2 + random() * 9)
         : id === "summer" ? (random() - .5) * 5
+        : id === "greenhouse" ? -(4 + random() * 13)
         : 5 + random() * 20,
       rotation: random() * Math.PI * 2,
       spin: (random() - .5) * (id === "sakura" ? 1.2 : .75),
@@ -707,12 +708,15 @@ function drawThemeMotion(id, dt) {
       motionCtx.fillStyle = "#e8b98d";
       motionCtx.beginPath(); motionCtx.ellipse(p.x, p.y, p.size * 2.4, p.size * .42, p.rotation * .16, 0, Math.PI * 2); motionCtx.fill();
     } else if (id === "greenhouse") {
-      if (p.y < 80) { p.y = 1080 + Math.random() * 80; p.x = p.side < 0 ? Math.random() * 430 : WIDTH - Math.random() * 430; }
+      if (p.y < -80) { p.y = 1080 + Math.random() * 80; p.x = p.side < 0 ? Math.random() * 430 : WIDTH - Math.random() * 430; }
       motionCtx.globalAlpha = motionFade * p.alpha * .45;
       motionGlow(p.x, p.y, p.size * 3.2, "rgba(224,246,174,.20)", .85);
       motionCtx.fillStyle = "rgba(233,245,192,.85)";
       motionCtx.beginPath(); motionCtx.arc(p.x, p.y, Math.max(1, p.size * .28), 0, Math.PI * 2); motionCtx.fill();
     } else {
+      if (p.y > HEIGHT + 18) { p.y = -18; p.x = p.side < 0 ? Math.random() * 420 : WIDTH - Math.random() * 420; }
+      if (p.x < -18) p.x = WIDTH + 18;
+      if (p.x > WIDTH + 18) p.x = -18;
       motionCtx.globalAlpha = motionFade * p.alpha * .4;
       motionCtx.fillStyle = "#fff1df";
       motionCtx.beginPath(); motionCtx.arc(p.x, p.y, p.size * .35, 0, Math.PI * 2); motionCtx.fill();
