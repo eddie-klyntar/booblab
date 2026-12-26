@@ -1,7 +1,7 @@
 // The stage: renderer, lights, and a camera that frames the bust and zooms.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { applyThemeEnvironment, updateThemeEnvironment } from "./themeEnvironment.js?v=2";
+import { applyThemeEnvironment, updateThemeEnvironment } from "./themeEnvironment.js?v=4";
 
 export let CHRISTMAS = false;
 const TARGET = new THREE.Vector3(0, 0.012, 0.09), CAMERA_RAISE = 0.02, FIT_W = 0.35, FIT_H = 0.25, FOV = 18;
@@ -69,19 +69,19 @@ scene.add(hemisphere);
 
 export function setStageTheme(theme) {
   CHRISTMAS = theme.id === "christmas";
-  key.color.set(theme.lighting.keyColor);
-  key.intensity = theme.lighting.keyIntensity;
-  fill.color.set(theme.lighting.fillColor);
-  fill.intensity = theme.lighting.fillIntensity;
-  rim.color.set(theme.lighting.rimColor);
-  rim.intensity = theme.lighting.rimIntensity;
-  hemisphere.color.set(theme.lighting.skyColor);
-  hemisphere.groundColor.set(theme.lighting.groundColor);
-  hemisphere.intensity = theme.lighting.ambientIntensity;
+  key.color.set(KEY.color);
+  key.intensity = KEY.intensity;
+  fill.color.set(FILL.color);
+  fill.intensity = FILL.intensity;
+  rim.color.set(RIM.color);
+  rim.intensity = RIM.intensity;
+  hemisphere.color.set(AMBIENT.sky);
+  hemisphere.groundColor.set(AMBIENT.ground);
+  hemisphere.intensity = AMBIENT.intensity;
   document.documentElement.style.setProperty("--backdrop", theme.background);
   document.documentElement.style.setProperty("--theme-accent", theme.accent);
   document.body.dataset.theme = theme.id;
-  scene.environmentIntensity = theme.lighting.environmentIntensity ?? 0.24;
+  scene.environmentIntensity = 0.24;
   applyThemeEnvironment(theme, camera, scene);
   document.getElementById("update").hidden = !CHRISTMAS;
 }

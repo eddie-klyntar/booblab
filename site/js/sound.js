@@ -11,8 +11,8 @@ const SOUND_GAP = {
 const VOICE_IDLE_RELEASE_MS = 620;
 const VOICE_RELEASE_SECONDS = 0.18;
 // Voice-on gently lowers background Foley; active voice playback ducks it further, then restores it smoothly.
-const VOICE_FOLEY_ENABLED_GAIN = 0.68;
-const VOICE_FOLEY_ACTIVE_GAIN = 0.58;
+const VOICE_FOLEY_ENABLED_GAIN = 0.52;
+const VOICE_FOLEY_ACTIVE_GAIN = 0.42;
 const MIX_RAMP_SECONDS = 0.11;
 const DEFAULTS = {
   master: 0.55,

@@ -3,10 +3,10 @@ import { ornaments, swingBell } from "./christmas.js";
 import { studioMap } from "./finishes.js";
 import { enableHeat, heat, heatScale, updateHeat } from "./heat.js";
 import { film, warmth } from "./imaging.js";
-import { noiseMap, surface } from "./look.js?v=7";
+import { noiseMap, surface } from "./look.js?v=8";
 import { springs } from "./physics.js?v=6";
-import { fragmentShader, vertexShader } from "./shaders.js?v=2";
-import { fade, thermalCamera } from "./stage.js?v=3";
+import { fragmentShader, vertexShader } from "./shaders.js?v=3";
+import { fade, thermalCamera } from "./stage.js?v=5";
 import { strainGeometry } from "./strain.js";
 
 const LOOKS = [
@@ -42,6 +42,7 @@ const uniforms = {
 function filter({ fabric, cup, lift }) {
   return new THREE.ShaderMaterial({
     vertexShader, fragmentShader, defines: MODE, toneMapped: false,
+    transparent: false, opacity: 1, depthWrite: true, depthTest: true, blending: THREE.NormalBlending,
     uniforms: { ...uniforms, uCloth: { value: fabric }, uCup: { value: cup }, uLift: { value: lift } },
   });
 }

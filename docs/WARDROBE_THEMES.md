@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.17 — Opaque Portraits & Subdued Themes
+**Current refinement:** BoobLab 0.2.0-alpha.18 — Portrait-First Backgrounds & Opaque Skin
 
 ## Wardrobe
 
@@ -56,28 +56,29 @@ The library contains ten distinct environments. They are separate from the Studi
 
 | Theme | Environment treatment |
 |---|---|
-| Default Studio | Neutral portrait stage, softbox reflections and a subtle floor bounce. |
-| Christmas Wonderland | Alpine twilight, snowy mountain layers, falling snow, fur trim and the animated bell. |
-| Halloween | Moonlit gothic skyline, bare trees, violet ambience and drifting embers. |
-| Valentine | Layered rose-coloured bokeh, soft romantic scenery and floating petals. |
-| Summer Escape | Sunlit coastal horizon, distant islands, sea highlights and airy aqua fill. |
-| Cyberpunk | Layered neon cityscape, luminous building details and a perspective grid. |
-| Aurora Borealis | Polar night, layered aurora ribbons, distant snowy peaks and stars. |
-| Sakura at Dusk | Japanese garden at sunset, branch silhouettes and drifting cherry blossoms. |
-| Desert Dusk | Sandstone mesas, long dune curves, amber sunlight and drifting dust. |
-| Glasshouse | Arched conservatory glazing, filtered daylight, hanging foliage and pollen. |
+| Default Studio | Neutral portrait stage with slow moving softbox sweeps and a faint floor reflection. |
+| Christmas Wonderland | Alpine twilight, layered snowy silhouettes, falling snow, low drifting mist, fur trim and the animated bell. |
+| Halloween | Moonlit gothic edge architecture, slow ground fog, rising embers and a gently breathing moon halo. |
+| Valentine | Muted rose bokeh, delicate side branches and softly drifting rose petals. |
+| Summer Escape | Coastal dusk with a glowing side sun, animated water glints and slow wave shimmer at the lower edges. |
+| Cyberpunk | Dark neon city accents, pulsing side signs, animated window lights and moving scan streaks. |
+| Aurora Borealis | Polar night with slowly undulating aurora ribbons and sparse stars. |
+| Sakura at Dusk | Japanese garden at sunset, branch silhouettes and rotating, drifting cherry blossoms. |
+| Desert Dusk | Warm twilight with drifting dust, animated heat shimmer and a softly pulsing side sun. |
+| Glasshouse | Dark conservatory with drifting sunbeams, gently moving light and floating pollen. |
 
 ### Rendering and fidelity
 
-- A dedicated 2D backdrop canvas is generated locally at a capped high resolution and sits behind the transparent Three.js canvas.
-- Each theme has its own scenery composition, rather than sharing one background with a different colour overlay.
-- A lightweight instanced particle layer supplies theme-specific atmosphere. It remains behind the model and uses a single instanced draw call.
-- Stage lights use neutral key, fill, rim and ambient colours across all themes so the environment can change without colour-washing the model.
-- The shared portrait edge vignette shades RGB only and preserves alpha; opaque skin stays fully opaque while sheer/mesh/lace fabric transparency remains controlled by the selected wardrobe material.
-- Decorative details are subdued, kept in the outer background margins, and limited to ten small, low-opacity particles per environment.
+- A dedicated 2D scenery canvas is generated locally at a capped high resolution. A separate transparent motion canvas sits above it and below the Three.js portrait canvas.
+- Each theme has its own scenery composition and motion language, rather than sharing one background with a different colour overlay or generic particle animation.
+- A lightweight instanced Three.js particle layer supplies an additional depth cue behind the model; a 2D motion pass adds the larger theme-specific weather and light animation.
+- Stage lights use one fixed neutral key, fill, rim and ambient setup; selecting a theme never changes model lighting or camera framing.
+- The shared portrait edge vignette shades RGB only and preserves alpha. Skin vertex-colour alpha is removed while retaining RGB, so opaque skin stays opaque; sheer/mesh/lace fabric transparency remains controlled by its wardrobe material.
+- Decorative scenery and animated particles are weighted toward the outer margins, leaving a low-contrast centre behind the portrait. Snow may pass through the open backdrop naturally, but the movement layer is always composited behind the model.
 - Environment selection does not replace or recolour the model's materials, modify the GLB, change the rig, or affect wardrobe settings.
 - The existing Christmas snow, fur trim and animated bell remain available.
-- All background and particle assets are generated in the browser. No external image/texture download or Blender step is required.
+- Motion redraw is throttled to 30 fps, pauses in hidden tabs, and respects the system reduced-motion preference.
+- All scenery, motion, and particle assets are generated in the browser. No external image/texture download or Blender step is required.
 
 ## Saved looks
 
@@ -106,7 +107,7 @@ The UI supports save, load, duplicate and delete. There are no accounts or cloud
 - `site/js/wardrobe.js`: garment profiles, fabric catalogue, colour palette, material pattern maps and saved-look UI.
 - `site/js/themes.js`: ten-theme catalogue and theme picker.
 - `site/js/themeEnvironment.js`: high-resolution procedural backdrops and animated camera-space atmosphere.
-- `site/js/stage.js`: dynamic theme lighting and environment integration.
+- `site/js/stage.js`: fixed portrait lighting, camera framing and background-theme integration.
 - `site/js/look.js`: fabric material parameters, alpha maps and transparency.
 - `site/js/main.js`: applies model, wardrobe and theme changes; rebuilds Christmas attachments after geometry changes.
 - `site/index.html`: Wardrobe Studio, Theme Library and application toolbar.

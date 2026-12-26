@@ -1,6 +1,6 @@
 // Skin and fabric materials: standard three.js materials with detail code added to their shaders.
 import * as THREE from "three";
-import { OFF, fade } from "./stage.js?v=3";
+import { OFF, fade } from "./stage.js?v=5";
 
 const LOOK = {
   skin: { color: 0xa56a55, roughness: 0.5, sheen: 0.22, sheenColor: 0xffc6a7, sheenRoughness: 0.62 },
@@ -186,9 +186,26 @@ export function surface(mesh) {
   return { fabric: true, cup, lift: cup ? CUP_LIFT : mesh.name === "bands" ? BAND_LIFT : CORD_LIFT };
 }
 
+// GLB skin colours occasionally arrive as RGBA. Strip only the unused alpha component so a
+// stray vertex alpha can never make the WebGL canvas composite the backdrop through the skin.
+function keepSkinVertexColourOpaque(mesh) {
+  const colour = mesh.geometry.attributes.color;
+  if (!colour || colour.itemSize !== 4) return;
+  const rgb = new Float32Array(colour.count * 3);
+  for (let i = 0; i < colour.count; i++) {
+    rgb[i * 3] = colour.getX(i);
+    rgb[i * 3 + 1] = colour.getY(i);
+    rgb[i * 3 + 2] = colour.getZ(i);
+  }
+  const replacement = new THREE.BufferAttribute(rgb, 3);
+  replacement.setUsage(colour.usage ?? colour.data?.usage ?? THREE.StaticDrawUsage);
+  mesh.geometry.setAttribute("color", replacement);
+}
+
 // Under ?off=shader every mesh gets its material with no detail code and no noise texture.
 export function materialFor(mesh, appearance = {}, wardrobe = {}) {
   const { fabric, cup, lift } = surface(mesh);
+  if (!fabric) keepSkinVertexColourOpaque(mesh);
   const attributes = mesh.geometry.attributes, plain = OFF.has("shader");
   if (!fabric) {
     const detailKind = mesh.name.startsWith("adult_areola_") ? "areola" :
