@@ -105,17 +105,26 @@ function drawHaunted(random) {
   }
 }
 function drawValentine(random) {
-  fillGradient([[0, "#573248"], [.5, "#b66c85"], [1, "#392338"]]);
-  glow(940, 420, 780, "rgba(255,209,220,.46)");
-  for (let i = 0; i < 54; i++) {
-    const x = random() * WIDTH, y = random() * HEIGHT, r = 10 + random() * 66;
+  fillGradient([[0, "#573248"], [.5, "#9b6076"], [1, "#392338"]]);
+  glow(940, 380, 650, "rgba(255,209,220,.26)");
+  // Quiet bokeh stays in the side margins rather than competing with the portrait.
+  for (let i = 0; i < 26; i++) {
+    const x = random() < .5 ? random() * 330 : 1590 + random() * 330;
+    const y = 100 + random() * 860;
+    const r = 6 + random() * 30;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, "rgba(255,221,229,.22)"); g.addColorStop(1, "rgba(255,190,210,0)");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    g.addColorStop(0, "rgba(255,221,229,.13)");
+    g.addColorStop(1, "rgba(255,190,210,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.strokeStyle = "rgba(76,25,49,.62)"; ctx.lineWidth = 10;
+  ctx.strokeStyle = "rgba(76,25,49,.42)"; ctx.lineWidth = 7;
   for (const side of [0, WIDTH]) {
-    ctx.beginPath(); ctx.moveTo(side, 1080); ctx.bezierCurveTo(side + (side ? -190 : 190), 780, side + (side ? -30 : 30), 520, side + (side ? -210 : 210), 250); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(side, 1080);
+    ctx.bezierCurveTo(side + (side ? -135 : 135), 790, side + (side ? -24 : 24), 540,
+      side + (side ? -155 : 155), 320);
+    ctx.stroke();
   }
 }
 function drawSummer() {
