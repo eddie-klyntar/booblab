@@ -8,7 +8,7 @@ import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physi
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
-import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=4";
+import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=5";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
 import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js";
 import { getTheme, mountThemeGallery } from "./themes.js";
@@ -236,6 +236,7 @@ onJiggle(speed => {
 adultDetailsButton.addEventListener("click", async () => {
   if (!currentEntry || adultDetailsButton.disabled) return;
   const wanted = !adultDetailsEnabled;
+  if (!wanted) setAdultSoundAccess(false);
   adultDetailsButton.disabled = true;
   try {
     await switchModel(currentEntry, wanted);
