@@ -60,7 +60,13 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
-## Version 0.2.0-alpha.21 — Clothing Category & Real Coverage Meshes
+## Version 0.2.0-alpha.22 — Garment Pattern Boundary Repair
+
+- Replaces centroid-based whole-triangle selection with exact polygon clipping against the garment's curved neckline and lower hem.
+- Interpolates positions, normals and up to four normalized skin influences at new boundary vertices, preventing jagged triangle spikes while retaining the source armature binding.
+- Gives the sports-bra panel a more pronounced scoop neckline, higher side coverage, a defined elastic underband, and subtle front construction seams.
+- Adds clean hem/neckline piping through the garment material shader and keeps separate coverage profiles for the sports bra, crop top and tank top.
+- Actual browser/WebGL inspection on the four shipped GLBs is still required; upper-shoulder strap routing is limited by the current cropped torso model.
 
 - Adds a separate Bras / Clothing category to Wardrobe Studio.
 - Generates distinct sports-bra, fitted crop-top and tank-top coverage meshes from the selected model's skinned torso surface; the panels keep the source skin indices and weights so they follow the existing body rig.

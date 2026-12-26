@@ -1,6 +1,15 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.21 — Clothing Category & Real Coverage Meshes
+**Current preview:** 0.2.0-alpha.22 — Garment Pattern Boundary Repair
+
+## Implemented in alpha.22
+
+- Replaces centroid-based triangle inclusion with polygon clipping against the curved neckline and lower hem, creating exact garment boundaries rather than jagged source-triangle edges.
+- Interpolates position, normal and four-influence skin data on new vertices; normalizes the blended weights so clipped panels retain the model's rig binding.
+- Gives the sports-bra panel a higher scoop neckline at the centre, higher side coverage and a more deliberate underbust support band.
+- Adds subtle centre/side construction seams, elastic underband detailing and clean hem piping in the fabric shader.
+- Keeps crop-top and tank-top silhouettes on separate coverage profiles.
+- The current cropped torso does not include shoulders, so full shoulder straps and racerback routing remain limited by the model asset. Actual browser/WebGL fit testing on the shipped GLBs remains necessary.
 
 ## Implemented in alpha.21
 

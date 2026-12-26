@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "0.2.0-alpha.21",
+  "version": "0.2.0-alpha.22",
   "note": "Four distinct rigged GLB model assets. Ten selectable rig-level shape profiles and seven runtime proportion controls provide additional combinations without duplicating or representing them as new sculpted GLB assets. Complexion is independent of geometry.",
   "models": [
     {
