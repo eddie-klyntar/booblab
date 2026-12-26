@@ -131,6 +131,95 @@ float clothHeight = 0.000018 * weave + 0.000012 * fibreB + 0.000008 * hem + 0.00
 float strength = 0.55;
 `;
 
+
+const GARMENT_SURFACE = {
+  "crew-neck-top": `
+float neckBinding = 1.0 - smoothstep(0.012, 0.026, abs(vCloth.y - 0.975));
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, neckBinding * 0.42);
+clothHeight += neckBinding * 0.000010;
+`,
+  "scoop-neck-top": `
+float scoopBinding = 1.0 - smoothstep(0.010, 0.024, abs(vCloth.y - (0.90 + 0.075 * abs(vCloth.x - 0.5) * 2.0)));
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, scoopBinding * 0.46);
+clothHeight += scoopBinding * 0.000012;
+`,
+  "v-neck-blouse": `
+float vLeft = 1.0 - smoothstep(0.008, 0.018, abs(vCloth.x - (0.5 - max(0.0, vCloth.y - 0.72) * 0.52)));
+float vRight = 1.0 - smoothstep(0.008, 0.018, abs(vCloth.x - (0.5 + max(0.0, vCloth.y - 0.72) * 0.52)));
+float vBinding = max(vLeft, vRight);
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, vBinding * 0.52);
+clothHeight += vBinding * 0.000016;
+`,
+  "square-neck-blouse": `
+float squareTop = 1.0 - smoothstep(0.010, 0.022, abs(vCloth.y - 0.94));
+float squareSide = max(1.0 - smoothstep(0.008, 0.018, abs(vCloth.x - 0.29)),1.0 - smoothstep(0.008, 0.018, abs(vCloth.x - 0.71)));
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, max(squareTop, squareSide * smoothstep(0.72, 0.92, vCloth.y)) * 0.34);
+clothHeight += squareTop * 0.000010;
+`,
+  "button-front-blouse": `
+float placket = 1.0 - smoothstep(0.008, 0.018, abs(vCloth.x - 0.5));
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, placket * 0.30);
+float buttonPhase = fract(vCloth.y * 8.5);
+float buttonDistance = length(vec2((vCloth.x - 0.5) * 3.8, buttonPhase - 0.5));
+float buttons = 1.0 - smoothstep(0.035, 0.060, buttonDistance);
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, buttons * 0.78);
+clothHeight += buttons * 0.000030 + placket * 0.000008;
+`,
+  "wrap-blouse": `
+float wrapLeft = 1.0 - smoothstep(0.008, 0.020, abs(vCloth.x - (0.22 + vCloth.y * 0.28)));
+float wrapRight = 1.0 - smoothstep(0.008, 0.020, abs(vCloth.x - (0.78 - vCloth.y * 0.28)));
+float wrapSeam = max(wrapLeft, wrapRight);
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, wrapSeam * 0.48);
+diffuseColor.rgb *= 1.0 - wrapSeam * 0.06;
+clothHeight += wrapSeam * 0.000020;
+`,
+  "high-neck-top": `
+float neckRib = 1.0 - smoothstep(0.82, 0.88, vCloth.y);
+float neckEdge = 1.0 - smoothstep(0.010, 0.022, abs(vCloth.y - 0.94));
+float ribs = cos(vCloth.x * 410.0);
+diffuseColor.rgb *= 1.0 + neckRib * ribs * 0.045;
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, neckEdge * 0.30);
+clothHeight += neckRib * ribs * 0.000012;
+`,
+  "sweater-top": `
+float sweaterHem = 1.0 - smoothstep(0.10, 0.18, vCloth.y);
+float sweaterRib = cos(vCloth.x * 280.0);
+diffuseColor.rgb *= 1.0 + sweaterHem * sweaterRib * 0.055;
+clothHeight += sweaterHem * sweaterRib * 0.000028;
+`,
+  "hoodie-top": `
+float pocketX = max(abs(vCloth.x - 0.5) - 0.19, 0.0);
+float pocketY = max(max(0.16 - vCloth.y, vCloth.y - 0.36), 0.0);
+float pocketEdge = 1.0 - smoothstep(0.008, 0.020, min(pocketX, pocketY));
+float drawLeft = 1.0 - smoothstep(0.004, 0.012, abs(vCloth.x - (0.46 - (0.94 - vCloth.y) * 0.05)));
+float drawRight = 1.0 - smoothstep(0.004, 0.012, abs(vCloth.x - (0.54 + (0.94 - vCloth.y) * 0.05)));
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, max(pocketEdge * 0.30, max(drawLeft, drawRight) * 0.42));
+clothHeight += pocketEdge * 0.000026;
+`,
+  "jacket-top": `
+float jacketOpen = 1.0 - smoothstep(0.010, 0.024, abs(vCloth.x - 0.5));
+float lapelLeft = 1.0 - smoothstep(0.008, 0.020, abs(vCloth.x - (0.30 + (0.94 - vCloth.y) * 0.22)));
+float lapelRight = 1.0 - smoothstep(0.008, 0.020, abs(vCloth.x - (0.70 - (0.94 - vCloth.y) * 0.22)));
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, max(jacketOpen * 0.24, max(lapelLeft, lapelRight) * 0.45));
+clothHeight += max(lapelLeft, lapelRight) * 0.000020;
+`,
+  "blazer-top": `
+float lapelLeft = 1.0 - smoothstep(0.007, 0.018, abs(vCloth.x - (0.27 + max(0.0, 0.94 - vCloth.y) * 0.32)));
+float lapelRight = 1.0 - smoothstep(0.007, 0.018, abs(vCloth.x - (0.73 - max(0.0, 0.94 - vCloth.y) * 0.32)));
+float blazerEdge = max(lapelLeft, lapelRight);
+float blazerButtonPhase = fract(vCloth.y * 5.0);
+float blazerButtons = 1.0 - smoothstep(0.026, 0.050, length(vec2((vCloth.x - 0.57) * 4.5, blazerButtonPhase - 0.5)));
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, max(blazerEdge * 0.45, blazerButtons * 0.70));
+clothHeight += blazerEdge * 0.000022 + blazerButtons * 0.000025;
+`,
+  "formal-draped-top": `
+float drapeFold = sin(vCloth.y * 48.0 + sin(vCloth.x * 18.0) * 2.2);
+float drapeGather = exp(-pow((vCloth.x - 0.56) * 10.0, 2.0)) * smoothstep(0.35, 0.90, vCloth.y);
+diffuseColor.rgb *= 0.975 + drapeFold * 0.025 - drapeGather * 0.06;
+clothHeight += drapeFold * 0.000014 + drapeGather * 0.000040;
+`,
+};
+
 // Each textile adds its own physical surface signature on top of the shared garment construction.
 const FABRIC_SURFACE = {
   "cotton": "float cottonCross = sin(vCloth.x * 780.0) * sin(vCloth.y * 780.0);\nfloat cottonSlub = lattice(vRest * 540.0 + 3.0).r - 0.5;\ndiffuseColor.rgb *= 0.985 + cottonCross * 0.018 + cottonSlub * 0.045;\nclothHeight += cottonCross * 0.000010 + cottonSlub * 0.000012;\nstrength = max(strength, 0.78);",
@@ -285,8 +374,9 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     : "";
   cloth = cloth.replace("// UNDERWIRE_DETAIL", underwireShader);
   const fabricDetail=FABRIC_SURFACE[textile.surface??textile.id]??"";
+  const garmentDetail=panel?(GARMENT_SURFACE[wardrobe.panelType]??""):"";
   const baseColor=panel?PANEL_COLOR:cup?cloth:CORD_COLOR;
-  const fabricColor=baseColor+"\n"+fabricDetail;
+  const fabricColor=baseColor+"\n"+garmentDetail+"\n"+fabricDetail;
   const fabricRoughness="roughnessFactor = clamp(roughnessFactor * "+Number(textile.roughnessScale??1).toFixed(3)+", 0.04, 1.0);";
   const detail = { color:fabricColor, roughness:fabricRoughness, normal:CLOTH_BUMP, trim:cup, lift,
     panelTrim:panel?new THREE.Color(wardrobe.trimColor??"#f4e8e8"):null,
