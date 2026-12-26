@@ -126,11 +126,11 @@ const SKIN_LIGHT = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
    reflectedLight.directDiffuse += directLight.color * soft * BRDF_Lambert(material.diffuseColor);`);
 const CLOTH_BUMP = "normal = bumped(normal, clothHeight, strength);";
 
-// The figure fades out toward the edges of the picture: the last line of every shader multiplies the colour, and
-// with it how much of the backdrop shows through, by 1 inside an ellipse falling to 0 at its rim (uFade, set by
-// the stage). It was a masked layer over the canvas once, which cost an iPad more than all the shading together.
+// A restrained edge vignette shades the model toward the frame edges. It must only affect RGB: multiplying
+// alpha made the backdrop bleed through the skin and falsely made the figure look translucent. Garment opacity
+// remains controlled exclusively by its wardrobe material settings.
 export const FADE = OFF.has("fade") ? "" :
-  "gl_FragColor *= 1.0 - smoothstep(0.50, 1.0, length((gl_FragCoord.xy - uFade.xy) / uFade.zw));";
+  "gl_FragColor.rgb *= 1.0 - smoothstep(0.50, 1.0, length((gl_FragCoord.xy - uFade.xy) / uFade.zw));";
 
 // Finishes a standard material: the edge fade, and the detail code when there is any. trim: the mesh carries cup
 // trim distances in its colour attribute. lift: metres the surface is drawn closer in depth only, so skin that
@@ -201,7 +201,7 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     }
     const skin = base({ ...LOOK.skin, color: detailKind ? skinColour.getHex() :
       (appearance.skinColor ?? LOOK.skin.color) },
-      { vertexColors: !detailKind && Boolean(attributes.color) && !plain });
+      { vertexColors: !detailKind && Boolean(attributes.color) && !plain, transparent: false, opacity: 1, depthWrite: true, alphaTest: 0 });
     return finished(skin, plain ? null : { color: SKIN_COLOR, roughness: SKIN_ROUGHNESS, normal: SKIN_PORES });
   }
   const textile = wardrobe.fabric ?? { roughness: LOOK.fabric.roughness, sheen: LOOK.fabric.sheen, opacity: 1, metalness: 0 };
