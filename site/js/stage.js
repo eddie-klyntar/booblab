@@ -1,7 +1,7 @@
 // The stage: renderer, lights, and a camera that frames the bust and zooms.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { applyThemeEnvironment, updateThemeEnvironment } from "./themeEnvironment.js?v=3";
+import { applyThemeEnvironment, updateThemeEnvironment } from "./themeEnvironment.js?v=4";
 
 export let CHRISTMAS = false;
 const TARGET = new THREE.Vector3(0, 0.012, 0.09), CAMERA_RAISE = 0.02, FIT_W = 0.35, FIT_H = 0.25, FOV = 18;
