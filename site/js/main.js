@@ -2,7 +2,7 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
-import { dragging, onDrag } from "./input.js?v=2";
+import { dragging, onDrag } from "./input.js?v=3";
 import { materialFor } from "./look.js?v=8";
 import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=6";
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=4";
