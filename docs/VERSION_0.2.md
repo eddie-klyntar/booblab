@@ -1,6 +1,17 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.18 — Portrait-First Themes & Stronger Voice Mix
+**Current preview:** 0.2.0-alpha.19 — Wardrobe Engineering
+
+## Implemented in alpha.19
+
+- Adds five bra constructions: Push-up, Padded plunge, Underwire full cup, Wireless seamless, and T-shirt bra.
+- Adds independent cup padding, lift/support and coverage adjustments, plus separate strap and band width controls.
+- Applies fit controls as deterministic mesh deformations from each cup's original geometry; repeated adjustments do not accumulate.
+- Adds an underwire-style lower seam accent and a live custom trim-colour shader value.
+- Expands the fabric library to eighteen with Denim, Leather, Chiffon, Jersey knit, Wool knit, Organza, Suede, and Embroidery.
+- Adds procedural textile textures and uses the adjustable opacity control for all translucent fabric presets.
+- Extends saved wardrobe snapshots with fit and trim settings; older saved looks receive compatible defaults.
+- Refreshes cache-busted wardrobe, material and application entry points.
 
 ## Implemented in alpha.18
 
