@@ -3,14 +3,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
 import { dragging, onDrag } from "./input.js?v=5";
-import { materialFor } from "./look.js?v=12";
+import { materialFor } from "./look.js?v=13";
 import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=6";
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=5";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
-import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=6";
+import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=7";
 import { getTheme, mountThemeGallery } from "./themes.js?v=3";
 
 const MAX_FRAME_S = 0.05, HAPTIC_MS = 12;
@@ -172,7 +172,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js?v=7").then(module => {
+          import("./modes.js?v=8").then(module => {
             modes = module;
             // A second model may have been selected while the module was loading.
             if (currentModel) modes.enableLooks(currentModel);
