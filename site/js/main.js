@@ -3,14 +3,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
 import { dragging, onDrag } from "./input.js?v=5";
-import { materialFor } from "./look.js?v=9";
+import { materialFor } from "./look.js?v=10";
 import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=6";
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=5";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
-import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=3";
+import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=4";
 import { getTheme, mountThemeGallery } from "./themes.js?v=3";
 
 const MAX_FRAME_S = 0.05, HAPTIC_MS = 12;
