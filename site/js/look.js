@@ -286,7 +286,7 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
   cloth = cloth.replace("// UNDERWIRE_DETAIL", underwireShader);
   const fabricDetail=FABRIC_SURFACE[textile.surface??textile.id]??"";
   const baseColor=panel?PANEL_COLOR:cup?cloth:CORD_COLOR;
-  const fabricColor=baseColor+"\\n"+fabricDetail;
+  const fabricColor=baseColor+"\n"+fabricDetail;
   const fabricRoughness="roughnessFactor = clamp(roughnessFactor * "+Number(textile.roughnessScale??1).toFixed(3)+", 0.04, 1.0);";
   const detail = { color:fabricColor, roughness:fabricRoughness, normal:CLOTH_BUMP, trim:cup, lift,
     panelTrim:panel?new THREE.Color(wardrobe.trimColor??"#f4e8e8"):null,
