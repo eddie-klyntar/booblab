@@ -1,6 +1,15 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.19 — Wardrobe Engineering
+**Current preview:** 0.2.0-alpha.20 — Wardrobe Construction Corrections
+
+## Implemented in alpha.20
+
+- Replaces the previous subtle scale-only wardrobe changes with UV-driven cup shaping for lower padding, inner fullness, outer support, lift and coverage.
+- Uses the glTF coordinate convention consistently: Y for vertical cup height and Z for forward depth/projection.
+- Keeps the cup top attachment boundary and lower hem stable while shaping the interior surface, reducing detached straps and ragged edges.
+- Tapers strap and band width adjustments toward open ends so the connection points do not move.
+- Adds clear pressed, focus and live selection feedback to wardrobe controls.
+- The styles remain procedural profiles over the supplied cup mesh, not separate sculpted garment assets. Halter and racerback retain the original strap route, and underwire remains a shader seam accent rather than a physical wire mesh.
 
 ## Implemented in alpha.19
 

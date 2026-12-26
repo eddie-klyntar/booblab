@@ -1,23 +1,23 @@
 import * as THREE from "three";
 
 export const BRA_STYLES = [
-  {id:"triangle",name:"Triangle",description:"The original clean triangular cut.",profile:{width:1,depth:1,height:1,topLift:0,centerDip:0,lowerDrop:0},straps:true},
-  {id:"balconette",name:"Balconette",description:"A lower, wider upper edge.",profile:{width:1.04,depth:0.98,height:0.96,topLift:-0.006,centerDip:0,lowerDrop:0.001},straps:true},
-  {id:"plunge",name:"Plunge",description:"A deeper centre neckline.",profile:{width:1.02,depth:1.02,height:0.98,topLift:-0.002,centerDip:0.012,lowerDrop:0},straps:true},
-  {id:"full-coverage",name:"Full coverage",description:"A taller, more enclosed cup profile.",profile:{width:1.02,depth:1.01,height:1.12,topLift:0.012,centerDip:0,lowerDrop:0},straps:true},
-  {id:"bandeau",name:"Bandeau",description:"A strapless, horizontal silhouette.",profile:{width:1.06,depth:0.92,height:0.93,topLift:-0.002,centerDip:0,lowerDrop:0.002},straps:false},
-  {id:"sports",name:"Sports",description:"A compact, supportive cut.",profile:{width:0.96,depth:0.92,height:1.08,topLift:0.010,centerDip:0,lowerDrop:0.003},straps:true},
-  {id:"bralette",name:"Bralette",description:"A soft, relaxed and gently rounded shape.",profile:{width:1.02,depth:0.96,height:1.02,topLift:0.006,centerDip:0.002,lowerDrop:0.004},straps:true},
-  {id:"sweetheart",name:"Sweetheart",description:"A shaped neckline with a gentle centre dip.",profile:{width:1.02,depth:1,height:1.04,topLift:0.006,centerDip:0.008,lowerDrop:0},straps:true},
-  {id:"longline",name:"Longline",description:"An extended lower band silhouette.",profile:{width:1.03,depth:0.98,height:1.02,topLift:0.004,centerDip:0,lowerDrop:0.009},straps:true},
-  {id:"halter",name:"Halter",description:"A higher neckline with a halter-inspired fit.",profile:{width:0.98,depth:1,height:1.10,topLift:0.014,centerDip:0,lowerDrop:0},straps:true},
-  {id:"racerback",name:"Racerback",description:"A higher, more enclosed athletic profile.",profile:{width:0.98,depth:0.94,height:1.12,topLift:0.016,centerDip:0,lowerDrop:0.002},straps:true},
-  {id:"demi",name:"Demi cup",description:"A lower-cut, softly rounded cup.",profile:{width:1.05,depth:1.04,height:0.90,topLift:-0.008,centerDip:0.002,lowerDrop:0},straps:true},
-  {id:"push-up",name:"Push-up",description:"Padded cups with a lifted lower support profile.",profile:{width:1.02,depth:1.08,height:1.02,topLift:0.004,centerDip:0.004,lowerDrop:0},straps:true,fit:{padding:0.76,lift:0.74,coverage:0.52,strapWidth:1.08,bandWidth:1.12,underwire:true}},
-  {id:"padded-plunge",name:"Padded plunge",description:"A deeper centre neckline with moderate shaping and padding.",profile:{width:1.02,depth:1.07,height:0.98,topLift:0.002,centerDip:0.014,lowerDrop:0},straps:true,fit:{padding:0.58,lift:0.52,coverage:0.40,strapWidth:1,bandWidth:1.04,underwire:true}},
-  {id:"underwire-full",name:"Underwire full cup",description:"A taller cup profile with a defined lower support seam.",profile:{width:1.02,depth:1.035,height:1.12,topLift:0.012,centerDip:0,lowerDrop:0},straps:true,fit:{padding:0.20,lift:0.34,coverage:0.82,strapWidth:1.10,bandWidth:1.20,underwire:true}},
-  {id:"wireless",name:"Wireless seamless",description:"A smooth, softer cup without underwire detailing.",profile:{width:1.02,depth:1.015,height:1.02,topLift:0.004,centerDip:0.002,lowerDrop:0.002},straps:true,fit:{padding:0.10,lift:0.16,coverage:0.68,strapWidth:0.94,bandWidth:1.16,underwire:false}},
-  {id:"t-shirt",name:"T-shirt bra",description:"A smooth, rounded everyday cup with moderate coverage.",profile:{width:1.01,depth:1.055,height:1.045,topLift:0.006,centerDip:0,lowerDrop:0},straps:true,fit:{padding:0.38,lift:0.36,coverage:0.70,strapWidth:1,bandWidth:1.08,underwire:false}},
+  {id:"triangle",name:"Triangle",description:"A light, open triangular cut with minimal shaping.",profile:{width:1,depth:1,height:1,topLift:0,centerDip:0,lowerDrop:0,lowerBulge:0,innerPush:0,outerSupport:0,upperFullness:0},straps:true},
+  {id:"balconette",name:"Balconette",description:"A lower neckline with a broad, lifted cup and open upper edge.",profile:{width:1.10,depth:1.01,height:0.91,topLift:-0.004,centerDip:0,lowerDrop:0.002,lowerBulge:0.006,innerPush:0.002,outerSupport:0.008,upperFullness:0},straps:true},
+  {id:"plunge",name:"Plunge",description:"A deep centre neckline with inward shaping and a supportive lower cup.",profile:{width:1.04,depth:1.05,height:0.96,topLift:0,centerDip:0.020,lowerDrop:0,lowerBulge:0.010,innerPush:0.010,outerSupport:0.004,upperFullness:0},straps:true},
+  {id:"full-coverage",name:"Full coverage",description:"A taller, more enclosed cup with a broad upper panel.",profile:{width:1.06,depth:1.02,height:1.17,topLift:0.014,centerDip:0,lowerDrop:0.002,lowerBulge:0.008,innerPush:0.002,outerSupport:0.014,upperFullness:0.004},straps:true},
+  {id:"bandeau",name:"Bandeau",description:"A wide, low, strapless silhouette.",profile:{width:1.13,depth:0.94,height:0.92,topLift:-0.006,centerDip:0,lowerDrop:0.003,lowerBulge:0.004,innerPush:0,outerSupport:0.006,upperFullness:0},straps:false},
+  {id:"sports",name:"Sports",description:"A compact, high-coverage cup with a firmer lower and outer support profile.",profile:{width:1.00,depth:0.96,height:1.13,topLift:0.012,centerDip:0,lowerDrop:0.004,lowerBulge:0.010,innerPush:0.002,outerSupport:0.018,upperFullness:0.004},straps:true},
+  {id:"bralette",name:"Bralette",description:"A soft, relaxed cup with gentle shaping and a shallow support profile.",profile:{width:1.05,depth:0.99,height:1.04,topLift:0.006,centerDip:0.004,lowerDrop:0.004,lowerBulge:0.004,innerPush:0,outerSupport:0.002,upperFullness:0},straps:true},
+  {id:"sweetheart",name:"Sweetheart",description:"A rounded neckline with a visible centre dip and fuller upper cup.",profile:{width:1.05,depth:1.03,height:1.05,topLift:0.008,centerDip:0.012,lowerDrop:0,lowerBulge:0.008,innerPush:0.004,outerSupport:0.004,upperFullness:0.008},straps:true},
+  {id:"longline",name:"Longline",description:"A broad lower support silhouette with a more substantial underband.",profile:{width:1.07,depth:1.00,height:1.03,topLift:0.004,centerDip:0,lowerDrop:0.010,lowerBulge:0.006,innerPush:0.002,outerSupport:0.012,upperFullness:0},straps:true,fit:{padding:0.16,lift:0.28,coverage:0.66,strapWidth:1.08,bandWidth:1.42,underwire:false}},
+  {id:"halter",name:"Halter",description:"A higher, more enclosed cup profile; the current asset retains its original strap path.",profile:{width:1.02,depth:1.04,height:1.13,topLift:0.015,centerDip:0,lowerDrop:0.002,lowerBulge:0.008,innerPush:0.002,outerSupport:0.010,upperFullness:0.006},straps:true},
+  {id:"racerback",name:"Racerback",description:"A high, athletic cup profile; the current asset retains its original strap path.",profile:{width:1.00,depth:0.97,height:1.15,topLift:0.016,centerDip:0,lowerDrop:0.004,lowerBulge:0.010,innerPush:0.002,outerSupport:0.016,upperFullness:0.004},straps:true},
+  {id:"demi",name:"Demi cup",description:"A shorter cup with a wide, open upper line and rounded lower support.",profile:{width:1.10,depth:1.05,height:0.88,topLift:-0.006,centerDip:0.004,lowerDrop:0,lowerBulge:0.010,innerPush:0.002,outerSupport:0.004,upperFullness:0},straps:true},
+  {id:"push-up",name:"Push-up",description:"Pronounced lower-cup padding, inward fullness and a lifted support shelf.",profile:{width:1.06,depth:1.18,height:1.02,topLift:0.006,centerDip:0.006,lowerDrop:0,lowerBulge:0.016,innerPush:0.009,outerSupport:0.008,upperFullness:0.010},straps:true,fit:{padding:0.90,lift:0.88,coverage:0.48,strapWidth:1.12,bandWidth:1.16,underwire:true}},
+  {id:"padded-plunge",name:"Padded plunge",description:"A deep centre plunge with substantial lower-cup padding and inward fullness.",profile:{width:1.07,depth:1.15,height:0.94,topLift:0.002,centerDip:0.024,lowerDrop:0,lowerBulge:0.014,innerPush:0.008,outerSupport:0.006,upperFullness:0.004},straps:true,fit:{padding:0.78,lift:0.66,coverage:0.38,strapWidth:1.06,bandWidth:1.12,underwire:true}},
+  {id:"underwire-full",name:"Underwire full cup",description:"A taller, fuller cup with firm outer support and underwire seam detailing.",profile:{width:1.08,depth:1.07,height:1.18,topLift:0.016,centerDip:0.002,lowerDrop:0.002,lowerBulge:0.009,innerPush:0.002,outerSupport:0.024,upperFullness:0.010},straps:true,fit:{padding:0.30,lift:0.46,coverage:0.90,strapWidth:1.18,bandWidth:1.24,underwire:true}},
+  {id:"wireless",name:"Wireless seamless",description:"A softly rounded, flexible cup with no underwire seam and a gentler support profile.",profile:{width:1.08,depth:1.04,height:1.07,topLift:0.004,centerDip:0.004,lowerDrop:0.002,lowerBulge:0.005,innerPush:0,outerSupport:0.010,upperFullness:0.006},straps:true,fit:{padding:0.14,lift:0.24,coverage:0.72,strapWidth:0.94,bandWidth:1.14,underwire:false}},
+  {id:"t-shirt",name:"T-shirt bra",description:"A smooth, rounded moulded cup with even fullness and everyday coverage.",profile:{width:1.06,depth:1.14,height:1.08,topLift:0.008,centerDip:0.002,lowerDrop:0,lowerBulge:0.010,innerPush:0.004,outerSupport:0.008,upperFullness:0.012},straps:true,fit:{padding:0.52,lift:0.48,coverage:0.74,strapWidth:1.02,bandWidth:1.10,underwire:false}},
   {id:"no-bra",name:"No Bra · 18+",description:"Hides all garment meshes and shows the optional adult body asset. Available only when 18+ Details is On.",profile:null,straps:false,adultOnly:true,bare:true},
 ];
 
@@ -137,33 +137,66 @@ function patternTexture(kind) {
 
 const originalGeometry = new WeakMap();
 const originalCordGeometry = new WeakMap();
+
+function smoothRange(value, start, end) {
+  const t=THREE.MathUtils.clamp((value-start)/Math.max(1e-6,end-start),0,1);
+  return t*t*(3-2*t);
+}
+
+// Cup construction is shaped in UV space instead of simply scaling the same mesh.
+// The top and lower hems are held in place so the bra does not pull away from its straps
+// or develop a jagged, moving edge when a style or fit slider changes.
 function deformCup(mesh, profile, fit) {
   if(!originalGeometry.has(mesh)) originalGeometry.set(mesh,mesh.geometry.clone());
   const source=originalGeometry.get(mesh), geometry=source.clone();
   const pos=geometry.getAttribute("position"), uv=geometry.getAttribute("uv");
   if(!uv){geometry.dispose();return;}
+  const normal=source.getAttribute("normal");
   let minU=Infinity,maxU=-Infinity,minV=Infinity,maxV=-Infinity;
-  for(let i=0;i<uv.count;i++){minU=Math.min(minU,uv.getX(i));maxU=Math.max(maxU,uv.getX(i));minV=Math.min(minV,uv.getY(i));maxV=Math.max(maxV,uv.getY(i));}
-  const box=new THREE.Box3().setFromBufferAttribute(pos), center=box.getCenter(new THREE.Vector3()), size=box.getSize(new THREE.Vector3());
-  const spanU=Math.max(1e-6,maxU-minU), spanV=Math.max(1e-6,maxV-minV);
+  for(let i=0;i<uv.count;i++){
+    minU=Math.min(minU,uv.getX(i));maxU=Math.max(maxU,uv.getX(i));
+    minV=Math.min(minV,uv.getY(i));maxV=Math.max(maxV,uv.getY(i));
+  }
+  const box=new THREE.Box3().setFromBufferAttribute(source.getAttribute("position"));
+  const center=box.getCenter(new THREE.Vector3());
+  const width=Number(profile.width??1), depth=Number(profile.depth??1), height=Number(profile.height??1);
   for(let i=0;i<pos.count;i++){
-    const u=(uv.getX(i)-minU)/spanU, v=(uv.getY(i)-minV)/spanV;
-    const edge=Math.max(0,1-Math.pow((u-.5)/.5,2));
-    const top=Math.pow(v,2)*edge;
-    const low=Math.pow(1-v,2);
-    const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
-    const padMask=Math.pow(Math.max(0,Math.sin(Math.PI*u)),0.8)*Math.pow(Math.max(0,Math.sin(Math.PI*v)),0.8);
-    const supportMask=edge*Math.pow(1-v,1.35);
-    const coverageMask=top;
-    const nx=center.x+(x-center.x)*profile.width;
-    const ny=center.y+(y-center.y)*profile.depth
-      + fit.lift*0.009*supportMask
-      + (fit.coverage-0.5)*0.018*coverageMask;
-    const nz=center.z+(z-center.z)*profile.height
-      + profile.topLift*top
-      - profile.centerDip*Math.exp(-Math.pow((u-.5)/.17,2))*Math.pow(v,2)
-      - profile.lowerDrop*low
-      + fit.padding*0.009*padMask;
+    const u=THREE.MathUtils.clamp((uv.getX(i)-minU)/Math.max(1e-6,maxU-minU),0,1);
+    const v=THREE.MathUtils.clamp((uv.getY(i)-minV)/Math.max(1e-6,maxV-minV),0,1);
+    const across=Math.max(0,Math.sin(Math.PI*u));
+    const centreLine=Math.exp(-Math.pow((u-.5)/.22,2));
+    const upperEdge=Math.pow(v,2)*across;
+    const lowerEdge=Math.pow(1-v,1.25)*across;
+    const hemSafe=smoothRange(v,.025,.14)*smoothRange(1-v,.025,.14);
+    const lowerCup=lowerEdge*hemSafe;
+    const upperCup=upperEdge*hemSafe;
+    const innerLower=lowerCup*centreLine;
+    const outerLower=lowerCup*Math.pow(Math.abs(u-.5)*2,1.35);
+    const paddingMask=Math.pow(across,.85)*Math.pow(Math.max(0,Math.sin(Math.PI*v)),.9);
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    // Correct axis mapping: Y is vertical cup height; Z is forward projection/depth.
+    let nx=center.x+(x-center.x)*(1+(width-1)*hemSafe);
+    let ny=center.y+(y-center.y)*(1+(height-1)*hemSafe);
+    let nz=center.z+(z-center.z)*(1+(depth-1)*hemSafe);
+    ny += Number(profile.topLift??0)*upperCup;
+    ny -= Number(profile.centerDip??0)*upperCup*centreLine;
+    ny -= Number(profile.lowerDrop??0)*lowerCup;
+    ny += Number(profile.supportLift??0)*lowerCup;
+    ny += fit.lift*.026*lowerCup;
+    ny += (fit.coverage-.5)*.052*upperCup;
+    const normalBulge =
+      Number(profile.lowerBulge??0)*lowerCup +
+      Number(profile.innerPush??0)*innerLower +
+      Number(profile.outerSupport??0)*outerLower +
+      Number(profile.upperFullness??0)*upperCup +
+      fit.padding*.014*paddingMask;
+    if(normal && normal.count===pos.count){
+      nx += normal.getX(i)*normalBulge;
+      ny += normal.getY(i)*normalBulge;
+      nz += normal.getZ(i)*normalBulge;
+    } else {
+      nz += normalBulge;
+    }
     pos.setXYZ(i,nx,ny,nz);
   }
   pos.needsUpdate=true;
@@ -175,18 +208,29 @@ function deformCup(mesh, profile, fit) {
   if(previous!==source) previous.dispose();
 }
 
+// Strap/band width changes now taper to zero at each end. Moving an open tube's end
+// vertices along their normals was the cause of visible gaps at cup attachments.
 function deformCord(mesh, factor) {
   if(!originalCordGeometry.has(mesh)) originalCordGeometry.set(mesh,mesh.geometry.clone());
   const source=originalCordGeometry.get(mesh), geometry=source.clone();
-  const position=geometry.getAttribute("position"), normal=geometry.getAttribute("normal");
+  const position=geometry.getAttribute("position"), normal=source.getAttribute("normal");
   if(!normal){geometry.dispose();return;}
-  const radiusDelta=(THREE.MathUtils.clamp(factor,0.7,1.7)-1)*0.0021;
+  const box=new THREE.Box3().setFromBufferAttribute(source.getAttribute("position"));
+  const size=box.getSize(new THREE.Vector3());
+  const axis=[0,1,2].reduce((best,candidate)=>size.getComponent(candidate)>size.getComponent(best)?candidate:best,0);
+  const extent=Math.max(1e-6,size.getComponent(axis));
+  const min=box.min.getComponent(axis);
+  const radiusDelta=(THREE.MathUtils.clamp(factor,0.7,1.7)-1)*0.0030;
+  const coordinate=i=>axis===0?position.getX(i):axis===1?position.getY(i):position.getZ(i);
   for(let i=0;i<position.count;i++){
+    const t=THREE.MathUtils.clamp((coordinate(i)-min)/extent,0,1);
+    const endFade=smoothRange(Math.min(t,1-t),.02,.20);
+    const delta=radiusDelta*endFade;
     position.setXYZ(
       i,
-      position.getX(i)+normal.getX(i)*radiusDelta,
-      position.getY(i)+normal.getY(i)*radiusDelta,
-      position.getZ(i)+normal.getZ(i)*radiusDelta
+      position.getX(i)+normal.getX(i)*delta,
+      position.getY(i)+normal.getY(i)*delta,
+      position.getZ(i)+normal.getZ(i)*delta
     );
   }
   position.needsUpdate=true;
@@ -291,12 +335,13 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     document.getElementById("bra-style-heading").textContent="Bra styles · "+available.length+" options";
     for(const style of available){
       const button=document.createElement("button");button.type="button";button.className="wardrobe-option";
-      button.textContent=style.name;button.setAttribute("aria-pressed",String(config.style===style.id));
+      button.textContent=style.name;button.dataset.styleId=style.id;button.setAttribute("aria-pressed",String(config.style===style.id));
       button.title=style.description;
       button.addEventListener("click",()=>{
         config.style=style.id;
         if(!style.adultOnly)Object.assign(config,fitForStyle(style));
         renderStyles();syncFitControls();renderFabrics();changed();
+        document.getElementById("wardrobe-status").textContent="Selected: "+style.name+" · "+(FABRICS.find(item=>item.id===config.fabric)?.name??"Fabric");
       });
       styleList.append(button);
     }
@@ -314,8 +359,8 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     for(const [name,value] of COLOURS){
       const button=document.createElement("button");button.type="button";button.className="colour-swatch";
       button.style.setProperty("--swatch",value);button.setAttribute("aria-label",name);
-      button.title=name;button.setAttribute("aria-pressed",String(config.colour.toLowerCase()===value.toLowerCase()));
-      button.addEventListener("click",()=>{config.colour=value;colourInput.value=value;renderColours();changed();});
+      button.title=name;button.dataset.colour=value;button.setAttribute("aria-pressed",String(config.colour.toLowerCase()===value.toLowerCase()));
+      button.addEventListener("click",()=>{config.colour=value;colourInput.value=value;renderColours();changed();document.getElementById("wardrobe-status").textContent="Colour: "+name;});
       colourList.append(button);
     }
   }
@@ -323,13 +368,13 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     fabricList.replaceChildren();
     for(const fabric of FABRICS){
       const button=document.createElement("button");button.type="button";button.className="fabric-option";
-      button.textContent=fabric.name;button.setAttribute("aria-pressed",String(config.fabric===fabric.id));
+      button.textContent=fabric.name;button.dataset.fabricId=fabric.id;button.title=fabric.name;button.setAttribute("aria-pressed",String(config.fabric===fabric.id));
       button.addEventListener("click",()=>{
         const previousFabric=config.fabric;
         config.fabric=fabric.id;
         opacityRow.hidden=!fabric.adjustableOpacity;
         if(fabric.adjustableOpacity&&!FABRICS.find(item=>item.id===previousFabric)?.adjustableOpacity)config.opacity=fabric.opacity;
-        renderFabrics();changed();
+        renderFabrics();changed();document.getElementById("wardrobe-status").textContent="Fabric: "+fabric.name;
       });
       fabricList.append(button);
     }
@@ -387,6 +432,7 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     updateSavedActions();
   });
   renderStyles();renderColours();renderFabrics();syncFitControls();refreshSaved();
+  document.getElementById("wardrobe-status").textContent="Selected: Triangle · Satin";
   return {
     getConfig:()=>({...config}),
     setAdultMode(enabled){
@@ -410,7 +456,9 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
       config.strapWidth=THREE.MathUtils.clamp(Number(config.strapWidth),0.7,1.7);
       config.bandWidth=THREE.MathUtils.clamp(Number(config.bandWidth),0.7,1.7);
       config.trim=/^#[0-9a-f]{6}$/i.test(config.trim)?config.trim:DEFAULT_WARDROBE.trim;
-      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();syncFitControls();changed();
+      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();syncFitControls();
+      document.getElementById("wardrobe-status").textContent="Selected: "+(selectedStyle.name)+" · "+(FABRICS.find(item=>item.id===config.fabric)?.name??"Fabric");
+      changed();
     },
   };
 }
