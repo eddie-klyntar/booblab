@@ -4,7 +4,7 @@ import { studioMap } from "./finishes.js";
 import { enableHeat, heat, heatScale, updateHeat } from "./heat.js";
 import { film, warmth } from "./imaging.js";
 import { noiseMap, surface } from "./look.js";
-import { springs } from "./physics.js";
+import { springs } from "./physics.js?v=6";
 import { fragmentShader, vertexShader } from "./shaders.js?v=1";
 import { fade, thermalCamera } from "./stage.js";
 import { strainGeometry } from "./strain.js";
