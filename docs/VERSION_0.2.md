@@ -1,6 +1,6 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.9 — Split Voice Cue Banks
+**Current preview:** 0.2.0-alpha.10 — Natural Surface Foley
 
 ## Implemented in alpha.1
 
@@ -73,6 +73,13 @@
 - Added a visible version chip in the app header and updated the Privacy dialog version.
 
 The ten shape profiles are rig-level adjustments applied to the selected asset. They are not ten newly generated or independently sculpted GLB models. Model asset diversity remains the four distinct rigged GLBs until a separate Blender asset-generation milestone.
+
+## Implemented in alpha.10
+
+- Replaced toy-like pitched Rubber/Jelly/Liquid/Metallic sounds with softer, damped, noise-based Foley fallbacks.
+- Split effects into soft contact, body movement and surface friction.
+- Added three independent local Foley recording banks with preview controls; selected recordings replace the fallback for their event.
+- Kept the optional 18+ sustained and short-accent voice banks separate.
 
 ## Implemented in alpha.9
 

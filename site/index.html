@@ -250,6 +250,13 @@
   #voice-panel { padding:.85rem;border:1px solid #efb6d02e;border-radius:.8rem;background:#8c466012; }
   #voice-enabled-row { display:flex;gap:.55rem;align-items:flex-start;color:#f0dce8;font-size:.82rem; }
   #voice-enabled:disabled,#voice-sustain-files:disabled,#voice-accent-files:disabled { opacity:.45; }
+  #foley-panel { margin:.85rem 0;padding:.85rem;border:1px solid #ffffff20;border-radius:.8rem;background:#ffffff06; }
+  .foley-bank { margin:.8rem 0;padding-top:.7rem;border-top:1px solid #ffffff16; }
+  .foley-bank:first-of-type { border-top:0;padding-top:0; }
+  .foley-bank label { display:block;margin:.3rem 0;color:#e6dcea;font-size:.78rem; }
+  .foley-bank input[type=file] { box-sizing:border-box;width:100%;margin-top:.35rem;color:#e6dcea;font:.73rem system-ui,sans-serif; }
+  .foley-bank p { margin:.35rem 0;color:#b9aec6;font-size:.72rem;overflow-wrap:anywhere; }
+  .foley-bank button { margin-top:.4rem; }
   #voice-sustain-files,#voice-accent-files { box-sizing:border-box;width:100%;margin-top:.45rem;color:#e6dcea;font:.75rem system-ui,sans-serif; }
   #voice-sustain-status,#voice-accent-status,#voice-adult-note { margin:.5rem 0 0;color:#c9bdca;font-size:.72rem;overflow-wrap:anywhere; }
   #voice-preview-actions { display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem; }
@@ -329,7 +336,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.9</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.10</span>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
@@ -389,7 +396,7 @@ in memory while the page is open and a minute or two after, never on disk.</p>
 the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.9</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.10</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -464,25 +471,35 @@ the page resets both counters.</p>
 <dialog id="sound-card">
   <div id="sound-sheet" tabindex="-1">
     <h1>Sound Studio</h1>
-    <p>Procedural physics and material sounds. Sound starts muted and only plays after you enable it with the speaker control.</p>
+    <p>Soft-contact Foley, body movement and surface-friction sounds. Sound starts muted and only plays after you enable it with the speaker control.</p>
     <h2>Levels</h2>
     <label class="sound-range"><span>Master volume</span><output id="sound-master-value">65%</output>
       <input id="sound-master" type="range" min="0" max="1" step="0.01" value="0.65"></label>
-    <label class="sound-range"><span>Physics effects</span><output id="sound-physics-value">78%</output>
+    <label class="sound-range"><span>Contact & movement</span><output id="sound-physics-value">72%</output>
       <input id="sound-physics" type="range" min="0" max="1" step="0.01" value="0.78"></label>
-    <label class="sound-range"><span>Material effects</span><output id="sound-material-value">55%</output>
+    <label class="sound-range"><span>Surface friction</span><output id="sound-material-value">42%</output>
       <input id="sound-material" type="range" min="0" max="1" step="0.01" value="0.55"></label>
-    <h2>Sound character</h2>
-    <select id="sound-profile" aria-label="Physics sound character">
-      <option value="rubber">Rubber bounce</option>
-      <option value="jelly">Jelly wobble</option>
-      <option value="liquid">Liquid bubble</option>
-      <option value="metal">Metallic spring</option>
-      <option value="soft">Soft thump</option>
-    </select>
-    <div id="sound-preview-actions">
-      <button id="sound-preview-boink" class="chip" type="button">Preview impact</button>
-      <button id="sound-preview-jiggle" class="chip" type="button">Preview wobble</button>
+    <h2>Surface Foley</h2>
+    <p>Natural-sounding Foley recordings can replace the built-in soft-noise fallback. Load clips you created or have permission to use.</p>
+    <div id="foley-panel">
+      <div class="foley-bank">
+        <label for="foley-contact-files">Soft contact / cushioned impact (up to 4 clips)</label>
+        <input id="foley-contact-files" type="file" accept="audio/*" multiple>
+        <p id="foley-contact-status" role="status" aria-live="polite">No recordings loaded. Using a quiet, damped contact fallback.</p>
+        <button id="foley-contact-preview" class="chip" type="button">Preview contact</button>
+      </div>
+      <div class="foley-bank">
+        <label for="foley-movement-files">Body movement / settling (up to 4 clips)</label>
+        <input id="foley-movement-files" type="file" accept="audio/*" multiple>
+        <p id="foley-movement-status" role="status" aria-live="polite">No recordings loaded. Using subtle, non-tonal movement texture.</p>
+        <button id="foley-movement-preview" class="chip" type="button">Preview movement</button>
+      </div>
+      <div class="foley-bank">
+        <label for="foley-friction-files">Surface friction / skin shift (up to 4 clips)</label>
+        <input id="foley-friction-files" type="file" accept="audio/*" multiple>
+        <p id="foley-friction-status" role="status" aria-live="polite">No recordings loaded. Using a soft friction brush.</p>
+        <button id="foley-friction-preview" class="chip" type="button">Preview friction</button>
+      </div>
     </div>
     <h2>Optional 18+ audio</h2>
     <div id="voice-panel">

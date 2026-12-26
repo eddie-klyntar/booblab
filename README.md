@@ -58,6 +58,13 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
+## Version 0.2.0-alpha.10 — Natural Surface Foley
+
+- Replaces cartoon-like Rubber/Jelly/Liquid/Metallic sound characters and pitched wobble tones with damped, non-tonal Foley fallbacks for soft contact, body movement and surface friction.
+- Renames the live sound events around the audible result: contact, movement and friction, while retaining physics-driven triggers.
+- Adds three separate local Foley clip banks with preview controls. Loaded recordings replace the corresponding synthesized fallback and remain in tab memory only.
+- Keeps optional 18+ voice cues in their separate sustained and short-accent banks, gated by 18+ Details and the independent opt-in.
+
 ## Version 0.2.0-alpha.9 — Split Voice Cue Banks
 
 - Separates optional 18+ voice clips into longer sustained cues and short impact accents.
@@ -156,4 +163,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.9 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. Alpha.7 adds ten live shape profiles, seventeen complexion presets plus custom skin colour, and expanded proportional controls. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.10 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. Alpha.7 adds ten live shape profiles, seventeen complexion presets plus custom skin colour, and expanded proportional controls. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.

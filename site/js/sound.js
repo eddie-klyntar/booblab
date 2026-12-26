@@ -1,13 +1,22 @@
 const TAU = Math.PI * 2;
 const STORAGE_KEY = "booblab.sound.v1";
-const SOUND_GAP = { boink: 0.095, jiggle: 0.16, drag: 0.26, voiceSustain: 5.0, voiceAccent: 1.65, bell: 0.36 };
+const SOUND_GAP = { contact: 0.18, movement: 0.48, friction: 0.3, voiceSustain: 5.0, voiceAccent: 1.65, bell: 0.36 };
 const MAX_CLIPS_PER_BANK = 4;
 const MAX_CLIP_BYTES = 12 * 1024 * 1024;
-const DEFAULTS = { master: 0.65, physics: 0.78, material: 0.55, voice: 0.55, profile: "rubber", voiceEnabled: false };
+const DEFAULTS = { master: 0.55, physics: 0.72, material: 0.42, voice: 0.55, voiceEnabled: false };
 const button = document.getElementById("sound");
 const settingsButton = document.getElementById("sound-settings");
 const dialog = document.getElementById("sound-card");
 const closeButton = document.getElementById("sound-close");
+const contactInput = document.getElementById("foley-contact-files");
+const movementInput = document.getElementById("foley-movement-files");
+const frictionInput = document.getElementById("foley-friction-files");
+const contactStatus = document.getElementById("foley-contact-status");
+const movementStatus = document.getElementById("foley-movement-status");
+const frictionStatus = document.getElementById("foley-friction-status");
+const contactPreview = document.getElementById("foley-contact-preview");
+const movementPreview = document.getElementById("foley-movement-preview");
+const frictionPreview = document.getElementById("foley-friction-preview");
 const sustainedInput = document.getElementById("voice-sustain-files");
 const accentInput = document.getElementById("voice-accent-files");
 const sustainedStatus = document.getElementById("voice-sustain-status");
@@ -22,7 +31,8 @@ let enabled = false;
 let adultAccess = false;
 const sustainedVoiceBuffers = [];
 const accentVoiceBuffers = [];
-let next = { boink: 0, jiggle: 0, drag: 0, voiceSustain: 0, voiceAccent: 0, bell: 0 };
+const foleyBuffers = { contact: [], movement: [], friction: [] };
+let next = { contact: 0, movement: 0, friction: 0, voiceSustain: 0, voiceAccent: 0, bell: 0 };
 let prepared = null;
 
 function readSettings() {
@@ -83,68 +93,36 @@ function sample(seconds, wave, fade = 0.012) {
   }
   return buffer;
 }
-function makeRubber() {
-  const step = TAU / audioContext().sampleRate;
-  let body = 0, twang = 0;
-  return sample(0.54, t => {
-    const bounce = Math.cos(TAU * (7 * t + 4 * t * t) + 1.25) * Math.exp(-6.1 * t);
-    const rise = 1 - Math.exp(-17 * t);
-    const hz = 259 - 84 * (1 - rise) + 118 * bounce;
-    body += step * hz;
-    twang += step * (2.28 * hz + 309 * bounce);
-    return (0.85 * Math.sin(body + 0.35 * Math.sin(body)) + 0.41 * rise * Math.sin(twang))
-      * (1 - Math.exp(-163 * t)) * Math.exp(-5.2 * t);
-  });
+// Foley fallback: filtered, irregular noise transients rather than pitched rubber/jelly oscillators.
+function makeSoftContact() {
+  let low = 0, mid = 0;
+  return sample(0.24, t => {
+    const white = Math.random() * 2 - 1;
+    low = low * 0.94 + white * 0.06;
+    mid = mid * 0.72 + white * 0.28;
+    const envelope = Math.exp(-24 * t) * (1 - Math.exp(-520 * t));
+    return (0.8 * low + 0.2 * mid) * envelope;
+  }, 0.035);
 }
-function makeJelly() {
-  const step = TAU / audioContext().sampleRate;
-  let phase = 0;
-  return sample(0.48, t => {
-    const wobble = Math.sin(TAU * 5.2 * t) * 22;
-    phase += step * (172 - 142 * t + wobble);
-    const envelope = Math.exp(-7.3 * t);
-    return (Math.sin(phase) + 0.31 * Math.sin(phase * 2.04) + 0.12 * Math.sin(phase * 3.1)) * envelope;
-  });
+function makeBodyMovement() {
+  let low = 0, grain = 0;
+  return sample(0.34, t => {
+    const white = Math.random() * 2 - 1;
+    low = low * 0.91 + white * 0.09;
+    grain = grain * 0.58 + white * 0.42;
+    const envelope = Math.exp(-7.5 * t) * Math.min(1, t / 0.012);
+    return (0.82 * low + 0.18 * grain) * envelope;
+  }, 0.045);
 }
-function makeLiquid() {
-  const step = TAU / audioContext().sampleRate;
-  let phase = 0;
-  return sample(0.42, t => {
-    phase += step * (118 - 54 * t);
-    const bubble = Math.sin(phase + 0.2 * Math.sin(TAU * 8 * t)) * Math.exp(-8.5 * t);
-    const ripple = Math.sin(phase * 2.7 + 0.4) * Math.exp(-14 * t);
-    return bubble * 0.72 + ripple * 0.2;
-  });
-}
-function makeMetal() {
-  return sample(0.72, t =>
-    Math.sin(TAU * 410 * t) * Math.exp(-5.4 * t)
-    + 0.42 * Math.sin(TAU * 617 * t) * Math.exp(-8.5 * t)
-    + 0.22 * Math.sin(TAU * 1032 * t) * Math.exp(-13 * t)
-    + 0.11 * Math.sin(TAU * 1510 * t) * Math.exp(-19 * t)
-  );
-}
-function makeSoft() {
-  return sample(0.36, t =>
-    (Math.sin(TAU * (105 - 22 * t) * t) + 0.18 * Math.sin(TAU * 210 * t))
-    * Math.exp(-10 * t)
-  );
-}
-function makeWobble() {
-  const step = TAU / audioContext().sampleRate;
-  let phase = 0;
-  return sample(0.62, t => {
-    phase += step * (5.4 + 2.8 * Math.sin(TAU * 2.1 * t));
-    return (Math.sin(phase) + 0.23 * Math.sin(phase * 2.03)) * Math.exp(-4.2 * t);
-  });
-}
-function makeDrag() {
-  const step = TAU / audioContext().sampleRate;
-  let phase = 0;
-  return sample(0.16, t => {
-    phase += step * (420 + 95 * Math.sin(TAU * 5 * t));
-    return (Math.sin(phase) * 0.5 + Math.sin(phase * 1.51) * 0.12) * Math.exp(-18 * t);
-  });
+function makeSkinFriction() {
+  let low = 0, high = 0;
+  return sample(0.26, t => {
+    const white = Math.random() * 2 - 1;
+    low = low * 0.86 + white * 0.14;
+    high = high * 0.42 + white * 0.58;
+    const swell = Math.exp(-6.8 * t) * (0.7 + 0.3 * Math.sin(TAU * (1.3 * t + 0.18 * Math.sin(TAU * 2.4 * t))));
+    return (0.58 * low + 0.42 * high) * swell * Math.min(1, t / 0.008);
+  }, 0.04);
 }
 function makeBell() {
   return sample(0.61, t => {
@@ -158,9 +136,10 @@ function makeBell() {
 function buffers() {
   if (!prepared) {
     prepared = {
-      rubber: makeRubber(), jelly: makeJelly(), liquid: makeLiquid(),
-      metal: makeMetal(), soft: makeSoft(), wobble: makeWobble(),
-      drag: makeDrag(), bell: makeBell()
+      contact: makeSoftContact(),
+      movement: makeBodyMovement(),
+      friction: makeSkinFriction(),
+      bell: makeBell()
     };
   }
   return prepared;
@@ -194,24 +173,38 @@ function canPlay(type) {
   next[type] = context.currentTime + SOUND_GAP[type];
   return true;
 }
-export function playBoink(speed = 0.5, hard = false) {
-  if (!canPlay("boink")) return;
-  const set = buffers();
-  const chosen = set[settings.profile] || set.rubber;
-  const intensity = Math.min(1, Math.max(0, speed / 1.1));
-  play(chosen, (hard ? 0.22 : 0.12) + 0.15 * intensity, 0.11, "physics",
-    settings.profile === "liquid" ? 1600 : 0);
+function chooseFoley(kind) {
+  const bank = foleyBuffers[kind];
+  return bank.length ? bank[Math.floor(Math.random() * bank.length)] : buffers()[kind];
 }
-export function playJiggle(speed = 0.2) {
-  if (!canPlay("jiggle")) return;
-  const intensity = Math.min(1, Math.max(0, speed / 1.4));
-  const gain = 0.08 + intensity * 0.10;
-  play(buffers().wobble, gain, 0.08, "material");
+function previewFoley(kind) {
+  const levels = { contact: 0.22, movement: 0.13, friction: 0.075 };
+  const filters = { contact: 1250, movement: 1850, friction: 2500 };
+  play(chooseFoley(kind), levels[kind], 0.01, kind === "contact" ? "physics" : "material", filters[kind],
+    kind === "contact" ? 0.8 : 0.9);
+}
+export function playContact(speed = 0.5, hard = false) {
+  if (!canPlay("contact")) return;
+  const intensity = Math.min(1, Math.max(0, speed / 1.15));
+  const recorded = foleyBuffers.contact.length > 0;
+  const gain = recorded ? 0.22 + intensity * 0.08 : (hard ? 0.20 : 0.13) + intensity * 0.06;
+  play(chooseFoley("contact"), gain, recorded ? 0.025 : 0.01, "physics", 1350,
+    recorded ? 0.85 : 0.24);
+}
+export function playBodyMovement(speed = 0.2) {
+  if (canPlay("movement")) {
+    const recorded = foleyBuffers.movement.length > 0;
+    const intensity = Math.min(1, Math.max(0, speed / 1.2));
+    play(chooseFoley("movement"), recorded ? 0.17 : 0.095 + intensity * 0.035,
+      recorded ? 0.025 : 0.01, "material", 1900, recorded ? 1.0 : 0.34);
+  }
   playVoiceCue(speed);
 }
-export function playDrag(distance = 0) {
-  if (distance < 1.2 || !canPlay("drag")) return;
-  play(buffers().drag, 0.035 + Math.min(0.045, distance / 700), 0.08, "material", 2200);
+export function playSurfaceFriction(distance = 0) {
+  if (distance < 1.2 || !canPlay("friction")) return;
+  const recorded = foleyBuffers.friction.length > 0;
+  play(chooseFoley("friction"), recorded ? 0.12 : 0.052 + Math.min(0.025, distance / 1200),
+    recorded ? 0.035 : 0.015, "material", 2500, recorded ? 0.7 : 0.26);
 }
 export function ringBell(spin = 1) {
   if (!canPlay("bell")) return;
@@ -227,6 +220,38 @@ function playVoiceCue(speed = 0.2) {
   const buffer = bank[Math.floor(Math.random() * bank.length)];
   const gain = useAccent ? 0.46 + intensity * 0.12 : 0.48 + intensity * 0.10;
   play(buffer, gain, 0.025, "voice", 0, useAccent ? 1.45 : 4.8);
+}
+function bindFoleyBank(input, bank, status, label) {
+  input?.addEventListener("change", async () => {
+    const selected = Array.from(input.files || []);
+    if (!selected.length) return;
+    const audio = audioContext();
+    if (!audio) {
+      status.textContent = "This browser does not support local audio decoding.";
+      input.value = "";
+      return;
+    }
+    const files = selected.slice(0, MAX_CLIPS_PER_BANK);
+    status.textContent = "Reading " + label + " Foley locally…";
+    try {
+      const accepted = files.filter(file => file.type.startsWith("audio/") && file.size <= MAX_CLIP_BYTES);
+      if (!accepted.length) throw new Error("Choose audio files up to 12 MB each.");
+      const decoded = await Promise.all(accepted.map(async file =>
+        audio.decodeAudioData(await file.arrayBuffer())
+      ));
+      bank.splice(0, bank.length, ...decoded);
+      const ignored = selected.length - accepted.length;
+      status.textContent = "Loaded " + decoded.length + " " + label.toLowerCase() + " clip(s): "
+        + accepted.map(file => file.name).join(", ")
+        + (ignored ? " (" + ignored + " file(s) ignored; maximum four audio files, 12 MB each)." : ".")
+        + " Stored in this tab only; select again after reload.";
+    } catch (error) {
+      bank.length = 0;
+      status.textContent = error.message || "Those audio files could not be decoded.";
+    } finally {
+      input.value = "";
+    }
+  });
 }
 function previewVoiceClip(kind) {
   if (!adultAccess) return;
@@ -309,27 +334,25 @@ function mountControls() {
   bindRange("sound-physics", "physics");
   bindRange("sound-material", "material");
   bindRange("sound-voice", "voice");
-  const profile = document.getElementById("sound-profile");
-  if (profile) {
-    profile.value = settings.profile;
-    profile.addEventListener("change", () => {
-      settings.profile = ["rubber", "jelly", "liquid", "metal", "soft"].includes(profile.value)
-        ? profile.value : "rubber";
-      persist();
-    });
-  }
   voiceToggle?.addEventListener("change", () => {
     settings.voiceEnabled = adultAccess && voiceToggle.checked;
     voiceToggle.checked = settings.voiceEnabled;
     persist();
   });
-  document.getElementById("sound-preview-boink")?.addEventListener("click", async () => {
-    if (!enabled) await activateFromGesture();
-    playBoink(1.05, true);
+  bindFoleyBank(contactInput, foleyBuffers.contact, contactStatus, "Contact");
+  bindFoleyBank(movementInput, foleyBuffers.movement, movementStatus, "Movement");
+  bindFoleyBank(frictionInput, foleyBuffers.friction, frictionStatus, "Friction");
+  contactPreview?.addEventListener("click", async () => {
+    if (!enabled && !await activateFromGesture()) return;
+    previewFoley("contact");
   });
-  document.getElementById("sound-preview-jiggle")?.addEventListener("click", async () => {
-    if (!enabled) await activateFromGesture();
-    playJiggle(0.9);
+  movementPreview?.addEventListener("click", async () => {
+    if (!enabled && !await activateFromGesture()) return;
+    previewFoley("movement");
+  });
+  frictionPreview?.addEventListener("click", async () => {
+    if (!enabled && !await activateFromGesture()) return;
+    previewFoley("friction");
   });
   bindClipBank(sustainedInput, sustainedVoiceBuffers, sustainedStatus, "Sustained");
   bindClipBank(accentInput, accentVoiceBuffers, accentStatus, "Short accent");

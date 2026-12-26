@@ -8,7 +8,7 @@ import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physi
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
-import { playBoink, playJiggle, playDrag, ringBell, setAdultSoundAccess } from "./sound.js?v=3";
+import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=4";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
 import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js";
 import { getTheme, mountThemeGallery } from "./themes.js";
@@ -217,20 +217,20 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
 }
 
 onDrag((pointerId, x, y, nextX, nextY) => {
-  playDrag(Math.hypot(nextX - x, nextY - y));
+  playSurfaceFriction(Math.hypot(nextX - x, nextY - y));
 });
 
 onBoink((hard, speed) => {
   modes?.flash(hard);
   addBoink(hard, dragging());
-  playBoink(speed, hard);
+  playContact(speed, hard);
   if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(HAPTIC_MS);
 });
 
 onJiggle(speed => {
   addJiggle();
   shakeSnow();
-  playJiggle(speed);
+  playBodyMovement(speed);
 });
 
 adultDetailsButton.addEventListener("click", async () => {
