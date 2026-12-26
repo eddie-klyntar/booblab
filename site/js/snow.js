@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { onDrag, sensor } from "./input.js";
-import { drive } from "./physics.js";
-import { FADE_H, FADE_W, camera, metresPerPixel, quality, renderer, view } from "./stage.js";
+import { onDrag, sensor } from "./input.js?v=2";
+import { drive } from "./physics.js?v=6";
+import { FADE_H, FADE_W, camera, metresPerPixel, quality, renderer, view } from "./stage.js?v=3";
 import { carry, contact, makeSurface, poseSurface, settleOnMesh } from "./snowSurface.js";
 
 const DENSITY = [1800, 1550, 1250, 960], MAX_FLAKES = 560;
