@@ -112,16 +112,18 @@ float warp = sin(vCloth.x * 2100.0 + fibreA * 1.7);
 float weft = cos(vCloth.y * 1650.0 + fibreB * 1.9);
 float weave = (warp + weft) * 0.5;
 diffuseColor.rgb *= 0.985 + 0.045 * weave + 0.035 * fibreA;
-// A defined elastic underband keeps a sports-bra panel from reading as a flat red body decal.
-float underband = 1.0 - smoothstep(0.12, 0.18, vCloth.y);
-diffuseColor.rgb *= mix(1.0, 0.72, underband);
-float bandStitch = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.y - 0.15));
-diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, bandStitch * 0.48);
-// Subtle vertical construction seams divide the front into shaped fabric panels.
-float centreSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.5));
-float leftSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.435));
-float rightSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.565));
-diffuseColor.rgb *= 1.0 - centreSeam * 0.10 - max(leftSeam, rightSeam) * 0.075;
+// Sports-bra construction is exclusive to the support-panel silhouette.
+float bandStitch = 0.0;
+if (uSportsBand > 0.5) {
+  float underband = 1.0 - smoothstep(0.12, 0.18, vCloth.y);
+  diffuseColor.rgb *= mix(1.0, 0.72, underband);
+  bandStitch = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.y - 0.15));
+  diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, bandStitch * 0.48);
+  float centreSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.5));
+  float leftSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.435));
+  float rightSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.565));
+  diffuseColor.rgb *= 1.0 - centreSeam * 0.10 - max(leftSeam, rightSeam) * 0.075;
+}
 float edgeDistance = min(vCloth.y, 1.0 - vCloth.y);
 float hem = 1.0 - smoothstep(0.008, 0.024, edgeDistance);
 diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, hem * 0.30);
@@ -160,20 +162,20 @@ export const FADE = OFF.has("fade") ? "" :
 // trim distances in its colour attribute. lift: metres the surface is drawn closer in depth only, so skin that
 // bulges up around cloth cannot cover it.
 function finished(material, detail) {
-  const { color = "", roughness = "", normal = "", trim = false, lift = 0, panelTrim = null } = detail ?? {};
+  const { color = "", roughness = "", normal = "", trim = false, lift = 0, panelTrim = null, sportsBand = false } = detail ?? {};
   // three.js shares one compiled program between materials whose onBeforeCompile source is the same text.
   material.customProgramCacheKey = () => (detail ? color + lift : "plain");
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uFade = fade;
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform vec4 uFade;" + (detail ? "\n" + DETAIL : "") + (panelTrim ? "\nuniform vec3 uPanelTrim;" : ""))
+      .replace("#include <common>", "#include <common>\nuniform vec4 uFade;" + (detail ? "\n" + DETAIL : "") + (panelTrim ? "\nuniform vec3 uPanelTrim;\nuniform float uSportsBand;" : ""))
       .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n" + FADE);
     if (!detail) return;
     if (color === SKIN_COLOR) {
       shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_pars_fragment>", SKIN_LIGHT);
     }
     shader.uniforms.uNoise = { value: noiseMap() };
-    if(panelTrim)shader.uniforms.uPanelTrim={value:panelTrim};
+    if(panelTrim){shader.uniforms.uPanelTrim={value:panelTrim};shader.uniforms.uSportsBand={value:sportsBand?1:0};}
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec2 vCloth;\nvarying vec3 vTrim;"
         + (trim ? "\nattribute vec4 color;" : ""))
@@ -261,7 +263,8 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
   cloth = cloth.replace("// UNDERWIRE_DETAIL", underwireShader);
   const panelColor=PANEL_COLOR;
   const detail = { color: panel ? panelColor : cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift,
-    panelTrim:panel?new THREE.Color(wardrobe.trimColor??"#f4e8e8"):null };
+    panelTrim:panel?new THREE.Color(wardrobe.trimColor??"#f4e8e8"):null,
+    sportsBand:panel&&wardrobe.panelType==="sports-bra" };
   const outfit = {
     ...LOOK.fabric,
     color: colour,
