@@ -1,7 +1,7 @@
 // The stage: renderer, lights, and a camera that frames the bust and zooms.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { applyThemeEnvironment, updateThemeEnvironment } from "./themeEnvironment.js?v=1";
+import { applyThemeEnvironment, updateThemeEnvironment } from "./themeEnvironment.js?v=2";
 
 export let CHRISTMAS = false;
 const TARGET = new THREE.Vector3(0, 0.012, 0.09), CAMERA_RAISE = 0.02, FIT_W = 0.35, FIT_H = 0.25, FOV = 18;
@@ -38,6 +38,7 @@ export const OFF = new Set((params.get("off") ?? "").split(",").filter(Boolean))
 export const renderer = new THREE.WebGLRenderer({ antialias: !LITE && !OFF.has("aa"), alpha: true });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
+renderer.setClearColor(0x000000, 0);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.prepend(renderer.domElement);
