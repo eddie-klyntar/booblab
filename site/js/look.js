@@ -157,14 +157,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, max(squareTop, squareSide *
 clothHeight += squareTop * 0.000010;
 `,
   "button-front-blouse": "",
-  "wrap-blouse": `
-float wrapLeft = 1.0 - smoothstep(0.008, 0.020, abs(vCloth.x - (0.22 + vCloth.y * 0.28)));
-float wrapRight = 1.0 - smoothstep(0.008, 0.020, abs(vCloth.x - (0.78 - vCloth.y * 0.28)));
-float wrapSeam = max(wrapLeft, wrapRight);
-diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, wrapSeam * 0.48);
-diffuseColor.rgb *= 1.0 - wrapSeam * 0.06;
-clothHeight += wrapSeam * 0.000020;
-`,
+  "wrap-blouse": "",
   "high-neck-top": `
 float neckRib = 1.0 - smoothstep(0.82, 0.88, vCloth.y);
 float neckEdge = 1.0 - smoothstep(0.010, 0.022, abs(vCloth.y - 0.94));
