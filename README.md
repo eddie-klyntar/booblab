@@ -148,7 +148,7 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Thirty-two named fabric colours plus a custom colour picker.
 - Ten fabric finishes: Cotton, Satin, Silk, Velvet, Lace, Mesh, Sheer/transparent, Metallic, Ribbed knit, and Glitter.
 - Adjustable sheer-fabric opacity with a visible fine-weave pattern, clearer garment trim and improved translucency defaults.
-- Six independent environment themes: Default Studio, Christmas Wonderland, Halloween, Valentine, Summer Escape, and Cyberpunk.
+- Ten independent environment themes: Default Studio, Christmas Wonderland, Halloween, Valentine, Summer Escape, Cyberpunk, Aurora Borealis, Sakura at Dusk, Desert Dusk, and Glasshouse.
 - Christmas remains available with snow, fur trim, and the animated bell.
 - Saved looks support save, load, duplicate, and delete. Each saved look includes model, complexion, wardrobe, theme and geometry settings.
 - Saved looks remain in local browser storage; there are no accounts or cloud uploads.
