@@ -1,6 +1,16 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.16 — High-Fidelity Theme Environments
+**Current preview:** 0.2.0-alpha.17 — Opaque Portraits, Subdued Themes & Voice Ducking
+
+## Implemented in alpha.17
+
+- Changed the shared edge vignette to shade RGB without reducing alpha, keeping opaque model skin opaque while preserving wardrobe-controlled fabric transparency.
+- Explicitly marks skin materials opaque and depth-writing.
+- Moves Glasshouse structures and foliage and Sakura blossoms into the outer background margins; softens the Aurora ribbons.
+- Adds a restrained central background veil and reduces decorative atmosphere to ten small, low-opacity, depth-tested sprites.
+- Uses neutral stage light colours across all themes to preserve complexion and material appearance.
+- Adds master, physics, Foley and voice audio buses with smooth voice-triggered Foley ducking.
+- Aligns shared stage, input, physics and look module URLs to ensure a single runtime instance for stateful systems.
 
 ## Implemented in alpha.16
 
@@ -128,6 +138,8 @@ The ten shape profiles are rig-level adjustments applied to the selected asset. 
 - Standard Mode remains the default presentation.
 - The gate clearly states that it is self-attestation, not formal age verification.
 - All ten themes switch without changing the selected model, wardrobe or model material pipeline.
+- Opaque model skin remains opaque at the frame edges; wardrobe transparency remains material-controlled.
+- Optional voice playback automatically ducks the normal Foley bed.
 - Theme atmosphere remains behind the model and uses instanced rendering.
 - Existing models, wardrobe, physics, audio and interactions continue to work after entry.
 
