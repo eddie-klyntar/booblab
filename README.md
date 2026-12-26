@@ -13,7 +13,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
 - Ten animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, fixed neutral portrait lighting, and adaptive-quality rendering
-- Wardrobe Studio with 17 bra constructions, independent cup-fit controls, adjustable strap/band geometry, 18 fabric finishes, and persistent saved-look settings
+- Wardrobe Studio with 17 bra construction profiles, UV-driven cup shaping, attachment-safe strap/band width controls, 18 fabric finishes, and persistent saved-look settings
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
 - Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
@@ -59,6 +59,15 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
+
+## Version 0.2.0-alpha.20 — Wardrobe Construction Corrections
+
+- Replaces subtle whole-cup scaling with stronger UV-driven construction shaping: lower-cup padding, inward fullness, support lift, coverage and style-specific cup profiles.
+- Corrects the cup axis mapping so vertical height and forward projection affect their intended axes.
+- Preserves the cup hem and top attachment boundary during shaping, reducing visible edge distortion and strap separation.
+- Tapers strap/band width deformation to zero at open ends so their attachment vertices remain fixed.
+- Adds clearer selected-state, keyboard-focus and live status feedback for wardrobe option buttons.
+- Keeps the limitation visible: all styles still use the supplied cup mesh; halter and racerback retain the asset's original strap route, and underwire remains a shader seam accent rather than a separate wire mesh.
 
 ## Version 0.2.0-alpha.19 — Wardrobe Engineering
 
