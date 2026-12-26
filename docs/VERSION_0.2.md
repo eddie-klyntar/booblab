@@ -5,10 +5,10 @@
 ## Implemented in alpha.18
 
 - Strips the vertex-colour alpha channel from skin-only meshes while retaining their RGB appearance data; garment transparency remains wardrobe-controlled.
-- Reworks Christmas, Halloween, Summer, Cyberpunk, Aurora, Desert and Glasshouse scenery around subdued edge compositions and clear central negative space.
-- Preserves the established Sakura at Dusk and subdued Valentine compositions.
-- Locks key, fill, rim, hemisphere and environment lighting to the neutral portrait baseline for every theme; camera framing is unchanged.
-- Reduces animated theme atmosphere to eight small, low-opacity particles per environment.
+- Adds a dedicated transparent motion canvas between the static scenery and the 3D portrait so themes feel like environments rather than static backdrop cards.
+- Gives the ten themes distinct motion: falling snow, rising embers, drifting rose petals and sakura blossoms, moving coastal glints and wave lines, pulsing neon and scan streaks, undulating aurora ribbons, desert dust and heat shimmer, greenhouse pollen and drifting sunbeams, and slow studio softbox sweeps.
+- Keeps motion concentrated around the edges and low-contrast behind the portrait; the model's materials, camera framing and fixed neutral stage lights remain untouched.
+- Throttles the 2D motion layer to 30 fps, pauses it in hidden tabs, and respects prefers-reduced-motion; retains the instanced 3D particles for subtle depth.
 - Lowers contact and movement Foley to 52% when optional 18+ voice cues are armed and to about 22% while a voice clip is playing, then restores smoothly.
 - Explicitly configures Studio visual-mode materials as opaque and refreshes cache-busted module URLs.
 
