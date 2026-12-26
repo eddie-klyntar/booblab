@@ -1,10 +1,10 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.20 — Wardrobe Construction Corrections
+**Current refinement:** BoobLab 0.2.0-alpha.21 — Clothing Category & Real Coverage Meshes
 
 ## Wardrobe
 
-The wardrobe is independent of model proportions and environment themes.
+The wardrobe is independent of model proportions and environment themes. It now separates bra constructions from torso-covering clothing panels.
 
 ### Garment styles
 
@@ -31,6 +31,18 @@ The bra catalogue contains seventeen wearable profiles plus the adult-only No Br
 The styles start from the rigged garment mesh, then apply deterministic UV-driven geometry profiles. The corrected deformer uses Y for vertical height and Z for forward projection, shapes the lower padding and support zones, and keeps the top attachment edge and lower hem stable. Each adjustment starts from the original mesh geometry, so repeated changes do not accumulate deformation. Padding, support/lift, cup coverage, strap width and band width are independently adjustable. The underwire option is currently a lower-cup seam detail in the material shader, not a separate physical wire mesh.
 
 The five Alpha 19 additions now have stronger construction profiles: Push-up and Padded plunge add pronounced lower-cup and inward fullness; Underwire full cup adds more height and outer support; Wireless seamless uses a softer, less padded profile; and T-shirt bra uses a rounder, evenly padded cup. These remain procedural profiles over the existing cup meshes, not five separately sculpted garment assets. Halter and Racerback keep the source asset's standard strap route because the current GLB contains one shared tie/strap mesh rather than separate routing geometry.
+
+### Clothing category
+
+Wardrobe Studio now has a separate Clothing category alongside Bras. It offers:
+
+- Sports bra · full coverage — a high-coverage compression panel with a broad underband.
+- Fitted crop top — a longer torso panel with a lower hem.
+- Sleeveless tank top — a high-coverage torso panel with a higher neckline and more open side profile.
+
+These are generated as separate skinned surface meshes from the selected model's own torso geometry. Their vertices preserve the torso's skin indices and weights, and the generated panels are offset slightly from the skin so they render as opaque fabric rather than recolouring the body. Switching to Clothing hides the cup/tie/band meshes; switching back to Bras hides all clothing panels. Existing fabric, colour, trim, opacity and saved-look settings apply to both categories.
+
+The present GLBs are cropped upper-torso/bust assets, not full-body models. The initial clothing category therefore covers sports-bra, crop-top and tank-top silhouettes on the available torso surface. It does not yet claim to provide sleeves, a complete dress, skirts, trousers or lower-body clothing. Those require a larger body asset with shoulders/arms, waist, hips and lower-body geometry, plus additional rigging and fit/collision work.
 
 ### Colours
 
@@ -72,7 +84,7 @@ The wardrobe styles modify the existing garment meshes and do not add explicit a
 - Underwire is currently represented by a lower-cup shader seam accent; a separate rigged metal wire mesh is a future refinement.
 - Trim colour is independently selectable and is now passed into the cup shader.
 - Existing saved looks remain readable. Older snapshots without the Alpha 19 fit fields receive defaults based on their selected bra style.
-- The current model library supplies bra cups, ties and bands. Tops and dresses need new fitted meshes, larger torso coverage and garment collision/fit work, and are not included in Alpha 19.
+- The current model library contains an upper-torso surface, bra cups, ties and bands. Alpha 21 generates clothing panels from the skinned torso surface; complete dresses, sleeves and lower-body clothes still need larger model assets and dedicated garment fit/collision work.
 
 ## Environment themes
 
