@@ -440,6 +440,285 @@ DRAWERS.aurora = drawAuroraPortrait;
 DRAWERS.desert = drawDesertPortrait;
 DRAWERS.greenhouse = drawGreenhousePortrait;
 
+// Individual themes use different motion languages rather than sharing one generic particle effect.
+const MOTION_COUNTS = {
+  studio: 8, christmas: 46, halloween: 28, valentine: 24, summer: 22,
+  cyberpunk: 24, aurora: 0, sakura: 30, desert: 34, greenhouse: 28,
+};
+function resetThemeMotion(theme) {
+  const id = theme.environment ?? theme.id;
+  const random = seeded(0xA18F00D + id.length * 719);
+  motionStates = [];
+  motionTime = 0;
+  motionAccumulator = 0;
+  motionFade = 0;
+  for (let i = 0; i < (MOTION_COUNTS[id] ?? 12); i++) {
+    const side = random() < .5 ? -1 : 1;
+    const edgeX = side < 0 ? random() * 470 : WIDTH - random() * 470;
+    const lower = id === "desert" || id === "summer";
+    const y = lower ? 610 + random() * 460 : random() * HEIGHT;
+    motionStates.push({
+      x: id === "christmas" ? random() * WIDTH : edgeX,
+      y,
+      side,
+      size: 1.1 + random() * (id === "christmas" ? 2.8 : 4.8),
+      alpha: .16 + random() * .38,
+      vx: (random() - .5) * (id === "cyberpunk" ? 180 : id === "summer" ? 34 : 19),
+      vy: id === "christmas" ? 24 + random() * 56
+        : id === "halloween" ? -(18 + random() * 48)
+        : id === "desert" ? -(2 + random() * 9)
+        : id === "summer" ? (random() - .5) * 5
+        : 5 + random() * 20,
+      rotation: random() * Math.PI * 2,
+      spin: (random() - .5) * (id === "sakura" ? 1.2 : .75),
+      phase: random() * Math.PI * 2,
+      sway: 8 + random() * 28,
+    });
+  }
+}
+function motionGlow(x, y, radius, colour, strength = 1) {
+  const gradient = motionCtx.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, colour);
+  gradient.addColorStop(1, "rgba(255,255,255,0)");
+  motionCtx.globalAlpha = strength;
+  motionCtx.fillStyle = gradient;
+  motionCtx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+function drawMotionPetal(p, blossoms = false) {
+  motionCtx.save();
+  motionCtx.translate(p.x, p.y);
+  motionCtx.rotate(p.rotation);
+  if (blossoms) {
+    motionCtx.fillStyle = "rgba(255,206,222,.72)";
+    for (let i = 0; i < 5; i++) {
+      motionCtx.save();
+      motionCtx.rotate(i * Math.PI * 2 / 5);
+      motionCtx.beginPath();
+      motionCtx.ellipse(0, -p.size * 1.25, p.size * .68, p.size * 1.25, 0, 0, Math.PI * 2);
+      motionCtx.fill();
+      motionCtx.restore();
+    }
+    motionCtx.fillStyle = "rgba(255,239,194,.8)";
+    motionCtx.beginPath(); motionCtx.arc(0, 0, Math.max(1.2, p.size * .28), 0, Math.PI * 2); motionCtx.fill();
+  } else {
+    motionCtx.fillStyle = "rgba(255,177,204,.82)";
+    motionCtx.beginPath();
+    motionCtx.moveTo(0, -p.size * 1.7);
+    motionCtx.bezierCurveTo(p.size * 1.4, -p.size * .5, p.size * 1.05, p.size * 1.1, 0, p.size * 1.55);
+    motionCtx.bezierCurveTo(-p.size * 1.05, p.size * 1.1, -p.size * 1.4, -p.size * .5, 0, -p.size * 1.7);
+    motionCtx.fill();
+  }
+  motionCtx.restore();
+}
+function drawThemeMotion(id, dt) {
+  if (reducedMotion || document.hidden) {
+    motionCtx.clearRect(0, 0, WIDTH, HEIGHT);
+    return;
+  }
+  motionTime += dt;
+  motionFade = Math.min(1, motionFade + dt * 1.8);
+  const t = motionTime;
+  motionCtx.clearRect(0, 0, WIDTH, HEIGHT);
+  motionCtx.save();
+  motionCtx.globalAlpha = motionFade;
+
+  if (id === "studio") {
+    // Slow studio softbox sweeps and a faint floor reflection keep the default scene from feeling dead.
+    for (const base of [250, 1670]) {
+      const x = base + Math.sin(t * .22 + base) * 26;
+      const gradient = motionCtx.createLinearGradient(x - 105, 0, x + 105, 0);
+      gradient.addColorStop(0, "rgba(255,244,235,0)");
+      gradient.addColorStop(.5, "rgba(255,240,226,.085)");
+      gradient.addColorStop(1, "rgba(255,244,235,0)");
+      motionCtx.fillStyle = gradient; motionCtx.fillRect(x - 105, 120, 210, 760);
+    }
+    motionGlow(960, 900, 420, "rgba(255,219,202,.06)", .55 + .15 * Math.sin(t * .35));
+  } else if (id === "christmas") {
+    const pulse = .75 + .12 * Math.sin(t * .32);
+    motionGlow(255, 220, 245, "rgba(222,238,255,.15)", pulse);
+    motionGlow(1655, 185, 205, "rgba(255,220,194,.12)", pulse);
+    const fog = motionCtx.createLinearGradient(0, 790, 0, 1080);
+    fog.addColorStop(0, "rgba(211,229,242,0)");
+    fog.addColorStop(1, "rgba(211,229,242,.055)");
+    motionCtx.fillStyle = fog; motionCtx.fillRect(0, 790, WIDTH, 290);
+  } else if (id === "halloween") {
+    const pulse = .78 + .17 * Math.sin(t * .5);
+    motionGlow(1645, 235, 235, "rgba(255,190,146,.16)", pulse);
+    // Low ground fog creeps along the bottom, leaving the portrait centre clear.
+    for (let i = 0; i < 5; i++) {
+      const x = ((i * 430 + t * 13) % (WIDTH + 320)) - 160;
+      motionGlow(x, 1010 + Math.sin(t * .32 + i) * 18, 185, "rgba(158,133,190,.055)", .7);
+    }
+  } else if (id === "valentine") {
+    for (let i = 0; i < 9; i++) {
+      const side = i % 2 ? 1 : -1;
+      const x = side < 0 ? 70 + (i * 37) % 280 : WIDTH - 70 - (i * 43) % 280;
+      const y = 110 + (i * 113) % 780;
+      const pulse = .35 + .25 * (1 + Math.sin(t * .52 + i * 1.7));
+      motionGlow(x, y, 28 + (i % 3) * 12, "rgba(255,194,216,.11)", pulse);
+    }
+  } else if (id === "summer") {
+    const sunPulse = .78 + .16 * Math.sin(t * .42);
+    motionGlow(1640, 305, 270, "rgba(255,226,173,.20)", sunPulse);
+    motionCtx.save();
+    motionCtx.strokeStyle = "rgba(220,245,233,.19)";
+    motionCtx.lineWidth = 2;
+    for (let side = 0; side < 2; side++) {
+      const left = side ? WIDTH - 420 : 0;
+      const right = side ? WIDTH : 420;
+      for (let row = 0; row < 7; row++) {
+        const y = 745 + row * 42;
+        const drift = (t * (12 + row * 1.7)) % 90;
+        motionCtx.beginPath();
+        motionCtx.moveTo(left - drift, y);
+        motionCtx.bezierCurveTo(left + 95, y - 8 + Math.sin(t + row) * 3, right - 80, y + 8, right + drift, y - 2);
+        motionCtx.stroke();
+      }
+    }
+    motionCtx.restore();
+  } else if (id === "cyberpunk") {
+    const pulse = .55 + .25 * (1 + Math.sin(t * 1.8));
+    for (const side of [0, 1]) {
+      const origin = side ? WIDTH - 390 : 25;
+      for (let i = 0; i < 5; i++) {
+        const x = origin + i * 72;
+        const y = 400 + ((i * 97) % 330);
+        motionGlow(x + 22, y + 20, 52, i % 2 ? "rgba(62,221,255,.16)" : "rgba(255,75,190,.15)", pulse * (.5 + .1 * i));
+        motionCtx.fillStyle = i % 2 ? "rgba(73,228,255,.28)" : "rgba(255,88,196,.24)";
+        motionCtx.globalAlpha = motionFade * (.35 + .18 * Math.sin(t * 2.1 + i));
+        motionCtx.fillRect(x, y, 42, 3);
+      }
+    }
+    motionCtx.globalAlpha = motionFade;
+    for (let side = 0; side < 2; side++) {
+      const x = side ? WIDTH - 420 + ((t * 145) % 420) : ((t * 145) % 420);
+      const y = 280 + ((t * 75 + side * 190) % 570);
+      const gradient = motionCtx.createLinearGradient(x - 70, y, x + 70, y);
+      gradient.addColorStop(0, "rgba(73,228,255,0)");
+      gradient.addColorStop(.5, "rgba(73,228,255,.18)");
+      gradient.addColorStop(1, "rgba(73,228,255,0)");
+      motionCtx.fillStyle = gradient; motionCtx.fillRect(x - 70, y, 140, 2);
+    }
+  } else if (id === "aurora") {
+    // The aurora now breathes and undulates in the sky instead of reading as a frozen painted stripe.
+    for (let ribbon = 0; ribbon < 4; ribbon++) {
+      const baseY = 70 + ribbon * 35;
+      const wave = Math.sin(t * .23 + ribbon * 1.1) * 24;
+      const gradient = motionCtx.createLinearGradient(0, baseY, WIDTH, baseY + 90);
+      gradient.addColorStop(0, "rgba(91,232,189,0)");
+      gradient.addColorStop(.24, "rgba(91,232,189,.085)");
+      gradient.addColorStop(.55, "rgba(115,181,255,.09)");
+      gradient.addColorStop(1, "rgba(91,232,189,0)");
+      motionCtx.strokeStyle = gradient;
+      motionCtx.lineWidth = 22 - ribbon * 3;
+      motionCtx.beginPath();
+      motionCtx.moveTo(-30, baseY + wave);
+      motionCtx.bezierCurveTo(420, baseY - 42 - wave, 1100, baseY + 78 + wave, WIDTH + 30, baseY + 10 - wave);
+      motionCtx.stroke();
+    }
+  } else if (id === "sakura") {
+    motionGlow(960, 230, 420, "rgba(255,211,216,.055)", .65 + .1 * Math.sin(t * .22));
+  } else if (id === "desert") {
+    // Heat shimmer is suggested by slow, broken air-ripple lines along the lower side dunes.
+    motionCtx.lineWidth = 2;
+    for (let side = 0; side < 2; side++) {
+      const left = side ? WIDTH - 440 : 0;
+      const direction = side ? -1 : 1;
+      for (let row = 0; row < 8; row++) {
+        const y = 760 + row * 34;
+        motionCtx.strokeStyle = "rgba(255,207,157,.075)";
+        motionCtx.beginPath();
+        motionCtx.moveTo(left, y);
+        motionCtx.bezierCurveTo(left + direction * 120, y + Math.sin(t * .7 + row) * 7,
+          left + direction * 260, y - Math.sin(t * .55 + row * 1.4) * 8, left + direction * 420, y + 2);
+        motionCtx.stroke();
+      }
+    }
+    motionGlow(1660, 310, 260, "rgba(255,205,144,.13)", .72 + .12 * Math.sin(t * .26));
+  } else if (id === "greenhouse") {
+    // Sunbeams drift slowly through the glass ribs, with a soft leaf-shadow movement at the sides.
+    for (let side = 0; side < 2; side++) {
+      const base = side ? WIDTH - 180 : 180;
+      const x = base + Math.sin(t * .16 + side) * 34;
+      const beam = motionCtx.createLinearGradient(x - 160, 100, x + 180, 760);
+      beam.addColorStop(0, "rgba(223,246,194,0)");
+      beam.addColorStop(.5, "rgba(223,246,194,.075)");
+      beam.addColorStop(1, "rgba(223,246,194,0)");
+      motionCtx.fillStyle = beam;
+      motionCtx.beginPath(); motionCtx.moveTo(x - 120, 80); motionCtx.lineTo(x + 90, 80);
+      motionCtx.lineTo(x + 300, 820); motionCtx.lineTo(x + 120, 820); motionCtx.closePath(); motionCtx.fill();
+    }
+  }
+
+  for (const p of motionStates) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rotation += p.spin * dt;
+    if (id === "christmas") {
+      if (p.y > HEIGHT + 14) { p.y = -14; p.x = Math.random() * WIDTH; }
+      if (p.x < -12) p.x = WIDTH + 12;
+      if (p.x > WIDTH + 12) p.x = -12;
+      motionCtx.globalAlpha = motionFade * p.alpha * .72;
+      motionCtx.fillStyle = "#eff7ff";
+      motionCtx.beginPath(); motionCtx.arc(p.x, p.y, p.size * .58, 0, Math.PI * 2); motionCtx.fill();
+      if (p.size > 2.7) {
+        motionCtx.strokeStyle = "rgba(225,240,255,.18)"; motionCtx.lineWidth = 1;
+        motionCtx.beginPath(); motionCtx.moveTo(p.x, p.y - p.size * 2); motionCtx.lineTo(p.x - p.vx * .045, p.y - p.size * 4); motionCtx.stroke();
+      }
+    } else if (id === "halloween") {
+      if (p.y < 250) { p.y = 1080 + Math.random() * 100; p.x = p.side < 0 ? Math.random() * 400 : WIDTH - Math.random() * 400; }
+      motionCtx.globalAlpha = motionFade * p.alpha;
+      motionGlow(p.x, p.y, p.size * 5, "rgba(255,145,76,.22)", .75);
+      motionCtx.fillStyle = "#ffbf83";
+      motionCtx.beginPath(); motionCtx.arc(p.x, p.y, Math.max(1, p.size * .42), 0, Math.PI * 2); motionCtx.fill();
+    } else if (id === "valentine" || id === "sakura") {
+      if (p.y > HEIGHT + 26) { p.y = -24; p.x = p.side < 0 ? Math.random() * 420 : WIDTH - Math.random() * 420; }
+      p.x += Math.sin(t * .42 + p.phase) * p.sway * dt;
+      motionCtx.globalAlpha = motionFade * p.alpha * .74;
+      drawMotionPetal(p, id === "sakura");
+    } else if (id === "summer") {
+      const leftEdge = p.side < 0 ? 0 : WIDTH - 460;
+      const rightEdge = p.side < 0 ? 460 : WIDTH;
+      if (p.x < leftEdge - 30 || p.x > rightEdge + 30) {
+        p.x = p.side < 0 ? 0 : WIDTH;
+        p.y = 640 + Math.random() * 400;
+      }
+      motionCtx.globalAlpha = motionFade * p.alpha * .8;
+      motionCtx.strokeStyle = "rgba(255,247,213,.75)";
+      motionCtx.lineWidth = p.size * .5;
+      motionCtx.beginPath(); motionCtx.moveTo(p.x - p.size * 2.4, p.y);
+      motionCtx.lineTo(p.x + p.size * 2.4, p.y - 1); motionCtx.stroke();
+    } else if (id === "cyberpunk") {
+      const leftEdge = p.side < 0 ? 0 : WIDTH - 440;
+      const rightEdge = p.side < 0 ? 440 : WIDTH;
+      if (p.x < leftEdge - 30 || p.x > rightEdge + 30) {
+        p.x = p.side < 0 ? 0 : WIDTH;
+        p.y = 260 + Math.random() * 620;
+      }
+      motionCtx.globalAlpha = motionFade * p.alpha * .68;
+      motionCtx.fillStyle = p.phase > Math.PI ? "#60eaff" : "#ff6ac7";
+      motionCtx.fillRect(p.x, p.y, p.size * 2.8, Math.max(1, p.size * .65));
+    } else if (id === "desert") {
+      if (p.x < -20) { p.x = WIDTH + 20; p.y = 650 + Math.random() * 430; }
+      if (p.x > WIDTH + 20) { p.x = -20; p.y = 650 + Math.random() * 430; }
+      motionCtx.globalAlpha = motionFade * p.alpha * .48;
+      motionCtx.fillStyle = "#e8b98d";
+      motionCtx.beginPath(); motionCtx.ellipse(p.x, p.y, p.size * 2.4, p.size * .42, p.rotation * .16, 0, Math.PI * 2); motionCtx.fill();
+    } else if (id === "greenhouse") {
+      if (p.y < 80) { p.y = 1080 + Math.random() * 80; p.x = p.side < 0 ? Math.random() * 430 : WIDTH - Math.random() * 430; }
+      motionCtx.globalAlpha = motionFade * p.alpha * .45;
+      motionGlow(p.x, p.y, p.size * 3.2, "rgba(224,246,174,.20)", .85);
+      motionCtx.fillStyle = "rgba(233,245,192,.85)";
+      motionCtx.beginPath(); motionCtx.arc(p.x, p.y, Math.max(1, p.size * .28), 0, Math.PI * 2); motionCtx.fill();
+    } else {
+      motionCtx.globalAlpha = motionFade * p.alpha * .4;
+      motionCtx.fillStyle = "#fff1df";
+      motionCtx.beginPath(); motionCtx.arc(p.x, p.y, p.size * .35, 0, Math.PI * 2); motionCtx.fill();
+    }
+  }
+  motionCtx.restore();
+}
+
 function paintBackdrop(theme) {
   const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
   backdrop.width = Math.min(2880, Math.round(window.innerWidth * ratio));
