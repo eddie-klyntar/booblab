@@ -112,7 +112,10 @@ float warp = sin(vCloth.x * 2100.0 + fibreA * 1.7);
 float weft = cos(vCloth.y * 1650.0 + fibreB * 1.9);
 float weave = (warp + weft) * 0.5;
 diffuseColor.rgb *= 0.985 + 0.045 * weave + 0.035 * fibreA;
-float clothHeight = 0.000018 * weave + 0.000012 * fibreB;
+float edgeDistance = min(vCloth.y, 1.0 - vCloth.y);
+float hem = 1.0 - smoothstep(0.008, 0.024, edgeDistance);
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, hem * 0.20);
+float clothHeight = 0.000018 * weave + 0.000012 * fibreB + 0.000008 * hem;
 float strength = 0.55;
 `;
 const SKIN_COLOR = `
@@ -245,7 +248,8 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     ? "float underwireLine = 1.0 - smoothstep(0.0011, 0.0032, low);\ndiffuseColor.rgb = mix(diffuseColor.rgb, " + trimRgb + ", underwireLine * 0.66);"
     : "";
   cloth = cloth.replace("// UNDERWIRE_DETAIL", underwireShader);
-  const detail = { color: panel ? PANEL_COLOR : cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift };
+  const panelColor=PANEL_COLOR;
+  const detail = { color: panel ? panelColor : cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift };
   const outfit = {
     ...LOOK.fabric,
     color: colour,
