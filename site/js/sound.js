@@ -8,6 +8,8 @@ const SOUND_GAP = {
   voiceAccent: 2.1,
   bell: 0.36
 };
+const VOICE_IDLE_RELEASE_MS = 620;
+const VOICE_RELEASE_SECONDS = 0.18;
 const DEFAULTS = {
   master: 0.55,
   physics: 0.64,
@@ -82,7 +84,8 @@ let foleyLoaded = false;
 const sustainedVoiceBuffers = [];
 const accentVoiceBuffers = [];
 const foleyBuffers = { contact: [], movement: [], friction: [] };
-const activeVoiceSources = new Set();
+const activeVoiceSources = new Map();
+let voiceIdleTimer = null;
 const lastChoice = { contact: -1, movement: -1, friction: -1, voiceSustain: -1, voiceAccent: -1 };
 let next = { contact: 0, movement: 0, friction: 0, voiceSustain: 0, voiceAccent: 0, bell: 0 };
 let prepared = null;
@@ -283,7 +286,7 @@ function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, max
   level.gain.linearRampToValueAtTime(targetGain, now + fadeIn);
   level.gain.setValueAtTime(targetGain, now + Math.max(fadeIn, duration - fadeOut));
   level.gain.linearRampToValueAtTime(0.0001, now + duration);
-  if (group === "voice") activeVoiceSources.add(source);
+  if (group === "voice") activeVoiceSources.set(source, level);
   source.onended = () => {
     activeVoiceSources.delete(source);
     source.disconnect();
@@ -291,8 +294,41 @@ function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, max
   };
   source.start(now, offset, duration);
 }
+function clearVoiceIdleTimer() {
+  if (voiceIdleTimer !== null) {
+    clearTimeout(voiceIdleTimer);
+    voiceIdleTimer = null;
+  }
+}
+function fadeOutVoicePlayback(seconds = VOICE_RELEASE_SECONDS) {
+  const audio = context;
+  if (!audio || !activeVoiceSources.size) return;
+  const now = audio.currentTime;
+  const fade = Math.max(0.06, seconds);
+  for (const [source, level] of activeVoiceSources) {
+    try {
+      const gain = level.gain;
+      const held = Math.max(0.0001, gain.value);
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(held, now);
+      gain.exponentialRampToValueAtTime(0.0001, now + fade);
+      source.stop(now + fade + 0.025);
+    } catch {
+      try { source.stop(); } catch {}
+    }
+  }
+}
+function noteVoiceActivity() {
+  if (!adultAccess || !settings.voiceEnabled) return;
+  clearVoiceIdleTimer();
+  voiceIdleTimer = window.setTimeout(() => {
+    voiceIdleTimer = null;
+    fadeOutVoicePlayback();
+  }, VOICE_IDLE_RELEASE_MS);
+}
 function stopVoicePlayback() {
-  for (const source of activeVoiceSources) {
+  clearVoiceIdleTimer();
+  for (const source of activeVoiceSources.keys()) {
     try { source.stop(); } catch {}
   }
   activeVoiceSources.clear();
@@ -333,6 +369,8 @@ export function playContact(speed = 0.5, hard = false) {
   play(buffers().contact, gain, 0.01, "physics", 1450, 0.24, false, 90);
 }
 export function playBodyMovement(speed = 0.2) {
+  // Each physics jiggle event renews the voice activity window.
+  noteVoiceActivity();
   if (canPlay("movement")) {
     const recorded = foleyBuffers.movement.length > 0;
     const intensity = Math.min(1, Math.max(0, speed / 1.2));
@@ -429,6 +467,7 @@ function mountControls() {
     settings.voiceEnabled = adultAccess && voiceToggle.checked;
     voiceToggle.checked = adultAccess && settings.voiceEnabled;
     persist();
+    if (!settings.voiceEnabled) stopVoicePlayback();
   });
   contactPreview?.addEventListener("click", async () => {
     if (!enabled && !await activateFromGesture()) return;
