@@ -43,14 +43,38 @@ export const FABRICS = [
 ];
 
 export const CLOTHING_STYLES = [
-  {id:"sports-bra",name:"Sports bra · full coverage",description:"A high-coverage compression panel with a broad underband."},
-  {id:"crop-top",name:"Fitted crop top",description:"A close-fitting top with a longer torso panel."},
-  {id:"tank-top",name:"Sleeveless tank top",description:"A higher, longer torso panel for everyday coverage."},
+  {id:"sports-bra",name:"Sports bra · full coverage",description:"High-coverage compression panel with a defined support band; torso-only, no sleeves."},
+  {id:"crop-top",name:"Fitted crop top",description:"Close-fitting short torso panel; sleeveless and fitted to the available body surface."},
+  {id:"tank-top",name:"Sleeveless tank top",description:"Longer torso coverage with a simple high front neckline."},
+  {id:"crew-neck-top",name:"Crew-neck top",description:"Classic rounded neckline and everyday torso coverage; no sleeve pieces."},
+  {id:"scoop-neck-top",name:"Scoop-neck top",description:"A wider, softer curved neckline with a relaxed sleeveless silhouette."},
+  {id:"v-neck-blouse",name:"V-neck blouse",description:"Deeper front neckline with a narrow centre placket and refined seam details."},
+  {id:"square-neck-blouse",name:"Square-neck blouse",description:"A straighter, architectural neckline with clean upper binding."},
+  {id:"button-front-blouse",name:"Button-front blouse",description:"A blouse-inspired front placket with small button details and vertical shaping seams."},
+  {id:"wrap-blouse",name:"Wrap blouse",description:"Cross-over front lines and an asymmetric neckline, adapted to the available torso surface."},
+  {id:"high-neck-top",name:"High-neck top",description:"Raised neckline profile with a narrow ribbed neck finish; no separate collar or sleeves."},
+  {id:"sweater-top",name:"Knit sweater top",description:"A fuller torso silhouette with a ribbed hem and knitted surface treatment."},
+  {id:"hoodie-top",name:"Hoodie-inspired pullover",description:"A casual pullover front with pocket and drawcord details; no hood or sleeves."},
+  {id:"jacket-top",name:"Open jacket top",description:"An open-front layered look with lapel and front-edge detailing; torso-only."},
+  {id:"blazer-top",name:"Blazer-style top",description:"Tailored lapel lines, a central opening and button details, without sleeves."},
+  {id:"formal-draped-top",name:"Formal draped top",description:"An elegant asymmetric neckline and soft pleat lines for a dressier torso look."},
 ];
 const CLOTHING_COVERAGE = {
-  "sports-bra": {lower:0.22,upper:0.84,sideLift:0.07,neckDrop:0.10,offset:0.0032},
-  "crop-top": {lower:0.09,upper:0.90,sideLift:0.03,neckDrop:0.075,offset:0.0030},
-  "tank-top": {lower:0.035,upper:0.92,sideLift:0.025,neckDrop:0.075,offset:0.0028},
+  "sports-bra": {lower:0.22,upper:0.84,sideLift:0.07,neckDrop:0.10,offset:0.0032,neckCurve:1.0,hemSide:0.006},
+  "crop-top": {lower:0.09,upper:0.90,sideLift:0.03,neckDrop:0.075,offset:0.0030,neckCurve:0.9},
+  "tank-top": {lower:0.035,upper:0.92,sideLift:0.025,neckDrop:0.075,offset:0.0028,neckCurve:0.9},
+  "crew-neck-top": {lower:0.045,upper:0.925,sideLift:0.025,neckDrop:0.035,offset:0.0028,neckCurve:0.65},
+  "scoop-neck-top": {lower:0.045,upper:0.915,sideLift:0.065,neckDrop:0.095,offset:0.0029,neckCurve:0.72},
+  "v-neck-blouse": {lower:0.045,upper:0.93,sideLift:0.075,neckDrop:0.19,offset:0.0030,neckCurve:1.8,wrapTilt:0.008},
+  "square-neck-blouse": {lower:0.05,upper:0.915,sideLift:0.035,neckDrop:0.022,offset:0.0029,neckCurve:0.34},
+  "button-front-blouse": {lower:0.045,upper:0.93,sideLift:0.04,neckDrop:0.105,offset:0.0030,neckCurve:1.05},
+  "wrap-blouse": {lower:0.045,upper:0.92,sideLift:0.07,neckDrop:0.155,offset:0.0030,neckCurve:1.15,wrapTilt:0.025,hemSide:0.008},
+  "high-neck-top": {lower:0.04,upper:0.945,sideLift:0.02,neckDrop:0.012,offset:0.0028,neckCurve:1.0},
+  "sweater-top": {lower:0.025,upper:0.93,sideLift:0.025,neckDrop:0.045,offset:0.0031,neckCurve:0.8,hemSide:0.012},
+  "hoodie-top": {lower:0.02,upper:0.91,sideLift:0.035,neckDrop:0.075,offset:0.0032,neckCurve:0.9,hemSide:0.008},
+  "jacket-top": {lower:0.03,upper:0.925,sideLift:0.04,neckDrop:0.10,offset:0.0033,neckCurve:1.0},
+  "blazer-top": {lower:0.035,upper:0.93,sideLift:0.04,neckDrop:0.13,offset:0.0032,neckCurve:1.25},
+  "formal-draped-top": {lower:0.045,upper:0.915,sideLift:0.06,neckDrop:0.145,offset:0.0030,neckCurve:0.68,wrapTilt:0.014,hemSide:0.006},
 };
 
 export const COLOURS = [
@@ -324,14 +348,20 @@ function garmentPanelGeometry(bodyMesh, coverage) {
   if(!position||!normal||!skinIndex||!skinWeight)return null;
   if(!source.boundingBox)source.computeBoundingBox();
   const bounds=source.boundingBox,minY=bounds.min.y,maxY=bounds.max.y;
-  const span=Math.max(1e-5,maxY-minY),low=minY+span*coverage.lower;
+  const span=Math.max(1e-5,maxY-minY);
+  const radiusAt=(x,z)=>Math.max(1e-6,Math.hypot(x,z));
+  const lowerAt=(x,z)=>{
+    const radius=radiusAt(x,z),side=Math.abs(x)/radius,frontBack=Math.abs(z)/radius;
+    const fraction=coverage.lower+(coverage.hemSide??0)*side+(coverage.hemFront??0)*frontBack;
+    return minY+span*THREE.MathUtils.clamp(fraction,0,0.88);
+  };
   const upperAt=(x,z)=>{
-    const radius=Math.max(1e-6,Math.hypot(x,z));
-    const side=Math.abs(x)/radius,frontBack=Math.abs(z)/radius;
-    return minY+span*THREE.MathUtils.clamp(
-      coverage.upper+(coverage.sideLift??0)*side-(coverage.neckDrop??0)*frontBack,
-      coverage.lower+0.04,0.94
-    );
+    const radius=radiusAt(x,z),side=Math.abs(x)/radius,frontBack=Math.abs(z)/radius;
+    const frontCut=Math.pow(frontBack,coverage.neckCurve??1);
+    const sideRise=Math.pow(side,coverage.sideCurve??1);
+    const asymmetric=(coverage.wrapTilt??0)*(x/radius);
+    const fraction=coverage.upper+(coverage.sideLift??0)*sideRise-(coverage.neckDrop??0)*frontCut+asymmetric;
+    return minY+span*THREE.MathUtils.clamp(fraction,coverage.lower+0.06,0.965);
   };
 
   // Keep each source triangle's winding, but clip it against the actual lower hem
@@ -391,8 +421,9 @@ function garmentPanelGeometry(bodyMesh, coverage) {
     const [x,y,z]=vertex.p,[nx,ny,nz]=vertex.n;
     positions.push(x+nx*coverage.offset,y+ny*coverage.offset,z+nz*coverage.offset);
     normals.push(nx,ny,nz);
+    const lower=lowerAt(x,z),upper=upperAt(x,z);
     uvs.push(Math.atan2(x,z)/(Math.PI*2)+0.5,
-      THREE.MathUtils.clamp((y-low)/Math.max(1e-5,upperAt(x,z)-low),0,1));
+      THREE.MathUtils.clamp((y-lower)/Math.max(1e-5,upper-lower),0,1));
     boneIndices.push(...vertex.bones);
     boneWeights.push(...vertex.weights);
   };
@@ -401,7 +432,7 @@ function garmentPanelGeometry(bodyMesh, coverage) {
     const b=sourceIndex?sourceIndex.getX(i+1):i+1;
     const c=sourceIndex?sourceIndex.getX(i+2):i+2;
     let polygon=[readVertex(a),readVertex(b),readVertex(c)];
-    polygon=clipPolygon(polygon,vertex=>vertex.p[1]-low);
+    polygon=clipPolygon(polygon,vertex=>vertex.p[1]-lowerAt(vertex.p[0],vertex.p[2]));
     polygon=clipPolygon(polygon,vertex=>upperAt(vertex.p[0],vertex.p[2])-vertex.p[1]);
     if(polygon.length<3)continue;
     for(let k=1;k<polygon.length-1;k++){
@@ -428,27 +459,26 @@ function garmentPanelGeometry(bodyMesh, coverage) {
   return geometry;
 }
 
-function ensureClothingMeshes(model) {
-  if(model.getObjectByName?.("garment_sports-bra"))return;
+function ensureClothingMeshes(model,garmentId) {
+  const style=CLOTHING_STYLES.find(item=>item.id===garmentId);
+  if(!style||model.getObjectByName?.("garment_"+style.id))return;
   const body=model.getObjectByName?.("body");
   if(!body?.geometry||!body.parent)return;
-  for(const style of CLOTHING_STYLES){
-    const geometry=garmentPanelGeometry(body,CLOTHING_COVERAGE[style.id]);
-    if(!geometry)continue;
-    const garment=body.clone(false);
-    garment.name="garment_"+style.id;
-    garment.geometry=geometry;
-    garment.material=Array.isArray(body.material)?body.material.map(item=>item.clone()):body.material?.clone();
-    garment.frustumCulled=false;garment.castShadow=false;garment.receiveShadow=true;
-    garment.userData={...garment.userData,wardrobeGenerated:true,garmentId:style.id};
-    body.parent.add(garment);
-  }
+  const geometry=garmentPanelGeometry(body,CLOTHING_COVERAGE[style.id]);
+  if(!geometry)return;
+  const garment=body.clone(false);
+  garment.name="garment_"+style.id;
+  garment.geometry=geometry;
+  garment.material=Array.isArray(body.material)?body.material.map(item=>item.clone()):body.material?.clone();
+  garment.frustumCulled=false;garment.castShadow=false;garment.receiveShadow=true;
+  garment.userData={...garment.userData,wardrobeGenerated:true,garmentId:style.id};
+  body.parent.add(garment);
 }
 
 export function applyWardrobe(model, config, appearance, materialFor, adultDetailsEnabled=false) {
-  ensureClothingMeshes(model);
   const category=config.category==="clothing"?"clothing":"bras";
   const garmentId=CLOTHING_STYLES.some(item=>item.id===config.garment)?config.garment:CLOTHING_STYLES[0].id;
+  if(category==="clothing")ensureClothingMeshes(model,garmentId);
   const requestedStyle=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
   const style=requestedStyle.adultOnly&&!adultDetailsEnabled?BRA_STYLES[0]:requestedStyle;
   const bare=Boolean(category==="bras"&&style.bare&&adultDetailsEnabled);
@@ -540,7 +570,7 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     styleList.hidden=!bras;clothingList.hidden=bras;fitControls.hidden=!bras||config.style==="no-bra";
     document.getElementById("category-description").textContent=bras
       ?"Choose a bra construction, then tune its fit. No Bra appears only when 18+ Details is enabled."
-      :"Choose a torso-covering garment. These garments are separate skinned meshes that follow the selected model.";
+      :"Choose a sleeveless upper-torso style. Necklines, hems and front details adapt to the existing cropped torso; no shoulders, sleeves or lower-body garments are generated.";
   }
   function renderStyles(){
     styleList.replaceChildren();
