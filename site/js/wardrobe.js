@@ -13,11 +13,11 @@ export const BRA_STYLES = [
   {id:"halter",name:"Halter",description:"A higher, more enclosed cup profile; the current asset retains its original strap path.",profile:{width:1.02,depth:1.04,height:1.13,topLift:0.015,centerDip:0,lowerDrop:0.002,lowerBulge:0.008,innerPush:0.002,outerSupport:0.010,upperFullness:0.006},straps:true},
   {id:"racerback",name:"Racerback",description:"A high, athletic cup profile; the current asset retains its original strap path.",profile:{width:1.00,depth:0.97,height:1.15,topLift:0.016,centerDip:0,lowerDrop:0.004,lowerBulge:0.010,innerPush:0.002,outerSupport:0.016,upperFullness:0.004},straps:true},
   {id:"demi",name:"Demi cup",description:"A shorter cup with a wide, open upper line and rounded lower support.",profile:{width:1.10,depth:1.05,height:0.88,topLift:-0.006,centerDip:0.004,lowerDrop:0,lowerBulge:0.010,innerPush:0.002,outerSupport:0.004,upperFullness:0},straps:true},
-  {id:"push-up",name:"Push-up",description:"Pronounced lower-cup padding, inward fullness and a lifted support shelf.",profile:{width:1.06,depth:1.18,height:1.02,topLift:0.006,centerDip:0.006,lowerDrop:0,lowerBulge:0.030,innerPush:0.020,outerSupport:0.008,upperFullness:0.010},straps:true,fit:{padding:0.90,lift:0.88,coverage:0.48,strapWidth:1.12,bandWidth:1.16,underwire:true}},
-  {id:"padded-plunge",name:"Padded plunge",description:"A deep centre plunge with substantial lower-cup padding and inward fullness.",profile:{width:1.07,depth:1.15,height:0.94,topLift:0.002,centerDip:0.024,lowerDrop:0,lowerBulge:0.026,innerPush:0.018,outerSupport:0.006,upperFullness:0.004},straps:true,fit:{padding:0.78,lift:0.66,coverage:0.38,strapWidth:1.06,bandWidth:1.12,underwire:true}},
-  {id:"underwire-full",name:"Underwire full cup",description:"A taller, fuller cup with firm outer support and underwire seam detailing.",profile:{width:1.08,depth:1.07,height:1.18,topLift:0.016,centerDip:0.002,lowerDrop:0.002,lowerBulge:0.012,innerPush:0.002,outerSupport:0.024,upperFullness:0.010},straps:true,fit:{padding:0.30,lift:0.46,coverage:0.90,strapWidth:1.18,bandWidth:1.24,underwire:true}},
-  {id:"wireless",name:"Wireless seamless",description:"A softly rounded, flexible cup with no underwire seam and a gentler support profile.",profile:{width:1.08,depth:1.04,height:1.07,topLift:0.004,centerDip:0.004,lowerDrop:0.002,lowerBulge:0.008,innerPush:0,outerSupport:0.012,upperFullness:0.006},straps:true,fit:{padding:0.14,lift:0.24,coverage:0.72,strapWidth:0.94,bandWidth:1.14,underwire:false}},
-  {id:"t-shirt",name:"T-shirt bra",description:"A smooth, rounded moulded cup with even fullness and everyday coverage.",profile:{width:1.06,depth:1.14,height:1.08,topLift:0.008,centerDip:0.002,lowerDrop:0,lowerBulge:0.018,innerPush:0.004,outerSupport:0.008,upperFullness:0.012},straps:true,fit:{padding:0.52,lift:0.48,coverage:0.74,strapWidth:1.02,bandWidth:1.10,underwire:false}},
+  {id:"push-up",name:"Push-up",description:"Pronounced lower-cup padding, inward fullness and a lifted support shelf.",profile:{width:1.06,depth:1.18,height:1.02,topLift:0.006,centerDip:0.006,lowerDrop:0,lowerBulge:0.016,innerPush:0.009,outerSupport:0.008,upperFullness:0.010},straps:true,fit:{padding:0.90,lift:0.88,coverage:0.48,strapWidth:1.12,bandWidth:1.16,underwire:true}},
+  {id:"padded-plunge",name:"Padded plunge",description:"A deep centre plunge with substantial lower-cup padding and inward fullness.",profile:{width:1.07,depth:1.15,height:0.94,topLift:0.002,centerDip:0.024,lowerDrop:0,lowerBulge:0.014,innerPush:0.008,outerSupport:0.006,upperFullness:0.004},straps:true,fit:{padding:0.78,lift:0.66,coverage:0.38,strapWidth:1.06,bandWidth:1.12,underwire:true}},
+  {id:"underwire-full",name:"Underwire full cup",description:"A taller, fuller cup with firm outer support and underwire seam detailing.",profile:{width:1.08,depth:1.07,height:1.18,topLift:0.016,centerDip:0.002,lowerDrop:0.002,lowerBulge:0.009,innerPush:0.002,outerSupport:0.024,upperFullness:0.010},straps:true,fit:{padding:0.30,lift:0.46,coverage:0.90,strapWidth:1.18,bandWidth:1.24,underwire:true}},
+  {id:"wireless",name:"Wireless seamless",description:"A softly rounded, flexible cup with no underwire seam and a gentler support profile.",profile:{width:1.08,depth:1.04,height:1.07,topLift:0.004,centerDip:0.004,lowerDrop:0.002,lowerBulge:0.005,innerPush:0,outerSupport:0.010,upperFullness:0.006},straps:true,fit:{padding:0.14,lift:0.24,coverage:0.72,strapWidth:0.94,bandWidth:1.14,underwire:false}},
+  {id:"t-shirt",name:"T-shirt bra",description:"A smooth, rounded moulded cup with even fullness and everyday coverage.",profile:{width:1.06,depth:1.14,height:1.08,topLift:0.008,centerDip:0.002,lowerDrop:0,lowerBulge:0.010,innerPush:0.004,outerSupport:0.008,upperFullness:0.012},straps:true,fit:{padding:0.52,lift:0.48,coverage:0.74,strapWidth:1.02,bandWidth:1.10,underwire:false}},
   {id:"no-bra",name:"No Bra · 18+",description:"Hides all garment meshes and shows the optional adult body asset. Available only when 18+ Details is On.",profile:null,straps:false,adultOnly:true,bare:true},
 ];
 
@@ -189,7 +189,7 @@ function deformCup(mesh, profile, fit) {
       Number(profile.innerPush??0)*innerLower +
       Number(profile.outerSupport??0)*outerLower +
       Number(profile.upperFullness??0)*upperCup +
-      fit.padding*.018*paddingMask;
+      fit.padding*.014*paddingMask;
     if(normal && normal.count===pos.count){
       nx += normal.getX(i)*normalBulge;
       ny += normal.getY(i)*normalBulge;
@@ -456,7 +456,9 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
       config.strapWidth=THREE.MathUtils.clamp(Number(config.strapWidth),0.7,1.7);
       config.bandWidth=THREE.MathUtils.clamp(Number(config.bandWidth),0.7,1.7);
       config.trim=/^#[0-9a-f]{6}$/i.test(config.trim)?config.trim:DEFAULT_WARDROBE.trim;
-      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();syncFitControls();changed();
+      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();syncFitControls();
+      document.getElementById("wardrobe-status").textContent="Selected: "+(selectedStyle.name)+" · "+(FABRICS.find(item=>item.id===config.fabric)?.name??"Fabric");
+      changed();
     },
   };
 }
