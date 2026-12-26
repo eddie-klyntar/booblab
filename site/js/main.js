@@ -5,7 +5,7 @@ import { countFrame, loadFailed, showLoading } from "./hud.js";
 import { dragging, onDrag } from "./input.js?v=2";
 import { materialFor } from "./look.js";
 import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=6";
-import { OFF, camera, easeZoom, renderer, scene, setStageTheme } from "./stage.js";
+import { OFF, camera, easeZoom, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=6";
@@ -294,6 +294,7 @@ renderer.setAnimationLoop(now => {
     fall(dt);
   }
   modes?.updateLook(dt);
+  updateStageTheme(dt);
   renderer.render(scene, camera);
   countFrame();
 });
