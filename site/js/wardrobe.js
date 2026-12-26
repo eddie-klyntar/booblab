@@ -461,6 +461,13 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
     bandWidth:THREE.MathUtils.clamp(Number(config.bandWidth??style.fit?.bandWidth??1),0.7,1.7),
     underwire:Boolean(config.underwire??style.fit?.underwire??false),
   };
+  const garmentActive=category==="clothing"||!bare;
+  const fabricMaps=garmentActive&&fabric.pattern?{
+    alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern,"alpha",fabric.textureRepeat):null,
+    bumpMap:patternTexture(fabric.pattern,"height",fabric.textureRepeat),
+    roughnessMap:patternTexture(fabric.pattern,"roughness",fabric.textureRepeat),
+  }:{alphaMap:null,bumpMap:null,roughnessMap:null};
+  const disposedTextures=new Set();
   model.traverse(mesh=>{
     if(!mesh.isMesh)return;
     mesh.frustumCulled=false;
@@ -486,15 +493,15 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
       panelType:isGarment?mesh.userData.garmentId:null,
       fabric,
       trimColor:config.trim,
-      alphaMap:isCloth&&["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern,"alpha",fabric.textureRepeat):null,
-      bumpMap:isCloth&&fabric.pattern?patternTexture(fabric.pattern,"height",fabric.textureRepeat):null,
-      roughnessMap:isCloth&&fabric.pattern?patternTexture(fabric.pattern,"roughness",fabric.textureRepeat):null,
+      alphaMap:isCloth&&mesh.visible?fabricMaps.alphaMap:null,
+      bumpMap:isCloth&&mesh.visible?fabricMaps.bumpMap:null,
+      roughnessMap:isCloth&&mesh.visible?fabricMaps.roughnessMap:null,
       opacity:fabric.adjustableOpacity?config.opacity:fabric.opacity,
     });
     if(previousMaterial && previousMaterial!==mesh.material) {
-      previousMaterial.alphaMap?.dispose();
-      previousMaterial.bumpMap?.dispose();
-      previousMaterial.roughnessMap?.dispose();
+      for(const texture of [previousMaterial.alphaMap,previousMaterial.bumpMap,previousMaterial.roughnessMap]){
+        if(texture&&!disposedTextures.has(texture)){texture.dispose();disposedTextures.add(texture);}
+      }
       previousMaterial.dispose();
     }
   });
