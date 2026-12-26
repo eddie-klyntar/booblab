@@ -307,13 +307,13 @@
   @media(max-width:34rem) { .theme-option { min-height:4.8rem; } }
 
 </style>
-<!-- The ?v=3 addresses: until 2026-11-13 Cloudflare told browsers to keep the scripts for 4 hours. A browser that
+<!-- The ?v=4 addresses: until 2026-11-13 Cloudflare told browsers to keep the scripts for 4 hours. A browser that
      still holds such copies would mix them with new ones; under a new address it fetches them all again. -->
 <script type="importmap">
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=4", "./js/look.js": "./js/look.js?v=8",
+               "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=8",
                "./js/physics.js": "./js/physics.js?v=5", "./js/stage.js": "./js/stage.js?v=5", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=8", "./js/themes.js": "./js/themes.js?v=4" } }
 </script>
 </head>
@@ -557,6 +557,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=16"></script>
+<script type="module" src="js/age-gate.js?v=17"></script>
 </body>
 </html>
