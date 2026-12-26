@@ -48,9 +48,9 @@ export const CLOTHING_STYLES = [
   {id:"tank-top",name:"Sleeveless tank top",description:"A higher, longer torso panel for everyday coverage."},
 ];
 const CLOTHING_COVERAGE = {
-  "sports-bra": {lower:0.22,upper:0.86,sideLift:0.005,neckDrop:0.012,offset:0.0022},
-  "crop-top": {lower:0.09,upper:0.92,sideLift:0.018,neckDrop:0.038,offset:0.0020},
-  "tank-top": {lower:0.035,upper:0.985,sideLift:0.035,neckDrop:0.065,offset:0.0018},
+  "sports-bra": {lower:0.22,upper:0.81,sideLift:0.08,neckDrop:0.12,offset:0.0032},
+  "crop-top": {lower:0.09,upper:0.88,sideLift:0.035,neckDrop:0.10,offset:0.0030},
+  "tank-top": {lower:0.035,upper:0.91,sideLift:0.025,neckDrop:0.085,offset:0.0028},
 };
 
 export const COLOURS = [
@@ -272,40 +272,107 @@ function deformCord(mesh, factor) {
 
 function garmentPanelGeometry(bodyMesh, coverage) {
   const source=bodyMesh.geometry;
-  const position=source.getAttribute("position"), normal=source.getAttribute("normal");
-  if(!position||!normal)return null;
+  const position=source.getAttribute("position"),normal=source.getAttribute("normal");
+  const skinIndex=source.getAttribute("skinIndex"),skinWeight=source.getAttribute("skinWeight");
+  if(!position||!normal||!skinIndex||!skinWeight)return null;
   if(!source.boundingBox)source.computeBoundingBox();
-  const bounds=source.boundingBox,minY=bounds.min.y,maxY=bounds.max.y,span=Math.max(1e-5,maxY-minY);
-  const low=minY+span*coverage.lower;
+  const bounds=source.boundingBox,minY=bounds.min.y,maxY=bounds.max.y;
+  const span=Math.max(1e-5,maxY-minY),low=minY+span*coverage.lower;
   const upperAt=(x,z)=>{
     const radius=Math.max(1e-6,Math.hypot(x,z));
     const side=Math.abs(x)/radius,frontBack=Math.abs(z)/radius;
-    return minY+span*THREE.MathUtils.clamp(coverage.upper+(coverage.sideLift??0)*side-(coverage.neckDrop??0)*frontBack,coverage.lower+0.04,0.995);
+    return minY+span*THREE.MathUtils.clamp(
+      coverage.upper+(coverage.sideLift??0)*side-(coverage.neckDrop??0)*frontBack,
+      coverage.lower+0.04,0.94
+    );
   };
-  const sourceIndex=source.index,indexCount=sourceIndex?sourceIndex.count:position.count,selected=[];
+
+  // Keep each source triangle's winding, but clip it against the actual lower hem
+  // and curved neckline. Intersections are interpolated along triangle edges, so
+  // no coarse source triangle can poke through the garment boundary.
+  function readVertex(index){
+    return {
+      p:[position.getX(index),position.getY(index),position.getZ(index)],
+      n:[normal.getX(index),normal.getY(index),normal.getZ(index)],
+      bones:[0,1,2,3].map(i=>skinIndex.getComponent(index,i)),
+      weights:[0,1,2,3].map(i=>skinWeight.getComponent(index,i)),
+    };
+  }
+  function mixVertex(a,b,t){
+    const p=a.p.map((v,i)=>v+(b.p[i]-v)*t);
+    const n=a.n.map((v,i)=>v+(b.n[i]-v)*t);
+    const length=Math.hypot(...n)||1;
+    for(let i=0;i<3;i++)n[i]/=length;
+    const merged=new Map();
+    for(let i=0;i<4;i++){
+      const wa=a.weights[i]*(1-t),wb=b.weights[i]*t;
+      if(wa>1e-8)merged.set(a.bones[i],(merged.get(a.bones[i])??0)+wa);
+      if(wb>1e-8)merged.set(b.bones[i],(merged.get(b.bones[i])??0)+wb);
+    }
+    const influences=[...merged.entries()].sort((x,y)=>y[1]-x[1]).slice(0,4);
+    const total=influences.reduce((sum,item)=>sum+item[1],0)||1;
+    const bones=[0,0,0,0],weights=[0,0,0,0];
+    influences.forEach(([bone,weight],i)=>{bones[i]=bone;weights[i]=weight/total;});
+    return {p,n,bones,weights};
+  }
+  function clipPolygon(poly,valueAt){
+    if(!poly.length)return poly;
+    const clipped=[];
+    let previous=poly[poly.length-1],previousValue=valueAt(previous);
+    let previousInside=previousValue>=-1e-9;
+    for(const current of poly){
+      const currentValue=valueAt(current),currentInside=currentValue>=-1e-9;
+      if(currentInside!==previousInside){
+        const denominator=previousValue-currentValue;
+        const t=Math.abs(denominator)<1e-12?0.5:THREE.MathUtils.clamp(previousValue/denominator,0,1);
+        clipped.push(mixVertex(previous,current,t));
+      }
+      if(currentInside)clipped.push(current);
+      previous=current;previousValue=currentValue;previousInside=currentInside;
+    }
+    return clipped;
+  }
+
+  const sourceIndex=source.index,indexCount=sourceIndex?sourceIndex.count:position.count;
+  const positions=[],normals=[],uvs=[],boneIndices=[],boneWeights=[];
+  const pushVertex=vertex=>{
+    const [x,y,z]=vertex.p,[nx,ny,nz]=vertex.n;
+    positions.push(x+nx*coverage.offset,y+ny*coverage.offset,z+nz*coverage.offset);
+    normals.push(nx,ny,nz);
+    uvs.push(Math.atan2(x,z)/(Math.PI*2)+0.5,
+      THREE.MathUtils.clamp((y-low)/Math.max(1e-5,upperAt(x,z)-low),0,1));
+    boneIndices.push(...vertex.bones);
+    boneWeights.push(...vertex.weights);
+  };
   for(let i=0;i+2<indexCount;i+=3){
-    const a=sourceIndex?sourceIndex.getX(i):i,b=sourceIndex?sourceIndex.getX(i+1):i+1,c=sourceIndex?sourceIndex.getX(i+2):i+2;
-    const x=(position.getX(a)+position.getX(b)+position.getX(c))/3;
-    const y=(position.getY(a)+position.getY(b)+position.getY(c))/3;
-    const z=(position.getZ(a)+position.getZ(b)+position.getZ(c))/3;
-    if(y>=low&&y<=upperAt(x,z))selected.push(a,b,c);
+    const a=sourceIndex?sourceIndex.getX(i):i;
+    const b=sourceIndex?sourceIndex.getX(i+1):i+1;
+    const c=sourceIndex?sourceIndex.getX(i+2):i+2;
+    let polygon=[readVertex(a),readVertex(b),readVertex(c)];
+    polygon=clipPolygon(polygon,vertex=>vertex.p[1]-low);
+    polygon=clipPolygon(polygon,vertex=>upperAt(vertex.p[0],vertex.p[2])-vertex.p[1]);
+    if(polygon.length<3)continue;
+    for(let k=1;k<polygon.length-1;k++){
+      const tri=[polygon[0],polygon[k],polygon[k+1]];
+      const ab=tri[1].p.map((v,j)=>v-tri[0].p[j]),ac=tri[2].p.map((v,j)=>v-tri[0].p[j]);
+      const area=Math.hypot(
+        ab[1]*ac[2]-ab[2]*ac[1],
+        ab[2]*ac[0]-ab[0]*ac[2],
+        ab[0]*ac[1]-ab[1]*ac[0]
+      );
+      if(area<1e-10)continue;
+      tri.forEach(pushVertex);
+    }
   }
-  if(selected.length<3)return null;
-  const geometry=source.clone(),raised=new Float32Array(position.count*3),uv=new Float32Array(position.count*2);
-  for(let i=0;i<position.count;i++){
-    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
-    raised[i*3]=x+normal.getX(i)*coverage.offset;
-    raised[i*3+1]=y+normal.getY(i)*coverage.offset;
-    raised[i*3+2]=z+normal.getZ(i)*coverage.offset;
-    uv[i*2]=Math.atan2(x,z)/(Math.PI*2)+0.5;
-    uv[i*2+1]=THREE.MathUtils.clamp((y-low)/Math.max(1e-5,upperAt(x,z)-low),0,1);
-  }
-  geometry.setAttribute("position",new THREE.BufferAttribute(raised,3));
-  geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
-  geometry.deleteAttribute("color");
-  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(selected),1));
-  geometry.clearGroups();
+  if(positions.length<9)return null;
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));
+  geometry.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
+  geometry.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(boneIndices,4));
+  geometry.setAttribute("skinWeight",new THREE.Float32BufferAttribute(boneWeights,4));
   geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  geometry.userData={wardrobeGenerated:true,clippedAtPatternBoundary:true};
   return geometry;
 }
 
