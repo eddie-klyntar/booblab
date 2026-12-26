@@ -193,7 +193,8 @@ function patternTexture(kind, channel="alpha", repeatOverride=null) {
     const image=ctx.getImageData(0,0,size,size),pixels=image.data;
     for(let i=0;i<pixels.length;i+=4){
       const luminance=(pixels[i]*.2126+pixels[i+1]*.7152+pixels[i+2]*.0722)/255,alpha=pixels[i+3]/255;
-      const value=channel==="height"?THREE.MathUtils.clamp(.5+(luminance-.5)*1.25,0,1):THREE.MathUtils.clamp(.84+(luminance-.5)*.28*alpha,.62,1);
+      const heightTone=.5+(luminance-.5)*alpha;
+      const value=channel==="height"?THREE.MathUtils.clamp(.5+(heightTone-.5)*1.25,0,1):THREE.MathUtils.clamp(.84+(luminance-.5)*.28*alpha,.62,1);
       const grey=Math.round(value*255);pixels[i]=pixels[i+1]=pixels[i+2]=grey;pixels[i+3]=255;
     }
     ctx.putImageData(image,0,0);
@@ -485,9 +486,9 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
       panelType:isGarment?mesh.userData.garmentId:null,
       fabric,
       trimColor:config.trim,
-      alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern,"alpha",fabric.textureRepeat):null,
-      bumpMap:fabric.pattern?patternTexture(fabric.pattern,"height",fabric.textureRepeat):null,
-      roughnessMap:fabric.pattern?patternTexture(fabric.pattern,"roughness",fabric.textureRepeat):null,
+      alphaMap:isCloth&&["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern,"alpha",fabric.textureRepeat):null,
+      bumpMap:isCloth&&fabric.pattern?patternTexture(fabric.pattern,"height",fabric.textureRepeat):null,
+      roughnessMap:isCloth&&fabric.pattern?patternTexture(fabric.pattern,"roughness",fabric.textureRepeat):null,
       opacity:fabric.adjustableOpacity?config.opacity:fabric.opacity,
     });
     if(previousMaterial && previousMaterial!==mesh.material) {
