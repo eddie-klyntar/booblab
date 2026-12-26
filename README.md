@@ -12,7 +12,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
-- Ten portrait-first environment themes with edge-weighted procedural scenery, restrained atmosphere, fixed neutral portrait lighting, and adaptive-quality rendering
+- Ten animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, fixed neutral portrait lighting, and adaptive-quality rendering
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
 - Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
@@ -62,9 +62,11 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 ## Version 0.2.0-alpha.18 — Portrait-First Themes & Stronger Voice Mix
 
 - Removes the vertex-colour alpha channel from skin meshes while preserving their RGB shading; skin remains opaque even when an imported GLB carries RGBA vertex colours. Wardrobe fabrics retain their own opacity settings.
-- Recomposes the busier environments with scenery concentrated in the outer margins and more quiet negative space behind the portrait. Sakura at Dusk and the softened Valentine treatment remain the visual reference points.
+- Adds a separate transparent motion canvas between the scenery and 3D portrait, giving each theme its own animation language instead of a generic wallpaper effect.
+- Animates falling snow, rising embers, drifting Valentine petals and sakura blossoms, coastal wave glints, cyberpunk light pulses and scan streaks, breathing aurora ribbons, desert heat shimmer and dust, and greenhouse sunbeams and pollen. The Studio gains slow softbox sweeps.
+- Keeps motion and scenery weighted toward the edges where possible, leaving the portrait centre clear. Sakura at Dusk and the softened Valentine treatment remain visual references.
 - Makes themes background-only: the camera, key/fill/rim lights, hemisphere light and environment intensity stay fixed when a theme changes.
-- Reduces animated atmosphere to eight small, low-opacity particles per environment.
+- Keeps motion on a separate layer behind the model, throttles its 2D redraw to 30 fps, pauses it in hidden tabs, and respects the system reduced-motion preference. The lightweight instanced layer remains as a second depth cue.
 - When optional 18+ voice cues are enabled, ordinary contact and movement Foley is reduced to 52%; active voice playback ducks it to about 22%, with smooth restoration afterward.
 - Makes the opacity guarantees explicit in the Studio shader materials and refreshes the affected module cache URLs.
 
