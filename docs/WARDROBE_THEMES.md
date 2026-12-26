@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.24 — Consolidated Sleeveless Upper-Torso Collection
+**Current refinement:** BoobLab 0.2.0-alpha.27 — Clothing Scope Reset
 
 ## Wardrobe
 
@@ -32,25 +32,21 @@ The styles start from the rigged garment mesh, then apply deterministic UV-drive
 
 The five Alpha 19 additions now have stronger construction profiles: Push-up and Padded plunge add pronounced lower-cup and inward fullness; Underwire full cup adds more height and outer support; Wireless seamless uses a softer, less padded profile; and T-shirt bra uses a rounder, evenly padded cup. These remain procedural profiles over the existing cup meshes, not five separately sculpted garment assets. Halter and Racerback keep the source asset's standard strap route because the current GLB contains one shared tie/strap mesh rather than separate routing geometry.
 
-### Alpha 24 consolidated upper-torso collection
+### Current clothing collection — Alpha 27
 
-The Clothing category now contains fifteen styles, all adapted to the current cropped torso surface:
+The Clothing category intentionally contains only the three original styles:
 
-- **Foundation:** Sports bra, Crop top, Tank top.
-- **Neckline tops:** Crew-neck top, Scoop-neck top, High-neck top.
-- **Blouses:** V-neck blouse, Square-neck blouse, Button-front blouse, Wrap blouse.
-- **Knit/casual:** Knit sweater top, Hoodie-inspired pullover.
-- **Layers/formal:** Open jacket top, Blazer-style top, Formal draped top.
+- **Sports bra · full coverage** — a high-coverage compression panel with a defined support band.
+- **Fitted crop top** — a close-fitting, shorter torso panel.
+- **Sleeveless tank top** — a longer torso panel with a simple high front neckline.
 
-Each style has an individual upper and lower pattern boundary, neckline curve and side-coverage profile. A few styles also introduce a mild asymmetric front/hem contour. Shader construction accents are specific to the style: neckline binding, button/placket marks, wrap seams, ribbed neck/hem, a hoodie-style pocket and drawcord accents, jacket/blazer lapel lines, and formal drape folds.
+Alpha 27 removes the twelve later experimental styles. Their appearance depended on painted shader accents and, in the Alpha 25–26 experiments, raised geometry that broke into visible fragments on the shipped model. The raised-shell, button/placket and wrap-seam experiments have been reverted to the Alpha 24 garment-panel implementation.
 
-Garment geometry is now generated lazily: the selected style is clipped from the model's existing skinned torso surface on first use and then cached for later switches. This prevents every outfit from being generated for every model at load time.
+These three options are still skinned panels derived from the available torso surface, not independent tailored garments. No sleeves, shoulders, lower-body pieces or unsupported garment volume are implied. The three retained coverage profiles remain separate, and the existing fabric, colour, trim, opacity and saved-look controls continue to apply.
 
-**Scope is deliberately limited.** These are sleeveless, torso-only interpretations. The current assets do not provide a complete shoulder/upper-arm surface, so no real sleeves, shoulder straps, hood volume, bulky three-dimensional collars or lower-body garments are produced. The button, lapel, pocket and drawcord elements are procedural surface detailing, not separate physical hardware meshes. Full sleeve construction belongs to a future model-geometry expansion, not this release.
+Saved looks that contain one of the removed garment IDs are normalized to the default Sports bra selection when loaded.
 
-All eighteen existing fabrics, colours, trim, opacity controls and saved-look support continue to work with the Clothing category.
-
-### Alpha 23 material refinement
+### Alpha 23 material refinement### Alpha 23 material refinement
 
 The eighteen existing fabric choices now have separate physical material profiles and shader surface signatures. Each preset sets its own roughness, sheen amount and roughness, metalness, clearcoat, bump strength, roughness response and texture repeat. The procedural texture builder produces separate height and roughness maps from the same local weave/pattern design; lace, mesh and sheer retain their alpha-map behaviour. The material system uses no downloaded images or new GLB assets.
 
