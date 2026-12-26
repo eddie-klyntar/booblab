@@ -1,6 +1,15 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.10 — Natural Surface Foley
+**Current preview:** 0.2.0-alpha.16 — High-Fidelity Theme Environments
+
+## Implemented in alpha.16
+
+- Rebuilt the six original environment themes with detailed procedural scenery and dedicated atmosphere.
+- Added Aurora Borealis, Sakura at Dusk, Desert Dusk, and Glasshouse, bringing the library to ten themes.
+- Added a high-resolution browser-generated backdrop canvas and a lightweight instanced particle layer.
+- Rebalanced key, fill, rim and ambient lighting to preserve neutral model/material rendering.
+- Kept themes independent from Studio shader modes, model assets, rigging and wardrobe materials.
+- Generated all scenery locally; no external image dependencies, Blender work or GLB regeneration is required.
 
 ## Implemented in alpha.1
 
@@ -100,8 +109,9 @@ The ten shape profiles are rig-level adjustments applied to the selected asset. 
 
 - `site/js/age-gate.js`: first-run age, opt-in and asset-rights acknowledgement.
 - `site/js/wardrobe.js`: garment profiles, fabrics, colours, material pattern maps and saved-look UI.
-- `site/js/themes.js`: theme catalogue and theme picker.
-- `site/js/stage.js`: dynamic theme lighting and background.
+- `site/js/themes.js`: ten-theme catalogue and picker.
+- `site/js/themeEnvironment.js`: procedural backdrops and animated atmosphere.
+- `site/js/stage.js`: theme lighting and environment integration.
 - `site/js/look.js`: skin and fabric material pipeline.
 - `site/js/main.js`: model, wardrobe and theme lifecycle.
 - `site/index.html`: app shell, acknowledgement gate and user interface.
@@ -117,7 +127,9 @@ The ten shape profiles are rig-level adjustments applied to the selected asset. 
 - If persistent storage is blocked, session storage is used when available.
 - Standard Mode remains the default presentation.
 - The gate clearly states that it is self-attestation, not formal age verification.
-- Existing models, wardrobe, themes, physics, audio and interactions continue to work after entry.
+- All ten themes switch without changing the selected model, wardrobe or model material pipeline.
+- Theme atmosphere remains behind the model and uses instanced rendering.
+- Existing models, wardrobe, physics, audio and interactions continue to work after entry.
 
 ## Not in 0.2
 
