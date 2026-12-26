@@ -189,7 +189,7 @@ function deformCup(mesh, profile, fit) {
       Number(profile.innerPush??0)*innerLower +
       Number(profile.outerSupport??0)*outerLower +
       Number(profile.upperFullness??0)*upperCup +
-      fit.padding*.025*paddingMask;
+      fit.padding*.018*paddingMask;
     if(normal && normal.count===pos.count){
       nx += normal.getX(i)*normalBulge;
       ny += normal.getY(i)*normalBulge;
@@ -221,8 +221,9 @@ function deformCord(mesh, factor) {
   const extent=Math.max(1e-6,size.getComponent(axis));
   const min=box.min.getComponent(axis);
   const radiusDelta=(THREE.MathUtils.clamp(factor,0.7,1.7)-1)*0.0030;
+  const coordinate=i=>axis===0?position.getX(i):axis===1?position.getY(i):position.getZ(i);
   for(let i=0;i<position.count;i++){
-    const t=THREE.MathUtils.clamp((position.getComponent(axis,i)-min)/extent,0,1);
+    const t=THREE.MathUtils.clamp((coordinate(i)-min)/extent,0,1);
     const endFade=smoothRange(Math.min(t,1-t),.02,.20);
     const delta=radiusDelta*endFade;
     position.setXYZ(
