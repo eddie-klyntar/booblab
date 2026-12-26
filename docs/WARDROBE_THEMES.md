@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.17 — Opaque Portraits & Subdued Themes
+**Current refinement:** BoobLab 0.2.0-alpha.18 — Portrait-First Backgrounds & Opaque Skin
 
 ## Wardrobe
 
@@ -57,24 +57,24 @@ The library contains ten distinct environments. They are separate from the Studi
 | Theme | Environment treatment |
 |---|---|
 | Default Studio | Neutral portrait stage, softbox reflections and a subtle floor bounce. |
-| Christmas Wonderland | Alpine twilight, snowy mountain layers, falling snow, fur trim and the animated bell. |
-| Halloween | Moonlit gothic skyline, bare trees, violet ambience and drifting embers. |
-| Valentine | Layered rose-coloured bokeh, soft romantic scenery and floating petals. |
-| Summer Escape | Sunlit coastal horizon, distant islands, sea highlights and airy aqua fill. |
-| Cyberpunk | Layered neon cityscape, luminous building details and a perspective grid. |
-| Aurora Borealis | Polar night, layered aurora ribbons, distant snowy peaks and stars. |
+| Christmas Wonderland | Quiet alpine twilight with small snowy forms confined to the outer edges, falling snow, fur trim and the animated bell. |
+| Halloween | Moonlit gothic edge architecture, restrained bare branches and sparse embers. |
+| Valentine | Muted rose bokeh and delicate branches in the side margins. |
+| Summer Escape | Deep coastal dusk, a softened side sun, distant edge islands and faint water highlights. |
+| Cyberpunk | Dark neon city accents in the outer margins; no central perspective grid. |
+| Aurora Borealis | Polar night with soft aurora confined to the upper corners and sparse stars. |
 | Sakura at Dusk | Japanese garden at sunset, branch silhouettes and drifting cherry blossoms. |
-| Desert Dusk | Sandstone mesas, long dune curves, amber sunlight and drifting dust. |
-| Glasshouse | Arched conservatory glazing, filtered daylight, hanging foliage and pollen. |
+| Desert Dusk | Warm twilight, a small edge sun, restrained sandstone forms and faint dust. |
+| Glasshouse | Dark conservatory palette, thin side arches and foliage confined to the lower corners. |
 
 ### Rendering and fidelity
 
 - A dedicated 2D backdrop canvas is generated locally at a capped high resolution and sits behind the transparent Three.js canvas.
 - Each theme has its own scenery composition, rather than sharing one background with a different colour overlay.
 - A lightweight instanced particle layer supplies theme-specific atmosphere. It remains behind the model and uses a single instanced draw call.
-- Stage lights use neutral key, fill, rim and ambient colours across all themes so the environment can change without colour-washing the model.
-- The shared portrait edge vignette shades RGB only and preserves alpha; opaque skin stays fully opaque while sheer/mesh/lace fabric transparency remains controlled by the selected wardrobe material.
-- Decorative details are subdued, kept in the outer background margins, and limited to ten small, low-opacity particles per environment.
+- Stage lights use one fixed neutral key, fill, rim and ambient setup; selecting a theme never changes model lighting or camera framing.
+- The shared portrait edge vignette shades RGB only and preserves alpha. Skin vertex-colour alpha is removed while retaining RGB, so opaque skin stays opaque; sheer/mesh/lace fabric transparency remains controlled by its wardrobe material.
+- Decorative scenery is weighted toward the outer background margins, leaving a low-contrast centre behind the portrait; animated atmosphere is limited to eight small, low-opacity particles per environment.
 - Environment selection does not replace or recolour the model's materials, modify the GLB, change the rig, or affect wardrobe settings.
 - The existing Christmas snow, fur trim and animated bell remain available.
 - All background and particle assets are generated in the browser. No external image/texture download or Blender step is required.
@@ -106,7 +106,7 @@ The UI supports save, load, duplicate and delete. There are no accounts or cloud
 - `site/js/wardrobe.js`: garment profiles, fabric catalogue, colour palette, material pattern maps and saved-look UI.
 - `site/js/themes.js`: ten-theme catalogue and theme picker.
 - `site/js/themeEnvironment.js`: high-resolution procedural backdrops and animated camera-space atmosphere.
-- `site/js/stage.js`: dynamic theme lighting and environment integration.
+- `site/js/stage.js`: fixed portrait lighting, camera framing and background-theme integration.
 - `site/js/look.js`: fabric material parameters, alpha maps and transparency.
 - `site/js/main.js`: applies model, wardrobe and theme changes; rebuilds Christmas attachments after geometry changes.
 - `site/index.html`: Wardrobe Studio, Theme Library and application toolbar.
