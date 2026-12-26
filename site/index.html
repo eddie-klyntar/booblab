@@ -185,7 +185,10 @@
   #bra-style-list { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem; }
   .wardrobe-option,.fabric-option { min-height:2.4rem;padding:.5rem .65rem;border:1px solid #ffffff24;border-radius:.65rem;
     background:#ffffff0b;color:#e6dcea;font:inherit;text-align:center; }
-  .wardrobe-option[aria-pressed="true"],.fabric-option[aria-pressed="true"] { border-color:#efb5cd;background:#ffffff20; }
+  .wardrobe-option[aria-pressed="true"],.fabric-option[aria-pressed="true"] { border-color:#efb5cd;background:#ffffff20;box-shadow:inset 0 0 0 1px #efb5cd55; }
+  .wardrobe-option:hover,.fabric-option:hover { border-color:#ffffff70;background:#ffffff18; }
+  .wardrobe-option:focus-visible,.fabric-option:focus-visible,.colour-swatch:focus-visible { outline:2px solid #f3c3d5;outline-offset:3px; }
+  #wardrobe-status { min-height:1.2em;margin:.45rem 0 .15rem;color:#f0c2d4;font-size:.76rem;font-weight:600; }
   #colour-list { display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.5rem; }
   .colour-swatch { display:grid;place-items:center;aspect-ratio:1;border:1px solid #ffffff45;border-radius:50%;
     background:var(--swatch);min-width:0; }
@@ -326,7 +329,7 @@
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
                "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=9",
-               "./js/physics.js": "./js/physics.js?v=6", "./js/stage.js": "./js/stage.js?v=5", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=2", "./js/themes.js": "./js/themes.js?v=3" } }
+               "./js/physics.js": "./js/physics.js?v=6", "./js/stage.js": "./js/stage.js?v=5", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=3", "./js/themes.js": "./js/themes.js?v=3" } }
 </script>
 </head>
 <body>
@@ -364,7 +367,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.19</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.20</span>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
@@ -471,6 +474,7 @@ the page resets both counters.</p>
     <h2 id="bra-style-heading">Bra styles · 18 options</h2>
     <p>Choose a garment profile, then tune its fit independently. The No Bra option appears only while 18+ Details is enabled.</p>
     <div id="bra-style-list" aria-label="Bra styles"></div>
+    <p id="wardrobe-status" role="status" aria-live="polite">Selected: Triangle · Satin</p>
     <section id="fit-controls" aria-label="Bra fit and construction">
       <h2>Bra fit and construction</h2>
       <div id="fit-control-grid">
@@ -581,6 +585,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=20"></script>
+<script type="module" src="js/age-gate.js?v=21"></script>
 </body>
 </html>
