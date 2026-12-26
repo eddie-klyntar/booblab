@@ -1,6 +1,15 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.22 — Garment Pattern Boundary Repair
+**Current preview:** 0.2.0-alpha.23 — Textile Material Refinement
+
+## Implemented in alpha.23
+
+- Refines the existing eighteen textile presets without adding new choices, models or external assets.
+- Adds separate material profiles for roughness, sheen, sheen roughness, metalness, clearcoat, bump strength and texture scale.
+- Generates independent procedural height and roughness maps from the existing local pattern generator.
+- Adds fabric-specific shader detail for cotton cross-weave, satin filament direction, silk filaments, velvet pile, lace thread, mesh grid, sheer weave, brushed metallic, ribbing, glitter particles, denim twill, leather grain, chiffon threads, jersey loops, wool fibres, organza cross-weave, suede nap and embroidery relief.
+- Reduces the shared generic grain overlay and replaces the pink-tinted generic sheen with a neutral base response.
+- Keeps the same catalogue, wardrobe controls and local-only procedural asset workflow.
 
 ## Implemented in alpha.22
 
