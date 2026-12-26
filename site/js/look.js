@@ -218,7 +218,7 @@ function finished(material, detail) {
 // The material before it is finished: without its sheen layer under ?off=sheen.
 function base(look, more) {
   if (!OFF.has("sheen")) return new THREE.MeshPhysicalMaterial({ ...look, ...more });
-  const { sheen, sheenColor, sheenRoughness, ...rest } = look;
+  const { sheen, sheenColor, sheenRoughness, clearcoat, clearcoatRoughness, ...rest } = look;
   return new THREE.MeshStandardMaterial({ ...rest, ...more });
 }
 
