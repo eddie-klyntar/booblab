@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.22 — Garment Pattern Boundary Repair
+**Current refinement:** BoobLab 0.2.0-alpha.23 — Textile Material Refinement
 
 ## Wardrobe
 
@@ -31,6 +31,27 @@ The bra catalogue contains seventeen wearable profiles plus the adult-only No Br
 The styles start from the rigged garment mesh, then apply deterministic UV-driven geometry profiles. The corrected deformer uses Y for vertical height and Z for forward projection, shapes the lower padding and support zones, and keeps the top attachment edge and lower hem stable. Each adjustment starts from the original mesh geometry, so repeated changes do not accumulate deformation. Padding, support/lift, cup coverage, strap width and band width are independently adjustable. The underwire option is currently a lower-cup seam detail in the material shader, not a separate physical wire mesh.
 
 The five Alpha 19 additions now have stronger construction profiles: Push-up and Padded plunge add pronounced lower-cup and inward fullness; Underwire full cup adds more height and outer support; Wireless seamless uses a softer, less padded profile; and T-shirt bra uses a rounder, evenly padded cup. These remain procedural profiles over the existing cup meshes, not five separately sculpted garment assets. Halter and Racerback keep the source asset's standard strap route because the current GLB contains one shared tie/strap mesh rather than separate routing geometry.
+
+### Alpha 23 material refinement
+
+The eighteen existing fabric choices now have separate physical material profiles and shader surface signatures. Each preset sets its own roughness, sheen amount and roughness, metalness, clearcoat, bump strength, roughness response and texture repeat. The procedural texture builder produces separate height and roughness maps from the same local weave/pattern design; lace, mesh and sheer retain their alpha-map behaviour. The material system uses no downloaded images or new GLB assets.
+
+The surface signatures are deliberately different:
+- **Cotton:** irregular cross-weave and small yarn slubs; very matte.
+- **Satin:** directional warp filaments, a tight smooth highlight and low surface relief.
+- **Silk:** finer filaments and occasional slubs, with a softer, more continuous sheen than satin.
+- **Velvet:** directional short pile and a deep, diffuse nap response.
+- **Lace / Mesh / Sheer:** distinct thread, net and fine-woven surface relief; their existing transparency behaviour is retained.
+- **Metallic:** brushed directional striations with high metalness rather than a generic bright gloss.
+- **Ribbed knit / Jersey / Wool:** pronounced ribs, smaller jersey loops and larger irregular wool fibres respectively.
+- **Glitter:** individual flecks and occasional bright particles, rather than a uniformly glossy surface.
+- **Denim:** diagonal twill and cross yarns.
+- **Leather:** fine pores, grain and low-intensity creasing.
+- **Chiffon / Organza:** soft fine weave versus a crisper, more reflective open cross-weave.
+- **Suede:** matte directional nap.
+- **Embroidery:** raised thread motifs and relief.
+
+The common fabric grain and generic pink highlight were reduced so these selected material features control the visual identity. All maps are generated locally in the browser and are disposed with their materials; no new catalogue items, downloaded textures or model assets are added.
 
 ### Alpha 22 garment pattern refinement
 
