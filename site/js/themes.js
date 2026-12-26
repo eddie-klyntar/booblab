@@ -16,14 +16,14 @@ export const THEMES = [
     lighting:{keyColor:0xffeddf,keyIntensity:3.05,fillColor:0xdce9ff,fillIntensity:0.52,rimColor:0xffd9bc,rimIntensity:1.55,skyColor:0xe6f0ff,groundColor:0x776778,ambientIntensity:0.5,environmentIntensity:0.27}
   },
   {
-    id:"halloween", name:"Haunted Hollow", category:"Fantasy", environment:"halloween",
+    id:"halloween", name:"Halloween", category:"Fantasy", environment:"halloween",
     description:"A moonlit gothic skyline with bare tree silhouettes, drifting embers and restrained amber-violet lighting.",
     background:"radial-gradient(circle at 76% 24%,#dca67d 0%,transparent 17%),linear-gradient(155deg,#100f24,#452b55 58%,#171321)",
     accent:"#edaa70", decoration:"embers",
     lighting:{keyColor:0xffe4ca,keyIntensity:2.9,fillColor:0xa99bd0,fillIntensity:0.36,rimColor:0xffa56e,rimIntensity:1.2,skyColor:0xd9c7ec,groundColor:0x332b42,ambientIntensity:0.43,environmentIntensity:0.23}
   },
   {
-    id:"valentine", name:"Rose Reverie", category:"Seasonal", environment:"valentine",
+    id:"valentine", name:"Valentine", category:"Seasonal", environment:"valentine",
     description:"A softly illuminated rose-coloured setting with layered bokeh, delicate petals and warm portrait lighting.",
     background:"radial-gradient(ellipse 60% 65% at 50% 40%,#d99cac 0%,transparent 73%),linear-gradient(145deg,#573248,#b66c85 54%,#392338)",
     accent:"#ffc0d2", decoration:"petals",
@@ -37,7 +37,7 @@ export const THEMES = [
     lighting:{keyColor:0xfff0d9,keyIntensity:3.4,fillColor:0xc7eaf0,fillIntensity:0.56,rimColor:0xffe1be,rimIntensity:1.18,skyColor:0xd5f2ee,groundColor:0x648d92,ambientIntensity:0.56,environmentIntensity:0.28}
   },
   {
-    id:"cyberpunk", name:"Neon District", category:"Futuristic", environment:"cyberpunk",
+    id:"cyberpunk", name:"Cyberpunk", category:"Futuristic", environment:"cyberpunk",
     description:"A layered neon city at night, with luminous architecture, a perspective grid and restrained cyan-magenta accents.",
     background:"radial-gradient(ellipse at 25% 40%,#54265f 0%,transparent 42%),radial-gradient(ellipse at 80% 46%,#155e78 0%,transparent 45%),linear-gradient(150deg,#0b1027,#281743 60%,#070c19)",
     accent:"#ed82e5", decoration:"neon",
