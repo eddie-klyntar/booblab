@@ -58,10 +58,10 @@ The library contains ten distinct environments. They are separate from the Studi
 |---|---|
 | Default Studio | Neutral portrait stage, softbox reflections and a subtle floor bounce. |
 | Christmas Wonderland | Alpine twilight, snowy mountain layers, falling snow, fur trim and the animated bell. |
-| Haunted Hollow | Moonlit gothic skyline, bare trees, violet ambience and drifting embers. |
-| Rose Reverie | Layered rose-coloured bokeh, soft romantic scenery and floating petals. |
+| Halloween | Moonlit gothic skyline, bare trees, violet ambience and drifting embers. |
+| Valentine | Layered rose-coloured bokeh, soft romantic scenery and floating petals. |
 | Summer Escape | Sunlit coastal horizon, distant islands, sea highlights and airy aqua fill. |
-| Neon District | Layered neon cityscape, luminous building details and a perspective grid. |
+| Cyberpunk | Layered neon cityscape, luminous building details and a perspective grid. |
 | Aurora Borealis | Polar night, layered aurora ribbons, distant snowy peaks and stars. |
 | Sakura at Dusk | Japanese garden at sunset, branch silhouettes and drifting cherry blossoms. |
 | Desert Dusk | Sandstone mesas, long dune curves, amber sunlight and drifting dust. |
@@ -102,8 +102,9 @@ The UI supports save, load, duplicate and delete. There are no accounts or cloud
 ## Architecture
 
 - `site/js/wardrobe.js`: garment profiles, fabric catalogue, colour palette, material pattern maps and saved-look UI.
-- `site/js/themes.js`: theme catalogue and theme picker.
-- `site/js/stage.js`: dynamic theme lighting and background application.
+- `site/js/themes.js`: ten-theme catalogue and theme picker.
+- `site/js/themeEnvironment.js`: high-resolution procedural backdrops and animated camera-space atmosphere.
+- `site/js/stage.js`: dynamic theme lighting and environment integration.
 - `site/js/look.js`: fabric material parameters, alpha maps and transparency.
 - `site/js/main.js`: applies model, wardrobe and theme changes; rebuilds Christmas attachments after geometry changes.
 - `site/index.html`: Wardrobe Studio, Theme Library and application toolbar.
