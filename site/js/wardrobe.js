@@ -589,37 +589,45 @@ function garmentPanelGeometry(bodyMesh, coverage) {
   // Save a front-facing centreline on the finished shell so physical plackets and
   // buttons can be generated from the same fitted surface, not painted into a shader.
   const frontCandidates=[];
+  const frontHalfWidth=(bounds.max.x-bounds.min.x)*0.40;
   for(let i=0;i<surfaceVertexCount;i++){
     const point=outerPositions[i];
-    if(point[2]>0&&Math.abs(point[0])<span*0.24)frontCandidates.push(i);
+    if(point[2]>0&&Math.abs(point[0])<frontHalfWidth)frontCandidates.push(i);
   }
   const frontZ=bounds.max.z;
   const frontLower=lowerAt(0,frontZ),frontUpper=upperAt(0,frontZ);
-  const frontSamples=[];
+  const makeSample=index=>{
+    const influence=normaliseInfluences(vertices[index]);
+    return {p:outerPositions[index].slice(),n:shellNormals[index].slice(),bones:influence.bones,weights:influence.weights};
+  };
+  const frontSamples=[],frontGrid=[];
   if(frontCandidates.length){
-    for(let step=0;step<=16;step++){
-      const targetY=frontUpper+(frontLower-frontUpper)*(step/16);
+    for(let row=0;row<=16;row++){
+      const targetY=frontUpper+(frontLower-frontUpper)*(row/16);
       let best=-1,bestScore=Infinity;
       for(const index of frontCandidates){
         const point=outerPositions[index];
         const score=Math.abs(point[1]-targetY)*2.2+Math.abs(point[0])*1.4-point[2]*0.06;
         if(score<bestScore){bestScore=score;best=index;}
       }
-      if(best<0)continue;
-      const influence=normaliseInfluences(vertices[best]);
-      frontSamples.push({
-        p:outerPositions[best].slice(),n:shellNormals[best].slice(),
-        bones:influence.bones,weights:influence.weights,
-      });
+      if(best>=0)frontSamples.push(makeSample(best));
+      const samples=[];
+      for(let column=0;column<=16;column++){
+        const targetX=-frontHalfWidth+2*frontHalfWidth*(column/16);
+        let nearest=-1,nearestScore=Infinity;
+        for(const index of frontCandidates){
+          const point=outerPositions[index];
+          const score=Math.abs(point[1]-targetY)*2.2+Math.abs(point[0]-targetX)*2.4-point[2]*0.06;
+          if(score<nearestScore){nearestScore=score;nearest=index;}
+        }
+        samples.push(nearest>=0?makeSample(nearest):null);
+      }
+      frontGrid.push(samples);
     }
   }
-  geometry.userData={
-    wardrobeGenerated:true,clippedAtPatternBoundary:true,independentOuterShell:true,
-    shellOffset,shellThickness,surfaceVertexCount,frontSamples,
-  };
+  geometry.userData={wardrobeGenerated:true,clippedAtPatternBoundary:true,independentOuterShell:true,shellOffset,shellThickness,surfaceVertexCount,frontSamples,frontGrid,frontHalfWidth};
   return geometry;
 }
-
 function buttonFrontDetailsGeometry(panelGeometry,span) {
   const samples=panelGeometry.userData?.frontSamples??[];
   if(samples.length<5)return null;
@@ -689,6 +697,60 @@ function buttonFrontDetailsGeometry(panelGeometry,span) {
   return geometry;
 }
 
+function wrapBlouseDetailsGeometry(panelGeometry,span) {
+  const grid=panelGeometry.userData?.frontGrid??[];
+  const rows=grid.length,columns=grid[0]?.length??0;
+  if(rows<5||columns<5)return null;
+  const positions=[],normals=[],uvs=[],skinIndices=[],skinWeights=[],indices=[];
+  const push=(point,n,uv,bones,weights)=>{
+    positions.push(...point);normals.push(...n);uvs.push(...uv);
+    skinIndices.push(...bones);skinWeights.push(...weights);
+  };
+  const paths=2,steps=23,width=span*0.024,lift=span*0.0055;
+  for(let path=0;path<paths;path++){
+    const samples=[];
+    for(let step=0;step<steps;step++){
+      const t=step/(steps-1);
+      const row=Math.round((0.14+0.70*t)*(rows-1));
+      const column=Math.round((path===0?t:1-t)*(columns-1));
+      const sample=grid[row]?.[column];
+      if(sample)samples.push(sample);
+    }
+    if(samples.length<4)continue;
+    const base=positions.length/3;
+    for(let i=0;i<samples.length;i++){
+      const current=samples[i];
+      const before=samples[Math.max(0,i-1)].p,after=samples[Math.min(samples.length-1,i+1)].p;
+      let tangent=after.map((value,axis)=>value-before[axis]);
+      const projection=tangent[0]*current.n[0]+tangent[1]*current.n[1]+tangent[2]*current.n[2];
+      tangent=tangent.map((value,axis)=>value-current.n[axis]*projection);
+      const tangentLength=Math.hypot(...tangent)||1;
+      tangent=tangent.map(value=>value/tangentLength);
+      let across=[current.n[1]*tangent[2]-current.n[2]*tangent[1],current.n[2]*tangent[0]-current.n[0]*tangent[2],current.n[0]*tangent[1]-current.n[1]*tangent[0]];
+      const acrossLength=Math.hypot(...across)||1;
+      across=across.map(value=>value/acrossLength);
+      const relief=lift+(path===1?span*0.0022:0);
+      for(const side of [-1,1]){
+        const point=current.p.map((value,axis)=>value+across[axis]*side*width*0.5+current.n[axis]*relief);
+        push(point,current.n,[side>0?1:0,i/(samples.length-1)],current.bones,current.weights);
+      }
+    }
+    for(let i=0;i<samples.length-1;i++){
+      const a=base+i*2,b=a+1,c=a+2,d=a+3;
+      indices.push(a,c,d,a,d,b);
+    }
+  }
+  if(!indices.length)return null;
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));
+  geometry.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
+  geometry.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(skinIndices,4));
+  geometry.setAttribute("skinWeight",new THREE.Float32BufferAttribute(skinWeights,4));
+  geometry.setIndex(indices);geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  geometry.userData={wardrobeDetail:true,detailType:"raised-wrap-crossover"};
+  return geometry;
+}
 function ensureClothingMeshes(model,garmentId) {
   const style=CLOTHING_STYLES.find(item=>item.id===garmentId);
   if(!style)return;
@@ -705,6 +767,20 @@ function ensureClothingMeshes(model,garmentId) {
     garment.frustumCulled=false;garment.castShadow=true;garment.receiveShadow=true;
     garment.userData={...garment.userData,wardrobeGenerated:true,garmentId:style.id};
     body.parent.add(garment);
+  }
+  if(style.id==="wrap-blouse"&&!model.getObjectByName?.("wardrobe_detail_wrap-blouse")){
+    if(!body.geometry.boundingBox)body.geometry.computeBoundingBox();
+    const span=body.geometry.boundingBox.max.y-body.geometry.boundingBox.min.y;
+    const detailGeometry=wrapBlouseDetailsGeometry(garment.geometry,span);
+    if(detailGeometry){
+      const detail=body.clone(false);
+      detail.name="wardrobe_detail_wrap-blouse";
+      detail.geometry=detailGeometry;
+      detail.material=new THREE.MeshPhysicalMaterial({color:0xf4e8e8,roughness:0.52,metalness:0,clearcoat:0.10,clearcoatRoughness:0.46,side:THREE.DoubleSide,transparent:false,opacity:1,depthWrite:true});
+      detail.frustumCulled=false;detail.castShadow=true;detail.receiveShadow=true;
+      detail.userData={...detail.userData,wardrobeDetail:true,garmentId:style.id};
+      body.parent.add(detail);
+    }
   }
   if(style.id==="button-front-blouse"&&!model.getObjectByName?.("wardrobe_detail_button-front-blouse")){
     if(!body.geometry.boundingBox)body.geometry.computeBoundingBox();
