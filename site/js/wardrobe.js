@@ -139,7 +139,8 @@ function patternTexture(kind) {
 }
 
 const originalGeometry = new WeakMap();
-function deformCup(mesh, profile) {
+const originalCordGeometry = new WeakMap();
+function deformCup(mesh, profile, fit) {
   if(!originalGeometry.has(mesh)) originalGeometry.set(mesh,mesh.geometry.clone());
   const source=originalGeometry.get(mesh), geometry=source.clone();
   const pos=geometry.getAttribute("position"), uv=geometry.getAttribute("uv");
@@ -154,12 +155,18 @@ function deformCup(mesh, profile) {
     const top=Math.pow(v,2)*edge;
     const low=Math.pow(1-v,2);
     const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
+    const padMask=Math.pow(Math.max(0,Math.sin(Math.PI*u)),0.8)*Math.pow(Math.max(0,Math.sin(Math.PI*v)),0.8);
+    const supportMask=edge*Math.pow(1-v,1.35);
+    const coverageMask=top;
     const nx=center.x+(x-center.x)*profile.width;
-    const ny=center.y+(y-center.y)*profile.depth;
+    const ny=center.y+(y-center.y)*profile.depth
+      + fit.lift*0.009*supportMask
+      + (fit.coverage-0.5)*0.018*coverageMask;
     const nz=center.z+(z-center.z)*profile.height
       + profile.topLift*top
       - profile.centerDip*Math.exp(-Math.pow((u-.5)/.17,2))*Math.pow(v,2)
-      - profile.lowerDrop*low;
+      - profile.lowerDrop*low
+      + fit.padding*0.009*padMask;
     pos.setXYZ(i,nx,ny,nz);
   }
   pos.needsUpdate=true;
@@ -171,11 +178,42 @@ function deformCup(mesh, profile) {
   if(previous!==source) previous.dispose();
 }
 
+function deformCord(mesh, factor) {
+  if(!originalCordGeometry.has(mesh)) originalCordGeometry.set(mesh,mesh.geometry.clone());
+  const source=originalCordGeometry.get(mesh), geometry=source.clone();
+  const position=geometry.getAttribute("position"), normal=geometry.getAttribute("normal");
+  if(!normal){geometry.dispose();return;}
+  const radiusDelta=(THREE.MathUtils.clamp(factor,0.7,1.7)-1)*0.0017;
+  for(let i=0;i<position.count;i++){
+    position.setXYZ(
+      i,
+      position.getX(i)+normal.getX(i)*radiusDelta,
+      position.getY(i)+normal.getY(i)*radiusDelta,
+      position.getZ(i)+normal.getZ(i)*radiusDelta
+    );
+  }
+  position.needsUpdate=true;
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  const previous=mesh.geometry;
+  mesh.geometry=geometry;
+  if(previous!==source)previous.dispose();
+}
+
 export function applyWardrobe(model, config, appearance, materialFor, adultDetailsEnabled=false) {
   const requestedStyle=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
   const style=requestedStyle.adultOnly&&!adultDetailsEnabled?BRA_STYLES[0]:requestedStyle;
   const bare=Boolean(style.bare&&adultDetailsEnabled);
   const fabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
+  const fit={
+    padding:THREE.MathUtils.clamp(Number(config.padding??style.fit?.padding??0),0,1),
+    lift:THREE.MathUtils.clamp(Number(config.lift??style.fit?.lift??0),0,1),
+    coverage:THREE.MathUtils.clamp(Number(config.coverage??style.fit?.coverage??0.5),0,1),
+    strapWidth:THREE.MathUtils.clamp(Number(config.strapWidth??style.fit?.strapWidth??1),0.7,1.7),
+    bandWidth:THREE.MathUtils.clamp(Number(config.bandWidth??style.fit?.bandWidth??1),0.7,1.7),
+    underwire:Boolean(config.underwire??style.fit?.underwire??false),
+  };
   model.traverse(mesh=>{
     if(!mesh.isMesh)return;
     mesh.frustumCulled=false;
@@ -186,7 +224,9 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
     mesh.castShadow=!(bare&&isCloth);
     mesh.receiveShadow=true;
     const isAdultDetail=mesh.name.startsWith("adult_areola_")||mesh.name.startsWith("adult_nipple_");
-    if(isCup&&!bare)deformCup(mesh,style.profile);
+    if(isCup&&!bare)deformCup(mesh,style.profile,fit);
+    if(mesh.name==="ties"&&!bare)deformCord(mesh,fit.strapWidth);
+    if(mesh.name==="bands"&&!bare)deformCord(mesh,fit.bandWidth);
     if(isCloth)mesh.visible=!bare&&(mesh.name!=="ties"||style.straps);
     if(isAdultDetail)mesh.visible=adultDetailsEnabled&&(["sheer","mesh","lace"].includes(fabric.id)||bare);
     const previousMaterial=mesh.material;
@@ -195,8 +235,8 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
       isCloth,
       fabric,
       trimColor:config.trim,
-      alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
-      bumpMap:["ribbed","glitter","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      alphaMap:["lace","mesh","sheer","chiffon","organza"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      bumpMap:["ribbed","glitter","sheer","denim","leather","chiffon","jersey","wool","organza","suede","embroidered"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
       opacity:fabric.id==="sheer"?config.opacity:fabric.opacity,
     });
     if(previousMaterial && previousMaterial!==mesh.material) {
