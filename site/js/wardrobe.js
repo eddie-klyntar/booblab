@@ -180,7 +180,7 @@ function deformCord(mesh, factor) {
   const source=originalCordGeometry.get(mesh), geometry=source.clone();
   const position=geometry.getAttribute("position"), normal=geometry.getAttribute("normal");
   if(!normal){geometry.dispose();return;}
-  const radiusDelta=(THREE.MathUtils.clamp(factor,0.7,1.7)-1)*0.0017;
+  const radiusDelta=(THREE.MathUtils.clamp(factor,0.7,1.7)-1)*0.0021;
   for(let i=0;i<position.count;i++){
     position.setXYZ(
       i,
