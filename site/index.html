@@ -332,8 +332,8 @@
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=12",
-               "./js/physics.js": "./js/physics.js?v=6", "./js/stage.js": "./js/stage.js?v=5", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=6", "./js/themes.js": "./js/themes.js?v=3" } }
+               "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=13",
+               "./js/physics.js": "./js/physics.js?v=6", "./js/stage.js": "./js/stage.js?v=5", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=7", "./js/themes.js": "./js/themes.js?v=3" } }
 </script>
 </head>
 <body>
@@ -371,7 +371,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.23</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.24</span>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
@@ -474,7 +474,7 @@ the page resets both counters.</p>
 <dialog id="wardrobe-card">
   <div id="wardrobe-sheet" tabindex="-1">
     <h1>Wardrobe Studio</h1>
-    <p>Mix bra constructions and torso-covering clothing with independent fabrics, colours and fit. Sheer, chiffon and organza use procedural weave detail with adjustable opacity.</p>
+    <p>Mix bra constructions and a wider sleeveless upper-torso clothing collection with independent fabrics, colours and fit. Styles are adapted to the available cropped torso; sleeves and lower-body garments are intentionally excluded.</p>
     <div id="wardrobe-category-list" aria-label="Wardrobe category">
       <button class="wardrobe-option" type="button" data-category="bras" aria-pressed="true">Bras</button>
       <button class="wardrobe-option" type="button" data-category="clothing" aria-pressed="false">Clothing</button>
@@ -594,6 +594,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=24"></script>
+<script type="module" src="js/age-gate.js?v=25"></script>
 </body>
 </html>
