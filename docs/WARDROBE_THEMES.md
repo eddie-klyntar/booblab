@@ -56,28 +56,29 @@ The library contains ten distinct environments. They are separate from the Studi
 
 | Theme | Environment treatment |
 |---|---|
-| Default Studio | Neutral portrait stage, softbox reflections and a subtle floor bounce. |
-| Christmas Wonderland | Quiet alpine twilight with small snowy forms confined to the outer edges, falling snow, fur trim and the animated bell. |
-| Halloween | Moonlit gothic edge architecture, restrained bare branches and sparse embers. |
-| Valentine | Muted rose bokeh and delicate branches in the side margins. |
-| Summer Escape | Deep coastal dusk, a softened side sun, distant edge islands and faint water highlights. |
-| Cyberpunk | Dark neon city accents in the outer margins; no central perspective grid. |
-| Aurora Borealis | Polar night with soft aurora confined to the upper corners and sparse stars. |
-| Sakura at Dusk | Japanese garden at sunset, branch silhouettes and drifting cherry blossoms. |
-| Desert Dusk | Warm twilight, a small edge sun, restrained sandstone forms and faint dust. |
-| Glasshouse | Dark conservatory palette, thin side arches and foliage confined to the lower corners. |
+| Default Studio | Neutral portrait stage with slow moving softbox sweeps and a faint floor reflection. |
+| Christmas Wonderland | Alpine twilight, layered snowy silhouettes, falling snow, low drifting mist, fur trim and the animated bell. |
+| Halloween | Moonlit gothic edge architecture, slow ground fog, rising embers and a gently breathing moon halo. |
+| Valentine | Muted rose bokeh, delicate side branches and softly drifting rose petals. |
+| Summer Escape | Coastal dusk with a glowing side sun, animated water glints and slow wave shimmer at the lower edges. |
+| Cyberpunk | Dark neon city accents, pulsing side signs, animated window lights and moving scan streaks. |
+| Aurora Borealis | Polar night with slowly undulating aurora ribbons and sparse stars. |
+| Sakura at Dusk | Japanese garden at sunset, branch silhouettes and rotating, drifting cherry blossoms. |
+| Desert Dusk | Warm twilight with drifting dust, animated heat shimmer and a softly pulsing side sun. |
+| Glasshouse | Dark conservatory with drifting sunbeams, gently moving light and floating pollen. |
 
 ### Rendering and fidelity
 
-- A dedicated 2D backdrop canvas is generated locally at a capped high resolution and sits behind the transparent Three.js canvas.
-- Each theme has its own scenery composition, rather than sharing one background with a different colour overlay.
-- A lightweight instanced particle layer supplies theme-specific atmosphere. It remains behind the model and uses a single instanced draw call.
+- A dedicated 2D scenery canvas is generated locally at a capped high resolution. A separate transparent motion canvas sits above it and below the Three.js portrait canvas.
+- Each theme has its own scenery composition and motion language, rather than sharing one background with a different colour overlay or generic particle animation.
+- A lightweight instanced Three.js particle layer supplies an additional depth cue behind the model; a 2D motion pass adds the larger theme-specific weather and light animation.
 - Stage lights use one fixed neutral key, fill, rim and ambient setup; selecting a theme never changes model lighting or camera framing.
 - The shared portrait edge vignette shades RGB only and preserves alpha. Skin vertex-colour alpha is removed while retaining RGB, so opaque skin stays opaque; sheer/mesh/lace fabric transparency remains controlled by its wardrobe material.
-- Decorative scenery is weighted toward the outer background margins, leaving a low-contrast centre behind the portrait; animated atmosphere is limited to eight small, low-opacity particles per environment.
+- Decorative scenery and animated particles are weighted toward the outer margins, leaving a low-contrast centre behind the portrait. Snow may pass through the open backdrop naturally, but the movement layer is always composited behind the model.
 - Environment selection does not replace or recolour the model's materials, modify the GLB, change the rig, or affect wardrobe settings.
 - The existing Christmas snow, fur trim and animated bell remain available.
-- All background and particle assets are generated in the browser. No external image/texture download or Blender step is required.
+- Motion redraw is throttled to 30 fps, pauses in hidden tabs, and respects the system reduced-motion preference.
+- All scenery, motion, and particle assets are generated in the browser. No external image/texture download or Blender step is required.
 
 ## Saved looks
 
