@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.16 — High-Fidelity Theme Environments
+**Current refinement:** BoobLab 0.2.0-alpha.17 — Opaque Portraits & Subdued Themes
 
 ## Wardrobe
 
@@ -72,7 +72,9 @@ The library contains ten distinct environments. They are separate from the Studi
 - A dedicated 2D backdrop canvas is generated locally at a capped high resolution and sits behind the transparent Three.js canvas.
 - Each theme has its own scenery composition, rather than sharing one background with a different colour overlay.
 - A lightweight instanced particle layer supplies theme-specific atmosphere. It remains behind the model and uses a single instanced draw call.
-- Stage lights use a neutral key with restrained coloured fill/rim accents so the environment can change without washing the model in a global tint.
+- Stage lights use neutral key, fill, rim and ambient colours across all themes so the environment can change without colour-washing the model.
+- The shared portrait edge vignette shades RGB only and preserves alpha; opaque skin stays fully opaque while sheer/mesh/lace fabric transparency remains controlled by the selected wardrobe material.
+- Decorative details are subdued, kept in the outer background margins, and limited to ten small, low-opacity particles per environment.
 - Environment selection does not replace or recolour the model's materials, modify the GLB, change the rig, or affect wardrobe settings.
 - The existing Christmas snow, fur trim and animated bell remain available.
 - All background and particle assets are generated in the browser. No external image/texture download or Blender step is required.
