@@ -2,7 +2,7 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
-import { dragging, onDrag } from "./input.js?v=3";
+import { dragging, onDrag } from "./input.js?v=5";
 import { materialFor } from "./look.js?v=9";
 import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=6";
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=5";
@@ -172,7 +172,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js?v=4").then(module => {
+          import("./modes.js?v=5").then(module => {
             modes = module;
             // A second model may have been selected while the module was loading.
             if (currentModel) modes.enableLooks(currentModel);
