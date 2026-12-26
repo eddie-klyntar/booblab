@@ -77,6 +77,8 @@ let adultAccess = false;
 let foleyLoadPromise = null;
 let voiceLoadGeneration = 0;
 let voiceLoading = false;
+let voiceLoaded = false;
+let foleyLoaded = false;
 const sustainedVoiceBuffers = [];
 const accentVoiceBuffers = [];
 const foleyBuffers = { contact: [], movement: [], friction: [] };
@@ -126,6 +128,7 @@ async function decodeBundled(path) {
   return audio.decodeAudioData(await response.arrayBuffer());
 }
 async function loadFoleyAssets() {
+  if (foleyLoaded) return;
   if (foleyLoadPromise) return foleyLoadPromise;
   foleyLoadPromise = (async () => {
     const [movement, friction] = await Promise.all([
@@ -140,6 +143,7 @@ async function loadFoleyAssets() {
     if (frictionStatus) frictionStatus.textContent = foleyBuffers.friction.length
       ? "Bundled soft skin-friction clips loaded: " + foleyBuffers.friction.length + " variations. Random rotation is enabled."
       : "Bundled skin-friction clips were not found. Using the built-in quiet friction fallback.";
+    foleyLoaded = foleyBuffers.movement.length > 0 || foleyBuffers.friction.length > 0;
     if (contactStatus) contactStatus.textContent = "Using the built-in procedural soft-contact placeholder. It remains available as a fallback.";
   })().catch(error => {
     if (movementStatus) movementStatus.textContent = "Foley loading failed; built-in soft movement remains active.";
@@ -151,7 +155,7 @@ async function loadFoleyAssets() {
   return foleyLoadPromise;
 }
 async function loadVoiceAssets() {
-  if (!adultAccess || voiceLoading) return;
+  if (!adultAccess || voiceLoading || voiceLoaded) return;
   const generation = ++voiceLoadGeneration;
   voiceLoading = true;
   updateVoiceControls();
@@ -163,6 +167,7 @@ async function loadVoiceAssets() {
     if (!adultAccess || generation !== voiceLoadGeneration) return;
     sustainedVoiceBuffers.splice(0, sustainedVoiceBuffers.length, ...sustained.filter(Boolean));
     accentVoiceBuffers.splice(0, accentVoiceBuffers.length, ...accents.filter(Boolean));
+    voiceLoaded = sustainedVoiceBuffers.length > 0 || accentVoiceBuffers.length > 0;
     if (sustainedStatus) sustainedStatus.textContent = sustainedVoiceBuffers.length
       ? "Loaded " + sustainedVoiceBuffers.length + " longer voice clips. A varied excerpt is selected automatically."
       : "No bundled longer clips were found. Check that the audio asset bundle is installed.";
@@ -240,9 +245,9 @@ function buffers() {
   }
   return prepared;
 }
-function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, maxDuration = 0, randomOffset = false, highpassHz = 0) {
+function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, maxDuration = 0, randomOffset = false, highpassHz = 0, allowVoicePreview = false) {
   if (!isAudible() || !buffer) return;
-  if (group === "voice" && (!adultAccess || !settings.voiceEnabled)) return;
+  if (group === "voice" && (!adultAccess || (!settings.voiceEnabled && !allowVoicePreview))) return;
   const audio = context;
   const source = audio.createBufferSource();
   const level = audio.createGain();
@@ -361,13 +366,13 @@ function playVoiceCue(speed = 0.2) {
   play(buffer, gain, 0.016, "voice", 9400, useAccent ? 1.2 : 4.2, true, 100);
 }
 function previewVoiceClip(kind) {
-  if (!adultAccess || !settings.voiceEnabled) return;
+  if (!adultAccess) return;
   const bank = kind === "accent" ? accentVoiceBuffers : sustainedVoiceBuffers;
   if (!bank.length) return;
   const key = kind === "accent" ? "voiceAccent" : "voiceSustain";
   const buffer = chooseNonRepeating(bank, key);
   play(buffer, kind === "accent" ? 0.25 : 0.22, 0.012, "voice", 9400,
-    kind === "accent" ? 1.2 : 4.2, true, 100);
+    kind === "accent" ? 1.2 : 4.2, true, 100, true);
 }
 function updateVoiceControls() {
   const ready = sustainedVoiceBuffers.length > 0 || accentVoiceBuffers.length > 0;
@@ -389,6 +394,7 @@ export function setAdultSoundAccess(allowed) {
   if (!adultAccess) {
     voiceLoadGeneration++;
     voiceLoading = false;
+    voiceLoaded = false;
     settings.voiceEnabled = false;
     persist();
     sustainedVoiceBuffers.length = 0;
@@ -437,12 +443,12 @@ function mountControls() {
     previewFoley("friction");
   });
   previewSustainButton?.addEventListener("click", async () => {
-    if (!adultAccess || !settings.voiceEnabled) return;
+    if (!adultAccess) return;
     if (!enabled && !await activateFromGesture()) return;
     previewVoiceClip("sustain");
   });
   previewAccentButton?.addEventListener("click", async () => {
-    if (!adultAccess || !settings.voiceEnabled) return;
+    if (!adultAccess) return;
     if (!enabled && !await activateFromGesture()) return;
     previewVoiceClip("accent");
   });
