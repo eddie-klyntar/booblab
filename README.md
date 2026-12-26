@@ -60,6 +60,19 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
+## Version 0.2.0-alpha.24 — Consolidated Sleeveless Upper-Torso Collection
+
+This single release consolidates the planned upper-body clothing expansion into one update, adapted to the current cropped torso model.
+
+- Expands the Clothing category to fifteen sleeveless upper-torso styles: Sports bra, Crop top, Tank top, Crew-neck top, Scoop-neck top, V-neck blouse, Square-neck blouse, Button-front blouse, Wrap blouse, High-neck top, Knit sweater top, Hoodie-inspired pullover, Open jacket top, Blazer-style top and Formal draped top.
+- Adds individual neckline curves, hem profiles, side coverage and small asymmetric shaping for the new silhouettes.
+- Adds garment-specific surface construction details: neckline binding, plackets/buttons, wrap seams, knit neck/hem ribs, hoodie-style pocket/drawcord accents, jacket/blazer lapels and formal drape lines.
+- Generates each clothing mesh only when that style is selected, then reuses it on subsequent switches. This avoids prebuilding the entire clothing catalogue for every model.
+- Keeps all styles on the existing skinned torso surface. They are intentionally sleeveless and do not claim shoulder, sleeve, hood, collar-volume or lower-body geometry that the current model does not contain.
+- Retains the existing 18-fabric library, colours, opacity controls, trim settings and saved-look category/garment IDs.
+
+The blouse, sweater, hoodie-inspired, jacket and blazer options are torso-adapted interpretations with procedural surface tailoring details, not complete sewn garments with separate sleeves or three-dimensional fasteners. A future model with shoulders/arms would be required for true sleeve patterns.
+
 ## Version 0.2.0-alpha.23 — Textile Material Refinement
 
 - Refines all eighteen existing fabrics without adding new catalogue options or external assets.
