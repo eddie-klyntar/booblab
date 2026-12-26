@@ -1,6 +1,17 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.20 — Wardrobe Construction Corrections
+**Current preview:** 0.2.0-alpha.21 — Clothing Category & Real Coverage Meshes
+
+## Implemented in alpha.21
+
+- Adds separate Bras and Clothing categories in Wardrobe Studio.
+- Generates three independent runtime clothing meshes from the loaded skinned torso mesh: a high-coverage sports-bra panel, fitted crop top and sleeveless tank top.
+- Each generated panel is a real surface mesh offset from the body and retains its source skin-index/skin-weight attributes and skeleton binding, so it follows the existing rig.
+- Hides bra cups, ties and bands in Clothing mode and hides clothing panels in Bras mode.
+- Gives the three clothing options different lower coverage, neckline and side-profile settings.
+- Adds subtle woven textile and hem detail to clothing panels, and tones down excessive Satin/Silk/Velvet gloss while adding procedural weave patterns.
+- Reuses the existing independent colour, fabric, opacity, trim and saved-look settings.
+- Full-length dresses, sleeves and lower-body garments remain out of scope until the model library has a larger torso/hip/limb mesh; the current assets are upper-torso models only.
 
 ## Implemented in alpha.20
 
