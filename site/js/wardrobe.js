@@ -28,16 +28,16 @@ export const FABRICS = [
   {id:"velvet",name:"Velvet",roughness:0.78,sheen:0.94,opacity:1,metalness:0},
   {id:"lace",name:"Lace",roughness:0.76,sheen:0.28,opacity:0.96,metalness:0,pattern:"lace"},
   {id:"mesh",name:"Mesh",roughness:0.58,sheen:0.18,opacity:0.76,metalness:0,pattern:"mesh"},
-  {id:"sheer",name:"Sheer / transparent",roughness:0.42,sheen:0.78,opacity:0.68,metalness:0,transparent:true,pattern:"sheer"},
+  {id:"sheer",name:"Sheer / transparent",roughness:0.42,sheen:0.78,opacity:0.68,metalness:0,transparent:true,adjustableOpacity:true,pattern:"sheer"},
   {id:"metallic",name:"Metallic",roughness:0.2,sheen:0.2,opacity:1,metalness:0.82},
   {id:"ribbed",name:"Ribbed knit",roughness:0.84,sheen:0.16,opacity:1,metalness:0,pattern:"ribbed"},
   {id:"glitter",name:"Glitter",roughness:0.32,sheen:0.9,opacity:1,metalness:0.24,pattern:"glitter"},
   {id:"denim",name:"Denim",roughness:0.86,sheen:0.08,opacity:1,metalness:0,pattern:"denim"},
   {id:"leather",name:"Leather",roughness:0.32,sheen:0.3,opacity:1,metalness:0,pattern:"leather"},
-  {id:"chiffon",name:"Chiffon",roughness:0.48,sheen:0.4,opacity:0.84,metalness:0,transparent:true,pattern:"chiffon"},
+  {id:"chiffon",name:"Chiffon",roughness:0.48,sheen:0.4,opacity:0.84,metalness:0,transparent:true,adjustableOpacity:true,pattern:"chiffon"},
   {id:"jersey",name:"Jersey knit",roughness:0.82,sheen:0.12,opacity:1,metalness:0,pattern:"jersey"},
   {id:"wool",name:"Wool knit",roughness:0.94,sheen:0.05,opacity:1,metalness:0,pattern:"wool"},
-  {id:"organza",name:"Organza",roughness:0.42,sheen:0.58,opacity:0.82,metalness:0,transparent:true,pattern:"organza"},
+  {id:"organza",name:"Organza",roughness:0.42,sheen:0.58,opacity:0.82,metalness:0,transparent:true,adjustableOpacity:true,pattern:"organza"},
   {id:"suede",name:"Suede",roughness:0.92,sheen:0.06,opacity:1,metalness:0,pattern:"suede"},
   {id:"embroidered",name:"Embroidery",roughness:0.68,sheen:0.38,opacity:1,metalness:0,pattern:"embroidery"},
 ];
@@ -110,9 +110,7 @@ function patternTexture(kind) {
       for(let y=12;y<size;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(size*.5,y+5,size,y-3);ctx.stroke();}
     }
   } else if(kind==="chiffon" || kind==="organza"){
-    ctx.clearRect(0,0,size,size);
-    ctx.fillStyle=kind==="organza"?"rgba(255,255,255,.34)":"rgba(255,255,255,.24)";
-    ctx.fillRect(0,0,size,size);
+    ctx.fillStyle="rgb(145,145,145)";ctx.fillRect(0,0,size,size);
     ctx.strokeStyle=kind==="organza"?"rgba(255,255,255,.52)":"rgba(255,255,255,.34)";
     ctx.lineWidth=kind==="organza"?2:1;
     for(let i=-size;i<size*2;i+=kind==="organza"?10:16){
@@ -234,9 +232,9 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
       isCloth,
       fabric,
       trimColor:config.trim,
-      alphaMap:["lace","mesh","sheer","chiffon","organza"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
       bumpMap:["ribbed","glitter","sheer","denim","leather","chiffon","jersey","wool","organza","suede","embroidered"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
-      opacity:fabric.transparent?config.opacity:fabric.opacity,
+      opacity:fabric.adjustableOpacity?config.opacity:fabric.opacity,
     });
     if(previousMaterial && previousMaterial!==mesh.material) {
       previousMaterial.alphaMap?.dispose();
@@ -308,7 +306,7 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     document.getElementById("colour-tools").hidden=bare;
     fabricList.previousElementSibling.hidden=bare;
     fabricList.hidden=bare;
-    opacityRow.hidden=bare||!Boolean(FABRICS.find(item=>item.id===config.fabric)?.transparent);
+    opacityRow.hidden=bare||!Boolean(FABRICS.find(item=>item.id===config.fabric)?.adjustableOpacity);
     fitControls.hidden=bare;
   }
   function renderColours(){
@@ -329,14 +327,14 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
       button.addEventListener("click",()=>{
         const previousFabric=config.fabric;
         config.fabric=fabric.id;
-        opacityRow.hidden=!fabric.transparent;
-        if(fabric.transparent&&!FABRICS.find(item=>item.id===previousFabric)?.transparent)config.opacity=fabric.opacity;
+        opacityRow.hidden=!fabric.adjustableOpacity;
+        if(fabric.adjustableOpacity&&!FABRICS.find(item=>item.id===previousFabric)?.adjustableOpacity)config.opacity=fabric.opacity;
         renderFabrics();changed();
       });
       fabricList.append(button);
     }
     const selectedFabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
-    opacityRow.hidden=config.style==="no-bra"||!selectedFabric.transparent;
+    opacityRow.hidden=config.style==="no-bra"||!selectedFabric.adjustableOpacity;
     opacityInput.value=String(config.opacity);
     document.getElementById("sheer-opacity-value").textContent=`${Math.round(config.opacity*100)}%`;
   }
