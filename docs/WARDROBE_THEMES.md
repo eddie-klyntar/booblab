@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.19 — Advanced Bras & Textile Library
+**Current refinement:** BoobLab 0.2.0-alpha.20 — Wardrobe Construction Corrections
 
 ## Wardrobe
 
@@ -28,7 +28,9 @@ The bra catalogue contains seventeen wearable profiles plus the adult-only No Br
 16. Wireless seamless
 17. T-shirt bra
 
-The styles start from the rigged garment mesh, then apply deterministic UV-driven geometry profiles. Each style resets from the original mesh geometry before applying its profile, so repeated style changes do not accumulate deformation. Alpha 19 adds independent padding, support/lift and cup-coverage controls, plus separate strap and band width adjustments. The underwire option is currently a lower-cup seam detail in the material shader, not a separate physical wire mesh.
+The styles start from the rigged garment mesh, then apply deterministic UV-driven geometry profiles. The corrected deformer uses Y for vertical height and Z for forward projection, shapes the lower padding and support zones, and keeps the top attachment edge and lower hem stable. Each adjustment starts from the original mesh geometry, so repeated changes do not accumulate deformation. Padding, support/lift, cup coverage, strap width and band width are independently adjustable. The underwire option is currently a lower-cup seam detail in the material shader, not a separate physical wire mesh.
+
+The five Alpha 19 additions now have stronger construction profiles: Push-up and Padded plunge add pronounced lower-cup and inward fullness; Underwire full cup adds more height and outer support; Wireless seamless uses a softer, less padded profile; and T-shirt bra uses a rounder, evenly padded cup. These remain procedural profiles over the existing cup meshes, not five separately sculpted garment assets. Halter and Racerback keep the source asset's standard strap route because the current GLB contains one shared tie/strap mesh rather than separate routing geometry.
 
 ### Colours
 
@@ -66,7 +68,7 @@ The wardrobe styles modify the existing garment meshes and do not add explicit a
 ### Fit, construction and saved looks
 
 - Cup padding, lift/support and coverage are independent runtime controls.
-- Strap and band widths modify the original cord geometry, returning to that source geometry before each adjustment.
+- Strap and band widths modify the original cord geometry, returning to that source geometry before each adjustment; deformation tapers to zero at open ends to preserve the cup connections.
 - Underwire is currently represented by a lower-cup shader seam accent; a separate rigged metal wire mesh is a future refinement.
 - Trim colour is independently selectable and is now passed into the cup shader.
 - Existing saved looks remain readable. Older snapshots without the Alpha 19 fit fields receive defaults based on their selected bra style.
@@ -136,4 +138,4 @@ The UI supports save, load, duplicate and delete. There are no accounts or cloud
 
 ## Validation notes
 
-The browser-side modules and catalogue/interface wiring are updated in the repository. The user should visually test all ten environments, theme switching while a model is loaded, particle layering, reduced-motion behaviour, and the existing wardrobe/save workflows. Hardware-specific colour response and rendering performance still require browser testing.
+The browser-side modules and catalogue/interface wiring are updated in the repository. Alpha 20 includes static syntax, geometry-repeatability and endpoint-preservation smoke checks; actual browser/WebGL appearance still needs to be checked on the target models. The user should visually test all ten environments, theme switching while a model is loaded, particle layering, reduced-motion behaviour, and the existing wardrobe/save workflows. Hardware-specific colour response and rendering performance still require browser testing.
