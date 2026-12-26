@@ -547,10 +547,15 @@ function drawThemeMotion(id, dt) {
   } else if (id === "halloween") {
     const pulse = .78 + .17 * Math.sin(t * .5);
     motionGlow(1645, 235, 235, "rgba(255,190,146,.16)", pulse);
-    // Low ground fog creeps along the bottom, leaving the portrait centre clear.
-    for (let i = 0; i < 5; i++) {
-      const x = ((i * 430 + t * 13) % (WIDTH + 320)) - 160;
-      motionGlow(x, 1010 + Math.sin(t * .32 + i) * 18, 185, "rgba(158,133,190,.055)", .7);
+    // Fog rolls in short banks at the far edges; it never sweeps across the portrait centre.
+    for (let side = 0; side < 2; side++) {
+      const sign = side ? -1 : 1;
+      const edge = side ? WIDTH : 0;
+      for (let i = 0; i < 3; i++) {
+        const drift = (t * 13 + i * 145) % 440;
+        const x = edge + sign * drift;
+        motionGlow(x, 1010 + Math.sin(t * .32 + i + side) * 18, 155, "rgba(158,133,190,.05)", .7);
+      }
     }
   } else if (id === "valentine") {
     for (let i = 0; i < 9; i++) {
