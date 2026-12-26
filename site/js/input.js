@@ -1,7 +1,7 @@
 // What moves the springs: the motion sensor (shake and tilt) and fingers dragging.
 import * as THREE from "three";
 import { drive, nudge, springs } from "./physics.js?v=6";
-import { camera, metresPerPixel } from "./stage.js?v=4";
+import { camera, metresPerPixel } from "./stage.js?v=5";
 
 const SHAKE_GAIN = 1.5, TILT_GAIN = 0.35, GRAVITY_BLEND = 0.04, GRAVITY = 9.81;
 const DRAG_GAIN = 6.0, GRAB_RADIUS = 0.085, DRAG_MEMORY_MS = 1000;
