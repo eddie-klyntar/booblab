@@ -41,6 +41,7 @@ export const drive = new THREE.Vector3();
 export const springs = [];
 
 const force = new THREE.Vector3();
+const driveForce = new THREE.Vector3();
 const apart = new THREE.Vector3();
 const offset = new THREE.Vector3();
 const lag = new THREE.Vector3();
@@ -225,7 +226,7 @@ function step(dt) {
     heard(speed > BOINK_HARD, speed);
   }
 
-  const boundedDrive = force.copy(drive).clampLength(0, 45);
+  const boundedDrive = driveForce.copy(drive).clampLength(0, 45);
   boundedDrive.z *= DEPTH_GAIN;
 
   for (let i = 0; i < springs.length; i++) {
