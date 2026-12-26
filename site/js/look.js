@@ -81,6 +81,7 @@ float wale = dot(uv, vec2(6400.0, 420.0));
 float rib = cos(wale + fibre.g) * (1.0 - smoothstep(1.3, 2.9, fwidth(wale)));
 diffuseColor.rgb *= 1.0 - 0.11 * hem - 0.22 * seam + 0.025 * rib + 0.22 * fibre.r;
 diffuseColor.rgb += vec3(0.16, 0.018, 0.024) * thread;
+// UNDERWIRE_DETAIL
 float groove = 1.0 - smoothstep(0.00015, 0.00085, abs(edge - 0.0053));
 float clothHeight = 0.000028 * fibre.g - 0.000105 * groove;
 float strength = 1.0 - smoothstep(0.0006, 0.0018, aa);`;
@@ -225,9 +226,13 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
   const colour = wardrobe.colour ?? appearance.fabricColor ?? LOOK.fabric.color;
   const opacity = wardrobe.opacity ?? textile.opacity ?? 1;
   const transparent = opacity < 0.999 || Boolean(textile.transparent) || Boolean(wardrobe.alphaMap);
-  const cloth = wardrobe.trimColor
-    ? CUP_COLOR.replace("vec3(0.76, 0.81, 0.89)", "vec3(0.76, 0.81, 0.89)")
-    : CUP_COLOR;
+  const trim = new THREE.Color(wardrobe.trimColor ?? "#f4e8e8");
+  const trimRgb = "vec3(" + trim.r.toFixed(3) + ", " + trim.g.toFixed(3) + ", " + trim.b.toFixed(3) + ")";
+  let cloth = CUP_COLOR.replace("vec3(0.16, 0.018, 0.024)", trimRgb);
+  const underwireShader = wardrobe.underwire
+    ? "float underwireLine = 1.0 - smoothstep(0.0011, 0.0032, low);\ndiffuseColor.rgb = mix(diffuseColor.rgb, " + trimRgb + ", underwireLine * 0.66);"
+    : "";
+  cloth = cloth.replace("// UNDERWIRE_DETAIL", underwireShader);
   const detail = { color: cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift };
   const outfit = {
     ...LOOK.fabric,
