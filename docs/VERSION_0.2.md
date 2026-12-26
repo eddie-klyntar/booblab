@@ -1,6 +1,16 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.17 — Opaque Portraits, Subdued Themes & Voice Ducking
+**Current preview:** 0.2.0-alpha.18 — Portrait-First Themes & Stronger Voice Mix
+
+## Implemented in alpha.18
+
+- Strips the vertex-colour alpha channel from skin-only meshes while retaining their RGB appearance data; garment transparency remains wardrobe-controlled.
+- Reworks Christmas, Halloween, Summer, Cyberpunk, Aurora, Desert and Glasshouse scenery around subdued edge compositions and clear central negative space.
+- Preserves the established Sakura at Dusk and subdued Valentine compositions.
+- Locks key, fill, rim, hemisphere and environment lighting to the neutral portrait baseline for every theme; camera framing is unchanged.
+- Reduces animated theme atmosphere to eight small, low-opacity particles per environment.
+- Lowers contact and movement Foley to 52% when optional 18+ voice cues are armed and to about 22% while a voice clip is playing, then restores smoothly.
+- Explicitly configures Studio visual-mode materials as opaque and refreshes cache-busted module URLs.
 
 ## Implemented in alpha.17
 
