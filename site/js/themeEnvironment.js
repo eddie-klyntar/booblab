@@ -292,6 +292,7 @@ function clearParticles() {
   if (!activeCamera || !particles) return;
   activeCamera.remove(particles);
   particles.geometry.dispose();
+  particles.material.map?.dispose();
   particles.material.dispose();
   particles = null;
   particleMaterial = null;
@@ -336,8 +337,6 @@ function buildParticles(theme) {
   particles.instanceMatrix.needsUpdate = true;
   if (particles.instanceColor) particles.instanceColor.needsUpdate = true;
   activeCamera.add(particles);
-  texture.dispose = texture.dispose.bind(texture);
-  particles.userData.texture = texture;
 }
 
 export function applyThemeEnvironment(theme, camera, scene) {
