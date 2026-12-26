@@ -2,13 +2,13 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
-import { dragging } from "./input.js";
+import { dragging, onDrag } from "./input.js";
 import { materialFor } from "./look.js";
 import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js";
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
-import { playBoink, ringBell } from "./sound.js";
+import { playBoink, playJiggle, playDrag, ringBell, setAdultSoundAccess } from "./sound.js?v=2";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
 import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js";
 import { getTheme, mountThemeGallery } from "./themes.js";
@@ -165,6 +165,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         currentModel = next;
         currentEntry = entry;
         adultDetailsEnabled = adultDetails;
+        setAdultSoundAccess(adultDetailsEnabled);
         wardrobePanel?.setAdultMode(adultDetailsEnabled);
         syncAdultDetailsButton();
         rebuildThemeEffects(next);
@@ -215,16 +216,21 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
   });
 }
 
+onDrag((pointerId, x, y, nextX, nextY) => {
+  playDrag(Math.hypot(nextX - x, nextY - y));
+});
+
 onBoink((hard, speed) => {
   modes?.flash(hard);
   addBoink(hard, dragging());
-  playBoink(speed);
+  playBoink(speed, hard);
   if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(HAPTIC_MS);
 });
 
-onJiggle(() => {
+onJiggle(speed => {
   addJiggle();
   shakeSnow();
+  playJiggle(speed);
 });
 
 adultDetailsButton.addEventListener("click", async () => {

@@ -171,7 +171,7 @@ function step(dt) {
 }
 
 function jiggle(dt) {
-  let turned = false;
+  let turned = false, turnSpeed = 0;
   for (const s of springs) {
     const speed = s.v.length();
     s.slow = speed < JIGGLE_REST ? s.slow + dt : 0;
@@ -181,6 +181,7 @@ function jiggle(dt) {
       else if (s.heading.dot(s.v) < 0) {
         s.heading.copy(s.v);
         turned = true;
+        turnSpeed = Math.max(turnSpeed, speed);
       }
     }
   }
@@ -190,7 +191,7 @@ function jiggle(dt) {
   sinceJiggle = 0;
   pushed = false;
   driveAtJiggle.copy(drive);
-  felt();
+  felt(turnSpeed);
 }
 
 // Points apart from the second mass to the first and returns the distance between them.

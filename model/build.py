@@ -162,7 +162,7 @@ def write_catalogue():
     data_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "schemaVersion": 2,
-        "version": "0.2.0-alpha.7",
+        "version": "0.2.0-alpha.8",
         "note": "Each model is a distinct rigged GLB generated from an independent Blender geometry profile. Runtime fine-tuning controls apply additional proportional adjustments.",
         "models": PRESETS,
         "appearances": APPEARANCES,

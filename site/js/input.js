@@ -79,7 +79,7 @@ addEventListener("pointermove", (e) => {
     const gain = metresPerPixel * DRAG_GAIN;
     nudge(grip.spring, (e.clientX - grip.x) * gain, (grip.y - e.clientY) * gain);
   }
-  sweep?.(e.pointerId, grip.x, grip.y, e.clientX, e.clientY);
+  if (grip.spring) sweep?.(e.pointerId, grip.x, grip.y, e.clientX, e.clientY);
   grip.x = e.clientX;
   grip.y = e.clientY;
 });

@@ -230,6 +230,29 @@
   #zoom { position: fixed; right: 0.75rem; bottom: 0.75rem; display: flex; gap: 0.5rem; }
   #zoom .chip { width: 2.5rem; font-size: 1.125rem; line-height: 1; padding: 0.5rem 0; }
   #sound svg { display: block; width: 1.125rem; height: 1.125rem; margin: auto; }
+  #sound-settings { width:2.5rem;font-size:1rem; }
+  #sound-card { box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:1rem;
+    border:0;overflow-y:auto;background:#18091259;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px); }
+  #sound-card[open] { display:flex; }
+  #sound-card::backdrop { background:none; }
+  #sound-sheet { box-sizing:border-box;width:100%;max-width:34rem;max-height:92dvh;overflow-y:auto;margin:auto;
+    padding:1.2rem 1.4rem;border:1px solid #ffffff2e;border-radius:1.2rem;background:#24141fee;
+    color:#e6dcea;font:.875rem/1.5 system-ui,sans-serif; }
+  #sound-sheet h1 { margin:0 0 .35rem;font-size:1.15rem; }
+  #sound-sheet h2 { margin:1.1rem 0 .45rem;color:#c5b5c7;font-size:.73rem;letter-spacing:.08em;text-transform:uppercase; }
+  #sound-sheet p { margin:0 0 .65rem;color:#b9aec6; }
+  .sound-range { display:grid;grid-template-columns:1fr auto;gap:.2rem .8rem;margin:.75rem 0;color:#e6dcea;font-size:.8rem; }
+  .sound-range output { color:#e8a7bd;font-variant-numeric:tabular-nums; }
+  .sound-range input { grid-column:1/-1;width:100%;margin:0;accent-color:#e8a7bd; }
+  #sound-profile { box-sizing:border-box;width:100%;padding:.55rem .65rem;border:1px solid #ffffff2a;border-radius:.6rem;
+    background:#1a101a;color:#eee;font:inherit; }
+  #sound-preview-actions,#sound-actions { display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;margin-top:1rem; }
+  #voice-panel { padding:.85rem;border:1px solid #efb6d02e;border-radius:.8rem;background:#8c466012; }
+  #voice-enabled-row { display:flex;gap:.55rem;align-items:flex-start;color:#f0dce8;font-size:.82rem; }
+  #voice-enabled:disabled,#voice-files:disabled { opacity:.45; }
+  #voice-files { box-sizing:border-box;width:100%;margin-top:.7rem;color:#e6dcea;font: .75rem system-ui,sans-serif; }
+  #voice-file-status,#voice-adult-note { margin:.5rem 0 0;color:#c9bdca;font-size:.72rem;overflow-wrap:anywhere; }
+  @media(max-width:34rem) { #sound-sheet { padding:1rem; } }
   #sound[aria-pressed="false"] .waves, #sound[aria-pressed="true"] .mute { display: none; }
   /* Rotate takes the place of Full screen: a page can only turn itself while it is full screen. */
   :fullscreen #full, #rotate { display: none; }
@@ -266,8 +289,8 @@
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=3", "./js/look.js": "./js/look.js?v=7",
-               "./js/physics.js": "./js/physics.js?v=4", "./js/stage.js": "./js/stage.js?v=4", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=8", "./js/themes.js": "./js/themes.js?v=4" } }
+               "./js/input.js": "./js/input.js?v=4", "./js/look.js": "./js/look.js?v=7",
+               "./js/physics.js": "./js/physics.js?v=5", "./js/stage.js": "./js/stage.js?v=4", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=8", "./js/themes.js": "./js/themes.js?v=4" } }
 </script>
 </head>
 <body>
@@ -305,7 +328,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.7</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.8</span>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
@@ -324,6 +347,7 @@
 <div id="fps" class="chip">-- fps</div>
 </div>
 <div id="zoom">
+<button id="sound-settings" class="chip" type="button" aria-label="Sound settings" title="Sound Studio">⚙</button>
 <button id="sound" class="chip" aria-label="Sound" aria-pressed="false" title="Turn sound on" hidden>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
        stroke-linejoin="round" aria-hidden="true">
@@ -364,7 +388,7 @@ in memory while the page is open and a minute or two after, never on disk.</p>
 the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.7</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.8</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -435,6 +459,46 @@ the page resets both counters.</p>
   </div>
 </dialog>
 
+
+<dialog id="sound-card">
+  <div id="sound-sheet" tabindex="-1">
+    <h1>Sound Studio</h1>
+    <p>Procedural physics and material sounds. Sound starts muted and only plays after you enable it with the speaker control.</p>
+    <h2>Levels</h2>
+    <label class="sound-range"><span>Master volume</span><output id="sound-master-value">65%</output>
+      <input id="sound-master" type="range" min="0" max="1" step="0.01" value="0.65"></label>
+    <label class="sound-range"><span>Physics effects</span><output id="sound-physics-value">78%</output>
+      <input id="sound-physics" type="range" min="0" max="1" step="0.01" value="0.78"></label>
+    <label class="sound-range"><span>Material effects</span><output id="sound-material-value">55%</output>
+      <input id="sound-material" type="range" min="0" max="1" step="0.01" value="0.55"></label>
+    <h2>Sound character</h2>
+    <select id="sound-profile" aria-label="Physics sound character">
+      <option value="rubber">Rubber bounce</option>
+      <option value="jelly">Jelly wobble</option>
+      <option value="liquid">Liquid bubble</option>
+      <option value="metal">Metallic spring</option>
+      <option value="soft">Soft thump</option>
+    </select>
+    <div id="sound-preview-actions">
+      <button id="sound-preview-boink" class="chip" type="button">Preview impact</button>
+      <button id="sound-preview-jiggle" class="chip" type="button">Preview wobble</button>
+    </div>
+    <h2>Optional 18+ audio</h2>
+    <div id="voice-panel">
+      <label id="voice-enabled-row"><input id="voice-enabled" type="checkbox" disabled>
+        <span><strong>Enable optional voice cues</strong><br>Only plays during a jiggle event when 18+ Details is active.</span></label>
+      <label class="sound-range"><span>Voice cue volume</span><output id="sound-voice-value">55%</output>
+        <input id="sound-voice" type="range" min="0" max="1" step="0.01" value="0.55"></label>
+      <label for="voice-files">Load your own audio clips (up to 8 files, 12 MB each)</label>
+      <input id="voice-files" type="file" accept="audio/*" multiple disabled>
+      <p id="voice-adult-note">Turn on 18+ Details to unlock this optional audio category. It stays off by default.</p>
+      <p id="voice-file-status" role="status" aria-live="polite">No clips loaded. Choose files you created or have permission to use.</p>
+      <p>Audio is decoded locally in this tab. Files are not uploaded or saved; select them again after reloading.</p>
+    </div>
+    <div id="sound-actions"><button id="sound-close" class="chip" type="button">Done</button></div>
+  </div>
+</dialog>
+
 <dialog id="themes-card">
   <div id="themes-sheet" tabindex="-1">
     <h1>Theme Library</h1>
@@ -456,6 +520,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=6"></script>
+<script type="module" src="js/age-gate.js?v=8"></script>
 </body>
 </html>

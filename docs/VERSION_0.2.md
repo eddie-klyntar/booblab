@@ -1,6 +1,6 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.7 — Diversity & Customisation
+**Current preview:** 0.2.0-alpha.8 — Sound Design & Audio Feedback
 
 ## Implemented in alpha.1
 
@@ -73,6 +73,14 @@
 - Added a visible version chip in the app header and updated the Privacy dialog version.
 
 The ten shape profiles are rig-level adjustments applied to the selected asset. They are not ten newly generated or independently sculpted GLB models. Model asset diversity remains the four distinct rigged GLBs until a separate Blender asset-generation milestone.
+
+## Implemented in alpha.8
+
+- Added procedural Rubber, Jelly, Liquid, Metallic and Soft sound characters.
+- Connected impact, jiggle and drag sound effects to the live physics/input events.
+- Added Sound Studio controls for master, physics, material and voice volumes, sound-character selection, and preview buttons.
+- Added persistent local sound preferences; audio remains muted until explicitly enabled.
+- Added an independent 18+ voice-cue option, gated by 18+ Details and disabled by default. It plays only user-selected audio clips, which are decoded locally and are not uploaded or persisted.
 
 ## Architecture
 
