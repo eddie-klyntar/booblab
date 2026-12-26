@@ -1,7 +1,7 @@
 import { finishes } from "./finishes.js";
 import { FADE } from "./look.js?v=8";
 import { SPAN } from "./imaging.js";
-import { FADE_W } from "./stage.js?v=4";
+import { FADE_W } from "./stage.js?v=5";
 import { areaChange } from "./strain.js";
 
 const VARYINGS = `
