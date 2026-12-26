@@ -487,6 +487,7 @@ export function setAdultSoundAccess(allowed) {
   } else {
     loadVoiceAssets();
   }
+  updateAudioMix();
   updateVoiceControls();
 }
 function mountControls() {
