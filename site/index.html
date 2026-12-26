@@ -288,6 +288,24 @@
   #age-gate-status { min-height:1.25em;color:#f4c4d2 !important;font-size:.8rem; }
   #reset-age-ack { margin-top:.5rem; }
 
+
+  /* Alpha 16 theme stage: a separate crisp backdrop canvas sits behind the transparent Three.js render. */
+  body { isolation:isolate; }
+  #theme-backdrop { position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none; }
+  canvas:not(#theme-backdrop) { position:fixed;inset:0;z-index:1;width:100%;height:100%;touch-action:none; }
+  body[data-theme]::after { content:none !important;display:none !important; }
+  #hint,#loading,#update,.tag,#zoom { z-index:10; }
+  /* Theme cards now show their category, description and a larger scenery swatch. */
+  .theme-option { grid-template-columns:4rem minmax(0,1fr);grid-template-rows:auto auto auto;min-height:5.2rem;
+    transition:background .16s,border-color .16s,transform .16s; }
+  .theme-option:hover { background:#ffffff16;border-color:#ffffff55;transform:translateY(-1px); }
+  .theme-option strong { font-size:.88rem;align-self:end; }
+  .theme-swatch { grid-row:1/4;width:4rem;height:4.15rem; }
+  .theme-option .theme-description { color:#c9bdca;font-size:.71rem;line-height:1.35; }
+  .theme-option .theme-category { width:fit-content;color:var(--theme-accent);font-size:.62rem;font-weight:700;
+    letter-spacing:.09em;text-transform:uppercase; }
+  @media(max-width:34rem) { .theme-option { min-height:4.8rem; } }
+
 </style>
 <!-- The ?v=3 addresses: until 2026-11-13 Cloudflare told browsers to keep the scripts for 4 hours. A browser that
      still holds such copies would mix them with new ones; under a new address it fetches them all again. -->
@@ -334,7 +352,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.15</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.16</span>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
@@ -520,7 +538,7 @@ the page resets both counters.</p>
 <dialog id="themes-card">
   <div id="themes-sheet" tabindex="-1">
     <h1>Theme Library</h1>
-    <p>Change the environment and lighting without changing the model or its outfit.</p>
+    <p>Ten distinct environments, each with its own detailed scenery, atmosphere and lighting. Themes do not apply a colour filter to the model or change its outfit.</p>
     <div id="theme-list" aria-label="Environment themes"></div>
     <div id="themes-close-row"><button id="themes-close" class="chip">Done</button></div>
   </div>
@@ -538,6 +556,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=14"></script>
+<script type="module" src="js/age-gate.js?v=15"></script>
 </body>
 </html>
