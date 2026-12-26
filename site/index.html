@@ -182,7 +182,11 @@
   #wardrobe-sheet h2,#themes-sheet h2 { margin:1.1rem 0 .5rem;color:#c5b5c7;font-size:.73rem;
     letter-spacing:.08em;text-transform:uppercase; }
   #wardrobe-sheet p,#themes-sheet p { margin:0 0 .65rem;color:#b9aec6; }
-  #bra-style-list { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem; }
+  #wardrobe-category-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.7rem 0 .3rem; }
+  #wardrobe-category-list button { min-height:2.5rem;font-weight:650; }
+  #bra-style-list,#clothing-style-list { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem; }
+  #clothing-style-list[hidden],#bra-style-list[hidden] { display:none !important; }
+  #category-description { margin-top:.25rem !important; }
   .wardrobe-option,.fabric-option { min-height:2.4rem;padding:.5rem .65rem;border:1px solid #ffffff24;border-radius:.65rem;
     background:#ffffff0b;color:#e6dcea;font:inherit;text-align:center; }
   .wardrobe-option[aria-pressed="true"],.fabric-option[aria-pressed="true"] { border-color:#efb5cd;background:#ffffff20;box-shadow:inset 0 0 0 1px #efb5cd55; }
@@ -224,7 +228,7 @@
   .theme-option strong { font-size:.85rem; }
   .theme-option span:last-child { color:#b9aec6;font-size:.7rem; }
   @media(max-width:34rem) {
-    #bra-style-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #bra-style-list,#clothing-style-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
     #colour-list { grid-template-columns:repeat(8,minmax(0,1fr));gap:.38rem; }
     #theme-list { grid-template-columns:1fr; }
   }
@@ -328,8 +332,8 @@
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=9",
-               "./js/physics.js": "./js/physics.js?v=6", "./js/stage.js": "./js/stage.js?v=5", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=3", "./js/themes.js": "./js/themes.js?v=3" } }
+               "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=10",
+               "./js/physics.js": "./js/physics.js?v=6", "./js/stage.js": "./js/stage.js?v=5", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=4", "./js/themes.js": "./js/themes.js?v=3" } }
 </script>
 </head>
 <body>
@@ -367,7 +371,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.20</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.21</span>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
@@ -428,7 +432,7 @@ the page resets both counters.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
 <p><a href="audio/credits.html" target="_blank" rel="noopener noreferrer">Audio credits &amp; third-party licences</a></p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.20</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.21</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -471,9 +475,14 @@ the page resets both counters.</p>
   <div id="wardrobe-sheet" tabindex="-1">
     <h1>Wardrobe Studio</h1>
     <p>Mix bra construction, fit, fabric finishes and colours independently. Sheer, chiffon and organza use procedural weave detail with adjustable opacity.</p>
+    <div id="wardrobe-category-list" aria-label="Wardrobe category">
+      <button class="wardrobe-option" type="button" data-category="bras" aria-pressed="true">Bras</button>
+      <button class="wardrobe-option" type="button" data-category="clothing" aria-pressed="false">Clothing</button>
+    </div>
     <h2 id="bra-style-heading">Bra styles · 18 options</h2>
-    <p>Choose a garment profile, then tune its fit independently. The No Bra option appears only while 18+ Details is enabled.</p>
+    <p id="category-description">Choose a bra construction, then tune its fit. No Bra appears only when 18+ Details is enabled.</p>
     <div id="bra-style-list" aria-label="Bra styles"></div>
+    <div id="clothing-style-list" aria-label="Clothing styles" hidden></div>
     <p id="wardrobe-status" role="status" aria-live="polite">Selected: Triangle · Satin</p>
     <section id="fit-controls" aria-label="Bra fit and construction">
       <h2>Bra fit and construction</h2>
@@ -585,6 +594,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=21"></script>
+<script type="module" src="js/age-gate.js?v=22"></script>
 </body>
 </html>
