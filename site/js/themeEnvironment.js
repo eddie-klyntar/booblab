@@ -480,9 +480,11 @@ function motionGlow(x, y, radius, colour, strength = 1) {
   const gradient = motionCtx.createRadialGradient(x, y, 0, x, y, radius);
   gradient.addColorStop(0, colour);
   gradient.addColorStop(1, "rgba(255,255,255,0)");
-  motionCtx.globalAlpha = strength;
+  const previousAlpha = motionCtx.globalAlpha;
+  motionCtx.globalAlpha = previousAlpha * strength;
   motionCtx.fillStyle = gradient;
   motionCtx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  motionCtx.globalAlpha = previousAlpha;
 }
 function drawMotionPetal(p, blossoms = false) {
   motionCtx.save();
@@ -844,12 +846,26 @@ export function applyThemeEnvironment(theme, camera, scene) {
   if (!scene.children.includes(camera)) scene.add(camera);
   paintBackdrop(theme);
   buildParticles(theme);
+  resetThemeMotion(theme);
   document.body.dataset.theme = theme.id;
   document.documentElement.style.setProperty("--theme-accent", theme.accent ?? "#d9c1d0");
 }
 
 export function updateThemeEnvironment(dt) {
-  if (!particles || dt <= 0) return;
+  if (dt <= 0) return;
+  if (document.hidden) {
+    motionAccumulator = 0;
+    return;
+  }
+  if (activeTheme) {
+    motionAccumulator += dt;
+    if (motionAccumulator >= 1 / 30) {
+      const motionStep = Math.min(.08, motionAccumulator);
+      motionAccumulator = 0;
+      drawThemeMotion(activeTheme.environment ?? activeTheme.id, motionStep);
+    }
+  }
+  if (!particles || reducedMotion) return;
   const id = activeTheme?.environment ?? activeTheme?.id;
   const dummy = new THREE.Object3D();
   for (let i = 0; i < particleStates.length; i++) {
@@ -875,6 +891,7 @@ function queueBackdropResize() {
   resizeQueued = true;
   requestAnimationFrame(() => {
     resizeQueued = false;
+    resizeMotionCanvas();
     if (activeTheme) paintBackdrop(activeTheme);
   });
 }
