@@ -22,10 +22,10 @@ export const BRA_STYLES = [
 ];
 
 export const FABRICS = [
-  {id:"cotton",name:"Cotton",roughness:0.88,sheen:0.12,opacity:1,metalness:0},
-  {id:"satin",name:"Satin",roughness:0.24,sheen:0.86,opacity:1,metalness:0},
-  {id:"silk",name:"Silk",roughness:0.34,sheen:0.74,opacity:1,metalness:0},
-  {id:"velvet",name:"Velvet",roughness:0.78,sheen:0.94,opacity:1,metalness:0},
+  {id:"cotton",name:"Cotton",roughness:0.91,sheen:0.08,opacity:1,metalness:0,pattern:"cotton"},
+  {id:"satin",name:"Satin",roughness:0.40,sheen:0.48,opacity:1,metalness:0,pattern:"satin"},
+  {id:"silk",name:"Silk",roughness:0.46,sheen:0.46,opacity:1,metalness:0,pattern:"silk"},
+  {id:"velvet",name:"Velvet",roughness:0.82,sheen:0.64,opacity:1,metalness:0,pattern:"velvet"},
   {id:"lace",name:"Lace",roughness:0.76,sheen:0.28,opacity:0.96,metalness:0,pattern:"lace"},
   {id:"mesh",name:"Mesh",roughness:0.58,sheen:0.18,opacity:0.76,metalness:0,pattern:"mesh"},
   {id:"sheer",name:"Sheer / transparent",roughness:0.42,sheen:0.78,opacity:0.68,metalness:0,transparent:true,adjustableOpacity:true,pattern:"sheer"},
@@ -42,6 +42,17 @@ export const FABRICS = [
   {id:"embroidered",name:"Embroidery",roughness:0.68,sheen:0.38,opacity:1,metalness:0,pattern:"embroidery"},
 ];
 
+export const CLOTHING_STYLES = [
+  {id:"sports-bra",name:"Sports bra · full coverage",description:"A high-coverage compression panel with a broad underband."},
+  {id:"crop-top",name:"Fitted crop top",description:"A close-fitting top with a longer torso panel."},
+  {id:"tank-top",name:"Sleeveless tank top",description:"A higher, longer torso panel for everyday coverage."},
+];
+const CLOTHING_COVERAGE = {
+  "sports-bra": {lower:0.22,upper:0.86,offset:0.0022},
+  "crop-top": {lower:0.09,upper:0.92,offset:0.0020},
+  "tank-top": {lower:0.035,upper:0.985,offset:0.0018},
+};
+
 export const COLOURS = [
   ["Black","#17151a"],["Soft white","#f2eee9"],["Ivory","#e7d8c6"],["Sand","#c6a889"],
   ["Red","#bb1835"],["Burgundy","#641b35"],["Cherry","#e12b55"],["Coral","#ed7167"],
@@ -55,7 +66,7 @@ export const COLOURS = [
 
 const FIT_DEFAULTS = {padding:0,lift:0,coverage:0.5,strapWidth:1,bandWidth:1,underwire:false};
 export const DEFAULT_WARDROBE = {
-  style:"triangle",fabric:"satin",colour:"#8c0019",opacity:0.68,trim:"#f4e8e8",
+  category:"bras",style:"triangle",garment:"sports-bra",fabric:"cotton",colour:"#8c0019",opacity:0.68,trim:"#f4e8e8",
   ...FIT_DEFAULTS,
 };
 
@@ -64,7 +75,23 @@ function patternTexture(kind) {
   canvas.width=canvas.height=size;
   const ctx=canvas.getContext("2d");
   ctx.clearRect(0,0,size,size);
-  if(kind==="sheer"){
+  if(kind==="cotton" || kind==="satin" || kind==="silk" || kind==="velvet"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    const spacing=kind==="cotton"?7:kind==="satin"?11:kind==="silk"?17:23;
+    ctx.strokeStyle=kind==="velvet"?"rgba(255,255,255,.12)":"rgba(255,255,255,.22)";
+    ctx.lineWidth=kind==="cotton"?1.5:1;
+    for(let y=0;y<size;y+=spacing){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y);ctx.stroke();}
+    ctx.strokeStyle="rgba(0,0,0,.16)";
+    for(let x=0;x<size;x+=spacing){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();}
+    if(kind==="satin" || kind==="silk"){
+      ctx.strokeStyle="rgba(255,255,255,.10)";ctx.lineWidth=3;
+      for(let y=-size;y<size*2;y+=spacing*4){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y-size*.45);ctx.stroke();}
+    }
+    if(kind==="velvet"){
+      ctx.strokeStyle="rgba(255,255,255,.15)";ctx.lineWidth=2;
+      for(let x=0;x<size;x+=5){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+2,size);ctx.stroke();}
+    }
+  } else if(kind==="sheer"){
     ctx.fillStyle="rgb(255,255,255)";ctx.fillRect(0,0,size,size);
     ctx.strokeStyle="rgb(198,198,198)";ctx.lineWidth=1;
     for(let i=-size;i<size*2;i+=8){
@@ -130,7 +157,7 @@ function patternTexture(kind) {
   }
   const texture=new THREE.CanvasTexture(canvas);
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-  const repeat=["chiffon","organza","embroidery"].includes(kind)?10:kind==="denim"?14:20;
+  const repeat=["chiffon","organza","embroidery"].includes(kind)?10:kind==="denim"?14:["cotton","satin","silk","velvet"].includes(kind)?6:20;
   texture.repeat.set(kind==="sheer"?8:repeat,kind==="sheer"?8:repeat);
   return texture;
 }
@@ -242,10 +269,63 @@ function deformCord(mesh, factor) {
   if(previous!==source)previous.dispose();
 }
 
+
+function garmentPanelGeometry(bodyMesh, coverage) {
+  const source=bodyMesh.geometry;
+  const position=source.getAttribute("position"), normal=source.getAttribute("normal");
+  if(!position||!normal)return null;
+  if(!source.boundingBox)source.computeBoundingBox();
+  const bounds=source.boundingBox,minY=bounds.min.y,maxY=bounds.max.y,span=Math.max(1e-5,maxY-minY);
+  const low=minY+span*coverage.lower,high=minY+span*coverage.upper;
+  const sourceIndex=source.index,indexCount=sourceIndex?sourceIndex.count:position.count,selected=[];
+  for(let i=0;i+2<indexCount;i+=3){
+    const a=sourceIndex?sourceIndex.getX(i):i,b=sourceIndex?sourceIndex.getX(i+1):i+1,c=sourceIndex?sourceIndex.getX(i+2):i+2;
+    const centreY=(position.getY(a)+position.getY(b)+position.getY(c))/3;
+    if(centreY>=low&&centreY<=high)selected.push(a,b,c);
+  }
+  if(selected.length<3)return null;
+  const geometry=source.clone(),raised=new Float32Array(position.count*3),uv=new Float32Array(position.count*2);
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    raised[i*3]=x+normal.getX(i)*coverage.offset;
+    raised[i*3+1]=y+normal.getY(i)*coverage.offset;
+    raised[i*3+2]=z+normal.getZ(i)*coverage.offset;
+    uv[i*2]=Math.atan2(x,z)/(Math.PI*2)+0.5;
+    uv[i*2+1]=(y-minY)/span;
+  }
+  geometry.setAttribute("position",new THREE.BufferAttribute(raised,3));
+  geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+  geometry.deleteAttribute("color");
+  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(selected),1));
+  geometry.clearGroups();
+  geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function ensureClothingMeshes(model) {
+  if(model.getObjectByName?.("garment_sports-bra"))return;
+  const body=model.getObjectByName?.("body");
+  if(!body?.geometry||!body.parent)return;
+  for(const style of CLOTHING_STYLES){
+    const geometry=garmentPanelGeometry(body,CLOTHING_COVERAGE[style.id]);
+    if(!geometry)continue;
+    const garment=body.clone(false);
+    garment.name="garment_"+style.id;
+    garment.geometry=geometry;
+    garment.material=Array.isArray(body.material)?body.material.map(item=>item.clone()):body.material?.clone();
+    garment.frustumCulled=false;garment.castShadow=false;garment.receiveShadow=true;
+    garment.userData={...garment.userData,wardrobeGenerated:true,garmentId:style.id};
+    body.parent.add(garment);
+  }
+}
+
 export function applyWardrobe(model, config, appearance, materialFor, adultDetailsEnabled=false) {
+  ensureClothingMeshes(model);
+  const category=config.category==="clothing"?"clothing":"bras";
+  const garmentId=CLOTHING_STYLES.some(item=>item.id===config.garment)?config.garment:CLOTHING_STYLES[0].id;
   const requestedStyle=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
   const style=requestedStyle.adultOnly&&!adultDetailsEnabled?BRA_STYLES[0]:requestedStyle;
-  const bare=Boolean(style.bare&&adultDetailsEnabled);
+  const bare=Boolean(category==="bras"&&style.bare&&adultDetailsEnabled);
   const fabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
   const fit={
     padding:THREE.MathUtils.clamp(Number(config.padding??style.fit?.padding??0),0,1),
@@ -259,16 +339,19 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
     if(!mesh.isMesh)return;
     mesh.frustumCulled=false;
     const isCup=mesh.name==="cup_left"||mesh.name==="cup_right";
-    const isCloth=["cup_left","cup_right","ties","bands"].includes(mesh.name);
+    const isGarment=mesh.name.startsWith("garment_");
+    const isBraCloth=["cup_left","cup_right","ties","bands"].includes(mesh.name);
+    const isCloth=isBraCloth||isGarment;
     // No Bra must remove not only the garment draw calls but also their
     // contribution to the stage shadow map. This avoids cup-shaped ghost shadows.
-    mesh.castShadow=!(bare&&isCloth);
+    mesh.castShadow=isGarment?(category==="clothing"&&mesh.name==="garment_"+garmentId):!(bare&&isBraCloth||category==="clothing"&&isBraCloth);
     mesh.receiveShadow=true;
     const isAdultDetail=mesh.name.startsWith("adult_areola_")||mesh.name.startsWith("adult_nipple_");
     if(isCup&&!bare)deformCup(mesh,style.profile,fit);
     if(mesh.name==="ties"&&!bare)deformCord(mesh,fit.strapWidth);
     if(mesh.name==="bands"&&!bare)deformCord(mesh,fit.bandWidth);
-    if(isCloth)mesh.visible=!bare&&(mesh.name!=="ties"||style.straps);
+    if(isBraCloth)mesh.visible=category==="bras"&&!bare&&(mesh.name!=="ties"||style.straps);
+    if(isGarment)mesh.visible=category==="clothing"&&!bare&&mesh.name==="garment_"+garmentId;
     if(isAdultDetail)mesh.visible=adultDetailsEnabled&&(["sheer","mesh","lace"].includes(fabric.id)||bare);
     const previousMaterial=mesh.material;
     mesh.material=materialFor(mesh,appearance,{
@@ -277,7 +360,7 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
       fabric,
       trimColor:config.trim,
       alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
-      bumpMap:["ribbed","glitter","sheer","denim","leather","chiffon","jersey","wool","organza","suede","embroidered"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      bumpMap:["ribbed","glitter","sheer","denim","leather","chiffon","jersey","wool","organza","suede","embroidered","cotton","satin","silk","velvet"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
       opacity:fabric.adjustableOpacity?config.opacity:fabric.opacity,
     });
     if(previousMaterial && previousMaterial!==mesh.material) {
@@ -295,170 +378,118 @@ function readSaved(){
 function writeSaved(items){localStorage.setItem("booblab.savedLooks.v1",JSON.stringify(items));}
 
 export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=()=>false}){
-  const dialog=document.getElementById("wardrobe-card");
-  const open=document.getElementById("wardrobe-open");
-  const close=document.getElementById("wardrobe-close");
-  const styleList=document.getElementById("bra-style-list");
-  const colourList=document.getElementById("colour-list");
-  const fabricList=document.getElementById("fabric-list");
-  const colourInput=document.getElementById("custom-colour");
-  const opacityInput=document.getElementById("sheer-opacity");
-  const opacityRow=document.getElementById("sheer-opacity-row");
-  const fitControls=document.getElementById("fit-controls");
-  const trimInput=document.getElementById("trim-colour");
-  const savedSelect=document.getElementById("saved-look-list");
-  const savedName=document.getElementById("saved-look-name");
-  const saveButton=document.getElementById("save-look");
-  const duplicateButton=document.getElementById("duplicate-look");
-  const loadButton=document.getElementById("load-look");
-  const deleteButton=document.getElementById("delete-look");
-  let config={...DEFAULT_WARDROBE};
-  let adultMode=Boolean(isAdultMode());
-  let saved=readSaved();
-
+  const dialog=document.getElementById("wardrobe-card"),open=document.getElementById("wardrobe-open"),close=document.getElementById("wardrobe-close");
+  const styleList=document.getElementById("bra-style-list"),clothingList=document.getElementById("clothing-style-list");
+  const categoryList=document.getElementById("wardrobe-category-list"),colourList=document.getElementById("colour-list"),fabricList=document.getElementById("fabric-list");
+  const colourInput=document.getElementById("custom-colour"),opacityInput=document.getElementById("sheer-opacity"),opacityRow=document.getElementById("sheer-opacity-row");
+  const fitControls=document.getElementById("fit-controls"),trimInput=document.getElementById("trim-colour"),savedSelect=document.getElementById("saved-look-list");
+  const savedName=document.getElementById("saved-look-name"),saveButton=document.getElementById("save-look"),duplicateButton=document.getElementById("duplicate-look");
+  const loadButton=document.getElementById("load-look"),deleteButton=document.getElementById("delete-look");
+  let config={...DEFAULT_WARDROBE},adultMode=Boolean(isAdultMode()),saved=readSaved();
   const changed=()=>onChange({...config});
   function fitForStyle(style){return {...FIT_DEFAULTS,...(style.fit??{})};}
+  function selectedFabricName(){return (FABRICS.find(item=>item.id===config.fabric)??FABRICS[0]).name;}
+  function selectedItemName(){return config.category==="clothing"?(CLOTHING_STYLES.find(item=>item.id===config.garment)??CLOTHING_STYLES[0]).name:(BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0]).name;}
+  function updateStatus(prefix="Selected"){document.getElementById("wardrobe-status").textContent=prefix+": "+selectedItemName()+" · "+selectedFabricName();}
   function syncFitControls(){
-    const controls=[["padding","bra-padding"],["lift","bra-lift"],["coverage","bra-coverage"],
-      ["strapWidth","bra-strap-width"],["bandWidth","bra-band-width"]];
-    for(const [key,id] of controls){
-      const input=document.getElementById(id),output=document.getElementById(id+"-value");
-      input.value=String(config[key]);
-      output.textContent=Math.round(config[key]*100)+"%";
+    for(const [key,id] of [["padding","bra-padding"],["lift","bra-lift"],["coverage","bra-coverage"],["strapWidth","bra-strap-width"],["bandWidth","bra-band-width"]]){
+      const input=document.getElementById(id),output=document.getElementById(id+"-value");input.value=String(config[key]);output.textContent=Math.round(config[key]*100)+"%";
     }
-    document.getElementById("bra-underwire").checked=Boolean(config.underwire);
-    trimInput.value=config.trim;
+    document.getElementById("bra-underwire").checked=Boolean(config.underwire);trimInput.value=config.trim;
+  }
+  function renderCategory(){
+    for(const button of categoryList.querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.category===config.category));
+    const bras=config.category==="bras";
+    document.getElementById("bra-style-heading").textContent=bras?"Bra styles · "+BRA_STYLES.filter(item=>!item.adultOnly||adultMode).length+" options":"Clothing · "+CLOTHING_STYLES.length+" options";
+    styleList.hidden=!bras;clothingList.hidden=bras;fitControls.hidden=!bras||config.style==="no-bra";
+    document.getElementById("category-description").textContent=bras
+      ?"Choose a bra construction, then tune its fit. No Bra appears only when 18+ Details is enabled."
+      :"Choose a torso-covering garment. These garments are separate skinned meshes that follow the selected model.";
   }
   function renderStyles(){
     styleList.replaceChildren();
-    const available=BRA_STYLES.filter(item=>!item.adultOnly||adultMode);
-    document.getElementById("bra-style-heading").textContent="Bra styles · "+available.length+" options";
-    for(const style of available){
-      const button=document.createElement("button");button.type="button";button.className="wardrobe-option";
-      button.textContent=style.name;button.dataset.styleId=style.id;button.setAttribute("aria-pressed",String(config.style===style.id));
-      button.title=style.description;
-      button.addEventListener("click",()=>{
-        config.style=style.id;
-        if(!style.adultOnly)Object.assign(config,fitForStyle(style));
-        renderStyles();syncFitControls();renderFabrics();changed();
-        document.getElementById("wardrobe-status").textContent="Selected: "+style.name+" · "+(FABRICS.find(item=>item.id===config.fabric)?.name??"Fabric");
-      });
+    for(const style of BRA_STYLES.filter(item=>!item.adultOnly||adultMode)){
+      const button=document.createElement("button");button.type="button";button.className="wardrobe-option";button.textContent=style.name;
+      button.dataset.styleId=style.id;button.setAttribute("aria-pressed",String(config.style===style.id));button.title=style.description;
+      button.addEventListener("click",()=>{config.style=style.id;if(!style.adultOnly)Object.assign(config,fitForStyle(style));renderStyles();syncFitControls();renderFabrics();renderCategory();updateStatus();changed();});
       styleList.append(button);
     }
-    const bare=config.style==="no-bra";
-    colourList.previousElementSibling.hidden=bare;
-    colourList.hidden=bare;
-    document.getElementById("colour-tools").hidden=bare;
-    fabricList.previousElementSibling.hidden=bare;
-    fabricList.hidden=bare;
+    clothingList.replaceChildren();
+    for(const garment of CLOTHING_STYLES){
+      const button=document.createElement("button");button.type="button";button.className="wardrobe-option";button.textContent=garment.name;
+      button.dataset.garmentId=garment.id;button.setAttribute("aria-pressed",String(config.garment===garment.id));button.title=garment.description;
+      button.addEventListener("click",()=>{config.garment=garment.id;renderStyles();updateStatus();changed();});
+      clothingList.append(button);
+    }
+    const bare=config.category==="bras"&&config.style==="no-bra";
+    colourList.previousElementSibling.hidden=bare;colourList.hidden=bare;document.getElementById("colour-tools").hidden=bare;
+    fabricList.previousElementSibling.hidden=bare;fabricList.hidden=bare;
     opacityRow.hidden=bare||!Boolean(FABRICS.find(item=>item.id===config.fabric)?.adjustableOpacity);
-    fitControls.hidden=bare;
+    renderCategory();
   }
   function renderColours(){
     colourList.replaceChildren();
     for(const [name,value] of COLOURS){
-      const button=document.createElement("button");button.type="button";button.className="colour-swatch";
-      button.style.setProperty("--swatch",value);button.setAttribute("aria-label",name);
-      button.title=name;button.dataset.colour=value;button.setAttribute("aria-pressed",String(config.colour.toLowerCase()===value.toLowerCase()));
-      button.addEventListener("click",()=>{config.colour=value;colourInput.value=value;renderColours();changed();document.getElementById("wardrobe-status").textContent="Colour: "+name;});
-      colourList.append(button);
+      const button=document.createElement("button");button.type="button";button.className="colour-swatch";button.style.setProperty("--swatch",value);
+      button.setAttribute("aria-label",name);button.title=name;button.dataset.colour=value;button.setAttribute("aria-pressed",String(config.colour.toLowerCase()===value.toLowerCase()));
+      button.addEventListener("click",()=>{config.colour=value;colourInput.value=value;renderColours();changed();updateStatus("Colour");});colourList.append(button);
     }
   }
   function renderFabrics(){
     fabricList.replaceChildren();
     for(const fabric of FABRICS){
-      const button=document.createElement("button");button.type="button";button.className="fabric-option";
-      button.textContent=fabric.name;button.dataset.fabricId=fabric.id;button.title=fabric.name;button.setAttribute("aria-pressed",String(config.fabric===fabric.id));
-      button.addEventListener("click",()=>{
-        const previousFabric=config.fabric;
-        config.fabric=fabric.id;
-        opacityRow.hidden=!fabric.adjustableOpacity;
-        if(fabric.adjustableOpacity&&!FABRICS.find(item=>item.id===previousFabric)?.adjustableOpacity)config.opacity=fabric.opacity;
-        renderFabrics();changed();document.getElementById("wardrobe-status").textContent="Fabric: "+fabric.name;
-      });
+      const button=document.createElement("button");button.type="button";button.className="fabric-option";button.textContent=fabric.name;
+      button.dataset.fabricId=fabric.id;button.title=fabric.name;button.setAttribute("aria-pressed",String(config.fabric===fabric.id));
+      button.addEventListener("click",()=>{const previous=config.fabric;config.fabric=fabric.id;opacityRow.hidden=!fabric.adjustableOpacity;
+        if(fabric.adjustableOpacity&&!FABRICS.find(item=>item.id===previous)?.adjustableOpacity)config.opacity=fabric.opacity;
+        renderFabrics();changed();updateStatus("Fabric");});
       fabricList.append(button);
     }
-    const selectedFabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
-    opacityRow.hidden=config.style==="no-bra"||!selectedFabric.adjustableOpacity;
-    opacityInput.value=String(config.opacity);
-    document.getElementById("sheer-opacity-value").textContent=`${Math.round(config.opacity*100)}%`;
+    const selected=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
+    opacityRow.hidden=(config.category==="bras"&&config.style==="no-bra")||!selected.adjustableOpacity;
+    opacityInput.value=String(config.opacity);document.getElementById("sheer-opacity-value").textContent=Math.round(config.opacity*100)+"%";
   }
-  function updateSavedActions(){
-    const has=saved.some(item=>item.id===savedSelect.value);
-    deleteButton.disabled=!has;loadButton.disabled=!has;duplicateButton.disabled=!has;
-  }
+  function updateSavedActions(){const has=saved.some(item=>item.id===savedSelect.value);deleteButton.disabled=!has;loadButton.disabled=!has;duplicateButton.disabled=!has;}
   function refreshSaved(selectedId=""){
-    saved=readSaved();savedSelect.replaceChildren();
-    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a saved look";savedSelect.append(placeholder);
+    saved=readSaved();savedSelect.replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a saved look";savedSelect.append(placeholder);
     for(const item of saved){const option=document.createElement("option");option.value=item.id;option.textContent=item.name;savedSelect.append(option);}
-    savedSelect.value=selectedId;
-    updateSavedActions();
+    savedSelect.value=selectedId;updateSavedActions();
   }
-  open.addEventListener("click",()=>dialog.showModal());
-  close.addEventListener("click",()=>dialog.close());
-  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+  for(const button of categoryList.querySelectorAll("button"))button.addEventListener("click",()=>{
+    const category=button.dataset.category;if(category!=="bras"&&category!=="clothing")return;
+    config.category=category;if(category==="clothing"&&config.style==="no-bra")config.style=DEFAULT_WARDROBE.style;
+    renderStyles();renderColours();renderFabrics();syncFitControls();updateStatus();changed();
+  });
+  open.addEventListener("click",()=>dialog.showModal());close.addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
   trimInput.addEventListener("input",()=>{config.trim=trimInput.value;changed();});
   for(const [key,id] of [["padding","bra-padding"],["lift","bra-lift"],["coverage","bra-coverage"],["strapWidth","bra-strap-width"],["bandWidth","bra-band-width"]]){
-    document.getElementById(id).addEventListener("input",event=>{
-      config[key]=Number(event.currentTarget.value);
-      document.getElementById(id+"-value").textContent=Math.round(config[key]*100)+"%";
-      changed();
-    });
+    document.getElementById(id).addEventListener("input",event=>{config[key]=Number(event.currentTarget.value);document.getElementById(id+"-value").textContent=Math.round(config[key]*100)+"%";changed();});
   }
-  document.getElementById("bra-underwire").addEventListener("change",event=>{
-    config.underwire=event.currentTarget.checked;changed();
-  });
+  document.getElementById("bra-underwire").addEventListener("change",event=>{config.underwire=event.currentTarget.checked;changed();});
   colourInput.addEventListener("input",()=>{config.colour=colourInput.value;renderColours();changed();});
-  opacityInput.addEventListener("input",()=>{config.opacity=Number(opacityInput.value);document.getElementById("sheer-opacity-value").textContent=`${Math.round(config.opacity*100)}%`;changed();});
-  saveButton.addEventListener("click",()=>{
-    const name=savedName.value.trim();if(!name){savedName.focus();return;}
-    saved.unshift({id:crypto.randomUUID(),name,snapshot:getSnapshot()});
-    saved=saved.slice(0,40);writeSaved(saved);refreshSaved(saved[0].id);
-  });
-  duplicateButton.addEventListener("click",()=>{
-    const item=saved.find(x=>x.id===savedSelect.value);if(!item)return;
-    const name=savedName.value.trim()||`${item.name} copy`;
-    saved.unshift({id:crypto.randomUUID(),name,snapshot:structuredClone(item.snapshot)});
-    writeSaved(saved);refreshSaved(saved[0].id);
-  });
-  loadButton.addEventListener("click",async()=>{
-    const item=saved.find(x=>x.id===savedSelect.value);if(!item)return;
-    await onLoadSnapshot(item.snapshot);dialog.close();
-  });
-  deleteButton.addEventListener("click",()=>{
-    saved=saved.filter(x=>x.id!==savedSelect.value);writeSaved(saved);refreshSaved();
-  });
-  savedSelect.addEventListener("change",()=>{
-    updateSavedActions();
-  });
-  renderStyles();renderColours();renderFabrics();syncFitControls();refreshSaved();
-  document.getElementById("wardrobe-status").textContent="Selected: Triangle · Satin";
+  opacityInput.addEventListener("input",()=>{config.opacity=Number(opacityInput.value);document.getElementById("sheer-opacity-value").textContent=Math.round(config.opacity*100)+"%";changed();});
+  saveButton.addEventListener("click",()=>{const name=savedName.value.trim();if(!name){savedName.focus();return;}saved.unshift({id:crypto.randomUUID(),name,snapshot:getSnapshot()});saved=saved.slice(0,40);writeSaved(saved);refreshSaved(saved[0].id);});
+  duplicateButton.addEventListener("click",()=>{const item=saved.find(x=>x.id===savedSelect.value);if(!item)return;const name=savedName.value.trim()||item.name+" copy";saved.unshift({id:crypto.randomUUID(),name,snapshot:structuredClone(item.snapshot)});writeSaved(saved);refreshSaved(saved[0].id);});
+  loadButton.addEventListener("click",async()=>{const item=saved.find(x=>x.id===savedSelect.value);if(!item)return;await onLoadSnapshot(item.snapshot);dialog.close();});
+  deleteButton.addEventListener("click",()=>{saved=saved.filter(x=>x.id!==savedSelect.value);writeSaved(saved);refreshSaved();});
+  savedSelect.addEventListener("change",updateSavedActions);
+  renderStyles();renderColours();renderFabrics();syncFitControls();refreshSaved();updateStatus();
   return {
     getConfig:()=>({...config}),
-    setAdultMode(enabled){
-      adultMode=Boolean(enabled);
-      let reset=false;
-      if(!adultMode&&config.style==="no-bra"){config.style=DEFAULT_WARDROBE.style;reset=true;}
-      renderStyles();
-      if(reset)changed();
-    },
+    setAdultMode(enabled){adultMode=Boolean(enabled);let reset=false;if(!adultMode&&config.style==="no-bra"){config.style=DEFAULT_WARDROBE.style;reset=true;}renderStyles();if(reset)changed();},
     setConfig(next){
-      config={...DEFAULT_WARDROBE,...next};
+      config={...DEFAULT_WARDROBE,...next};config.category=config.category==="clothing"?"clothing":"bras";
       if(config.style==="no-bra"&&!adultMode)config.style=DEFAULT_WARDROBE.style;
+      if(!CLOTHING_STYLES.some(item=>item.id===config.garment))config.garment=DEFAULT_WARDROBE.garment;
       const selectedStyle=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
-      for(const [key,value] of Object.entries(fitForStyle(selectedStyle))){
-        if(next[key]===undefined)config[key]=value;
-      }
+      for(const [key,value] of Object.entries(fitForStyle(selectedStyle)))if(next[key]===undefined)config[key]=value;
       config.opacity=THREE.MathUtils.clamp(Number(config.opacity??0.68),0.42,0.92);
-      config.padding=THREE.MathUtils.clamp(Number(config.padding),0,1);
-      config.lift=THREE.MathUtils.clamp(Number(config.lift),0,1);
-      config.coverage=THREE.MathUtils.clamp(Number(config.coverage),0,1);
-      config.strapWidth=THREE.MathUtils.clamp(Number(config.strapWidth),0.7,1.7);
+      config.padding=THREE.MathUtils.clamp(Number(config.padding),0,1);config.lift=THREE.MathUtils.clamp(Number(config.lift),0,1);
+      config.coverage=THREE.MathUtils.clamp(Number(config.coverage),0,1);config.strapWidth=THREE.MathUtils.clamp(Number(config.strapWidth),0.7,1.7);
       config.bandWidth=THREE.MathUtils.clamp(Number(config.bandWidth),0.7,1.7);
       config.trim=/^#[0-9a-f]{6}$/i.test(config.trim)?config.trim:DEFAULT_WARDROBE.trim;
-      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();syncFitControls();
-      document.getElementById("wardrobe-status").textContent="Selected: "+(selectedStyle.name)+" · "+(FABRICS.find(item=>item.id===config.fabric)?.name??"Fabric");
-      changed();
+      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();syncFitControls();updateStatus();changed();
     },
   };
 }
