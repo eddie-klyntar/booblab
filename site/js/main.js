@@ -4,7 +4,7 @@ import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
 import { dragging, onDrag } from "./input.js";
 import { materialFor } from "./look.js";
-import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js";
+import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=6";
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
@@ -286,7 +286,7 @@ let last = performance.now();
 renderer.setAnimationLoop(now => {
   const elapsed = Math.max(0, (now - last) / 1000), dt = Math.min(elapsed, MAX_FRAME_S);
   last = now;
-  advance(dt);
+  advance(elapsed);
   easeZoom(dt);
   if (ornaments.parent && ornaments.visible) {
     const strike = swingBell(dt);
