@@ -1,6 +1,19 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.23 — Textile Material Refinement
+**Current preview:** 0.2.0-alpha.24 — Consolidated Sleeveless Upper-Torso Collection
+
+## Implemented in alpha.24
+
+This release combines the previously planned upper-body clothing milestones into one update, staying within the geometry of the current cropped torso assets.
+
+- Clothing now offers fifteen upper-torso styles: sports bra, crop top, tank top, crew-neck top, scoop-neck top, V-neck blouse, square-neck blouse, button-front blouse, wrap blouse, high-neck top, knit sweater top, hoodie-inspired pullover, open jacket top, blazer-style top and formal draped top.
+- Every style has its own torso coverage profile, neckline curve, side rise and lower hem; selected profiles can also introduce a small asymmetric wrap shape.
+- Adds procedural construction details for neck bindings, button/placket lines, wrap seams, knit ribs, hoodie-style pocket/drawcord accents, jacket/blazer lapels and formal drape lines.
+- Garment panels are generated lazily on first selection and cached on the model. The other catalogue entries do not create unused geometry in advance.
+- All styles are sleeveless, torso-only adaptations to the current cropped upper-torso surface. There are no fabricated sleeves, shoulders, hood volume, full three-dimensional collars or lower-body garments.
+- The existing 18 fabrics, colours, adjustable opacity, trim and saved-look system remain available.
+
+This is one consolidated clothing update, not six separate milestone releases. True sleeved garments require a model asset with shoulders and upper arms; the current update intentionally avoids implying that geometry exists.
 
 ## Implemented in alpha.23
 
