@@ -10,7 +10,7 @@ import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
-import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=2";
+import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=3";
 import { getTheme, mountThemeGallery } from "./themes.js?v=3";
 
 const MAX_FRAME_S = 0.05, HAPTIC_MS = 12;
