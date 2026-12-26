@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.3.1 — Sheer Material & Interface Polish
+**Current refinement:** BoobLab 0.2.0-alpha.16 — High-Fidelity Theme Environments
 
 ## Wardrobe
 
@@ -52,16 +52,30 @@ The wardrobe styles modify the existing garment meshes and do not add explicit a
 
 ## Environment themes
 
-Six independent themes are included:
+The library contains ten distinct environments. They are separate from the Studio visual shader modes and do not apply a full-screen colour filter to the model.
 
-- Default Studio
-- Christmas Wonderland
-- Halloween
-- Valentine
-- Summer Escape
-- Cyberpunk
+| Theme | Environment treatment |
+|---|---|
+| Default Studio | Neutral portrait stage, softbox reflections and a subtle floor bounce. |
+| Christmas Wonderland | Alpine twilight, snowy mountain layers, falling snow, fur trim and the animated bell. |
+| Haunted Hollow | Moonlit gothic skyline, bare trees, violet ambience and drifting embers. |
+| Rose Reverie | Layered rose-coloured bokeh, soft romantic scenery and floating petals. |
+| Summer Escape | Sunlit coastal horizon, distant islands, sea highlights and airy aqua fill. |
+| Neon District | Layered neon cityscape, luminous building details and a perspective grid. |
+| Aurora Borealis | Polar night, layered aurora ribbons, distant snowy peaks and stars. |
+| Sakura at Dusk | Japanese garden at sunset, branch silhouettes and drifting cherry blossoms. |
+| Desert Dusk | Sandstone mesas, long dune curves, amber sunlight and drifting dust. |
+| Glasshouse | Arched conservatory glazing, filtered daylight, hanging foliage and pollen. |
 
-Themes change the scene lighting and background independently of the selected model and wardrobe. Christmas remains available with its snow, fur trim and animated bell. Other themes use environment-specific backgrounds, lighting and lightweight CSS particle/atmosphere effects.
+### Rendering and fidelity
+
+- A dedicated 2D backdrop canvas is generated locally at a capped high resolution and sits behind the transparent Three.js canvas.
+- Each theme has its own scenery composition, rather than sharing one background with a different colour overlay.
+- A lightweight instanced particle layer supplies theme-specific atmosphere. It remains behind the model and uses a single instanced draw call.
+- Stage lights use a neutral key with restrained coloured fill/rim accents so the environment can change without washing the model in a global tint.
+- Environment selection does not replace or recolour the model's materials, modify the GLB, change the rig, or affect wardrobe settings.
+- The existing Christmas snow, fur trim and animated bell remain available.
+- All background and particle assets are generated in the browser. No external image/texture download or Blender step is required.
 
 ## Saved looks
 
@@ -96,4 +110,4 @@ The UI supports save, load, duplicate and delete. There are no accounts or cloud
 
 ## Validation notes
 
-The browser-side modules are syntax-checked and the catalogue/interface wiring is verified before commit. The user should test the sheer weave, opacity range, garment silhouettes, theme changes and local save/load in the browser. Hardware-specific transparency sorting and garment appearance still require visual testing.
+The browser-side modules and catalogue/interface wiring are updated in the repository. The user should visually test all ten environments, theme switching while a model is loaded, particle layering, reduced-motion behaviour, and the existing wardrobe/save workflows. Hardware-specific colour response and rendering performance still require browser testing.
