@@ -105,6 +105,16 @@ float strength = 1.0 - smoothstep(1.6, 3.2, fwidth(braid));
 float twist = sin(braid);
 diffuseColor.rgb *= 0.89 + 0.055 * twist * strength;
 float clothHeight = 0.000032 * twist;`;
+const PANEL_COLOR = `
+float fibreA = lattice(vRest * 920.0).r - 0.5;
+float fibreB = lattice(vRest.yzx * 1460.0 + 7.0).g - 0.5;
+float warp = sin(vCloth.x * 2100.0 + fibreA * 1.7);
+float weft = cos(vCloth.y * 1650.0 + fibreB * 1.9);
+float weave = (warp + weft) * 0.5;
+diffuseColor.rgb *= 0.985 + 0.045 * weave + 0.035 * fibreA;
+float clothHeight = 0.000018 * weave + 0.000012 * fibreB;
+float strength = 0.55;
+`;
 const SKIN_COLOR = `
 float tone = 0.58 * lattice(vRest * 34.0).r + 0.42 * lattice(vRest.yzx * 96.0 + 5.0).g;
 float grain = 0.55 * lattice(vRest.yzx * 280.0 + 11.0).r + 0.45 * lattice(vRest.zxy * 640.0 + 23.0).g;
@@ -175,16 +185,18 @@ function base(look, more) {
 
 // Keep the exported fabric name in Studio so the other looks can use the same depth offsets.
 const GARMENT_MESHES = new Set(["cup_left", "cup_right", "bands", "ties"]);
+const isGarmentPanel = mesh => mesh.name?.startsWith("garment_");
 
 export function surface(mesh) {
   // Blender's glTF exporter can duplicate a shared material as "fabric.001".
   // Mesh identity is authoritative: wardrobe and Studio shading must not depend
   // on a fragile material datablock name.
-  const fabric = GARMENT_MESHES.has(mesh.name) || mesh.material?.name?.startsWith("fabric");
-  if (!fabric) return { fabric: false, cup: false, lift: 0 };
+  const panel = isGarmentPanel(mesh);
+  const fabric = panel || GARMENT_MESHES.has(mesh.name) || mesh.material?.name?.startsWith("fabric");
+  if (!fabric) return { fabric: false, cup: false, panel: false, lift: 0 };
   const cup = mesh.name === "cup_left" || mesh.name === "cup_right"
-    || Boolean(mesh.geometry.attributes.color);
-  return { fabric: true, cup, lift: cup ? CUP_LIFT : mesh.name === "bands" ? BAND_LIFT : CORD_LIFT };
+    || (!panel && Boolean(mesh.geometry.attributes.color));
+  return { fabric: true, cup, panel, lift: cup ? CUP_LIFT : panel ? CUP_LIFT : mesh.name === "bands" ? BAND_LIFT : CORD_LIFT };
 }
 
 // GLB skin colours occasionally arrive as RGBA. Strip only the unused alpha component so a
@@ -205,7 +217,7 @@ function keepSkinVertexColourOpaque(mesh) {
 
 // Under ?off=shader every mesh gets its material with no detail code and no noise texture.
 export function materialFor(mesh, appearance = {}, wardrobe = {}) {
-  const { fabric, cup, lift } = surface(mesh);
+  const { fabric, cup, panel, lift } = surface(mesh);
   if (!fabric) keepSkinVertexColourOpaque(mesh);
   const attributes = mesh.geometry.attributes, plain = OFF.has("shader");
   if (!fabric) {
@@ -233,12 +245,12 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     ? "float underwireLine = 1.0 - smoothstep(0.0011, 0.0032, low);\ndiffuseColor.rgb = mix(diffuseColor.rgb, " + trimRgb + ", underwireLine * 0.66);"
     : "";
   cloth = cloth.replace("// UNDERWIRE_DETAIL", underwireShader);
-  const detail = { color: cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift };
+  const detail = { color: panel ? PANEL_COLOR : cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift };
   const outfit = {
     ...LOOK.fabric,
     color: colour,
     roughness: textile.roughness ?? LOOK.fabric.roughness,
-    sheen: textile.sheen ?? LOOK.fabric.sheen,
+    sheen: Math.min(0.62, textile.sheen ?? LOOK.fabric.sheen),
     metalness: textile.metalness ?? 0,
     opacity,
     transparent,
@@ -247,10 +259,10 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     side: THREE.DoubleSide,
     alphaMap: wardrobe.alphaMap ?? null,
     bumpMap: wardrobe.bumpMap ?? null,
-    bumpScale: wardrobe.bumpMap ? 0.00012 : 1,
-    sheenColor: new THREE.Color(0xffdce9),
-    clearcoat: transparent ? 0.12 : 0,
-    clearcoatRoughness: 0.38,
+    bumpScale: wardrobe.bumpMap ? 0.00022 : 1,
+    sheenColor: new THREE.Color(0xf4f1ef),
+    clearcoat: textile.metalness > 0.4 ? 0.06 : 0.025,
+    clearcoatRoughness: 0.52,
   };
   return finished(base(outfit, cup ? { shadowSide: THREE.DoubleSide } : {}), plain ? null : detail);
 }
