@@ -150,19 +150,20 @@ export const FADE = OFF.has("fade") ? "" :
 // trim distances in its colour attribute. lift: metres the surface is drawn closer in depth only, so skin that
 // bulges up around cloth cannot cover it.
 function finished(material, detail) {
-  const { color = "", roughness = "", normal = "", trim = false, lift = 0 } = detail ?? {};
+  const { color = "", roughness = "", normal = "", trim = false, lift = 0, panelTrim = null } = detail ?? {};
   // three.js shares one compiled program between materials whose onBeforeCompile source is the same text.
   material.customProgramCacheKey = () => (detail ? color + lift : "plain");
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uFade = fade;
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform vec4 uFade;" + (detail ? "\n" + DETAIL : ""))
+      .replace("#include <common>", "#include <common>\nuniform vec4 uFade;" + (detail ? "\n" + DETAIL : "") + (panelTrim ? "\nuniform vec3 uPanelTrim;" : ""))
       .replace("#include <dithering_fragment>", "#include <dithering_fragment>\n" + FADE);
     if (!detail) return;
     if (color === SKIN_COLOR) {
       shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_pars_fragment>", SKIN_LIGHT);
     }
     shader.uniforms.uNoise = { value: noiseMap() };
+    if(panelTrim)shader.uniforms.uPanelTrim={value:panelTrim};
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec2 vCloth;\nvarying vec3 vTrim;"
         + (trim ? "\nattribute vec4 color;" : ""))
