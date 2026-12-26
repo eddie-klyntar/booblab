@@ -198,7 +198,7 @@ function keepSkinVertexColourOpaque(mesh) {
     rgb[i * 3 + 2] = colour.getZ(i);
   }
   const replacement = new THREE.BufferAttribute(rgb, 3);
-  replacement.setUsage(colour.usage);
+  replacement.setUsage(colour.usage ?? colour.data?.usage ?? THREE.StaticDrawUsage);
   mesh.geometry.setAttribute("color", replacement);
 }
 
