@@ -1,22 +1,28 @@
 const TAU = Math.PI * 2;
 const STORAGE_KEY = "booblab.sound.v1";
-const SOUND_GAP = { boink: 0.095, jiggle: 0.16, drag: 0.26, voice: 2.8, bell: 0.36 };
+const SOUND_GAP = { boink: 0.095, jiggle: 0.16, drag: 0.26, voiceSustain: 4.2, voiceAccent: 1.65, bell: 0.36 };
+const MAX_CLIPS_PER_BANK = 4;
+const MAX_CLIP_BYTES = 12 * 1024 * 1024;
 const DEFAULTS = { master: 0.65, physics: 0.78, material: 0.55, voice: 0.55, profile: "rubber", voiceEnabled: false };
 const button = document.getElementById("sound");
 const settingsButton = document.getElementById("sound-settings");
 const dialog = document.getElementById("sound-card");
 const closeButton = document.getElementById("sound-close");
-const statusLine = document.getElementById("voice-file-status");
-const fileInput = document.getElementById("voice-files");
+const sustainedInput = document.getElementById("voice-sustain-files");
+const accentInput = document.getElementById("voice-accent-files");
+const sustainedStatus = document.getElementById("voice-sustain-status");
+const accentStatus = document.getElementById("voice-accent-status");
+const previewSustainButton = document.getElementById("voice-preview-sustain");
+const previewAccentButton = document.getElementById("voice-preview-accent");
 const voiceToggle = document.getElementById("voice-enabled");
 const adultNote = document.getElementById("voice-adult-note");
 const settings = { ...DEFAULTS, ...readSettings() };
 let context = null;
 let enabled = false;
 let adultAccess = false;
-let voiceBuffers = [];
-let voiceNames = [];
-let next = { boink: 0, jiggle: 0, drag: 0, voice: 0, bell: 0 };
+const sustainedVoiceBuffers = [];
+const accentVoiceBuffers = [];
+let next = { boink: 0, jiggle: 0, drag: 0, voiceSustain: 0, voiceAccent: 0, bell: 0 };
 let prepared = null;
 
 function readSettings() {
@@ -200,7 +206,7 @@ export function playJiggle(speed = 0.2) {
   const intensity = Math.min(1, Math.max(0, speed / 1.4));
   const gain = 0.08 + intensity * 0.10;
   play(buffers().wobble, gain, 0.08, "material");
-  playVoiceCue();
+  playVoiceCue(speed);
 }
 export function playDrag(distance = 0) {
   if (distance < 1.2 || !canPlay("drag")) return;
@@ -210,10 +216,23 @@ export function ringBell(spin = 1) {
   if (!canPlay("bell")) return;
   play(buffers().bell, 0.025 + 0.037 * Math.min(1, spin / 15), 0.014, "material");
 }
-function playVoiceCue() {
-  if (!adultAccess || !settings.voiceEnabled || !voiceBuffers.length || !canPlay("voice")) return;
-  const buffer = voiceBuffers[Math.floor(Math.random() * voiceBuffers.length)];
-  play(buffer, 0.7, 0.025, "voice");
+function playVoiceCue(speed = 0.2) {
+  if (!adultAccess || !settings.voiceEnabled) return;
+  const intensity = Math.min(1, Math.max(0, speed / 1.15));
+  const useAccent = intensity >= 0.62 && accentVoiceBuffers.length > 0;
+  const bank = useAccent ? accentVoiceBuffers : sustainedVoiceBuffers;
+  const cooldown = useAccent ? "voiceAccent" : "voiceSustain";
+  if (!bank.length || !canPlay(cooldown)) return;
+  const buffer = bank[Math.floor(Math.random() * bank.length)];
+  const gain = useAccent ? 0.46 + intensity * 0.12 : 0.48 + intensity * 0.10;
+  play(buffer, gain, 0.025, "voice");
+}
+function previewVoiceClip(kind) {
+  if (!adultAccess) return;
+  const bank = kind === "accent" ? accentVoiceBuffers : sustainedVoiceBuffers;
+  if (!bank.length) return;
+  const buffer = bank[Math.floor(Math.random() * bank.length)];
+  play(buffer, 0.62, 0.015, "voice");
 }
 function updateVoiceControls() {
   if (voiceToggle) {
@@ -221,10 +240,51 @@ function updateVoiceControls() {
     voiceToggle.disabled = !adultAccess;
     voiceToggle.setAttribute("aria-disabled", String(!adultAccess));
   }
-  if (fileInput) fileInput.disabled = !adultAccess;
+  if (sustainedInput) sustainedInput.disabled = !adultAccess;
+  if (accentInput) accentInput.disabled = !adultAccess;
+  if (previewSustainButton) previewSustainButton.disabled = !adultAccess || !sustainedVoiceBuffers.length;
+  if (previewAccentButton) previewAccentButton.disabled = !adultAccess || !accentVoiceBuffers.length;
   if (adultNote) adultNote.textContent = adultAccess
-    ? "18+ mode is active. Voice cues remain off until you enable them and load your own audio."
-    : "Turn on 18+ Details to unlock this optional audio category. It stays off by default.";
+    ? "18+ Details is active. Voice cues stay off until enabled. Moderate jiggles use sustained clips; stronger events use short accents."
+    : "Turn on 18+ Details to unlock these optional audio banks. They stay off by default.";
+}
+function bindClipBank(input, bank, status, label) {
+  input?.addEventListener("change", async () => {
+    const selected = Array.from(input.files || []);
+    if (!selected.length) return;
+    if (!adultAccess) {
+      status.textContent = "Enable 18+ Details before loading voice clips.";
+      input.value = "";
+      return;
+    }
+    const audio = audioContext();
+    if (!audio) {
+      status.textContent = "This browser does not support local audio decoding.";
+      input.value = "";
+      return;
+    }
+    const files = selected.slice(0, MAX_CLIPS_PER_BANK);
+    status.textContent = "Reading " + label + " locally…";
+    try {
+      const accepted = files.filter(file => file.type.startsWith("audio/") && file.size <= MAX_CLIP_BYTES);
+      if (!accepted.length) throw new Error("Choose audio files up to 12 MB each.");
+      const decoded = await Promise.all(accepted.map(async file =>
+        audio.decodeAudioData(await file.arrayBuffer())
+      ));
+      bank.splice(0, bank.length, ...decoded);
+      const ignored = selected.length - accepted.length;
+      status.textContent = "Loaded " + decoded.length + " " + label.toLowerCase() + " clip(s): "
+        + accepted.map(file => file.name).join(", ")
+        + (ignored ? " (" + ignored + " file(s) ignored; maximum four clips, audio format and 12 MB limit apply)." : ".")
+        + " Available in this tab only; select again after reload.";
+    } catch (error) {
+      bank.length = 0;
+      status.textContent = error.message || "Those audio files could not be decoded.";
+    } finally {
+      input.value = "";
+      updateVoiceControls();
+    }
+  });
 }
 export function setAdultSoundAccess(allowed) {
   adultAccess = Boolean(allowed);
@@ -270,34 +330,15 @@ function mountControls() {
     if (!enabled) await activateFromGesture();
     playJiggle(0.9);
   });
-  fileInput?.addEventListener("change", async () => {
-    const files = Array.from(fileInput.files || []).slice(0, 8);
-    if (!files.length) return;
-    if (!adultAccess) {
-      statusLine.textContent = "Enable 18+ Details before loading voice cues.";
-      fileInput.value = "";
-      return;
-    }
-    const audio = audioContext();
-    if (!audio) return;
-    statusLine.textContent = "Reading audio locally…";
-    try {
-      const accepted = files.filter(file => file.type.startsWith("audio/") && file.size <= 12 * 1024 * 1024);
-      if (!accepted.length) throw new Error("Choose audio files up to 12 MB each.");
-      const decoded = await Promise.all(accepted.map(async file =>
-        audio.decodeAudioData(await file.arrayBuffer())
-      ));
-      voiceBuffers = decoded;
-      voiceNames = accepted.map(file => file.name);
-      statusLine.textContent = "Loaded " + voiceBuffers.length + " local clip(s): " + voiceNames.join(", ")
-        + ". Files stay in this tab and must be selected again after reload.";
-    } catch (error) {
-      voiceBuffers = [];
-      voiceNames = [];
-      statusLine.textContent = error.message || "Those audio files could not be decoded.";
-    } finally {
-      fileInput.value = "";
-    }
+  bindClipBank(sustainedInput, sustainedVoiceBuffers, sustainedStatus, "Sustained");
+  bindClipBank(accentInput, accentVoiceBuffers, accentStatus, "Short accent");
+  previewSustainButton?.addEventListener("click", async () => {
+    if (!enabled && !await activateFromGesture()) return;
+    previewVoiceClip("sustain");
+  });
+  previewAccentButton?.addEventListener("click", async () => {
+    if (!enabled && !await activateFromGesture()) return;
+    previewVoiceClip("accent");
   });
   settingsButton.addEventListener("click", () => dialog.showModal());
   closeButton?.addEventListener("click", () => dialog.close());

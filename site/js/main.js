@@ -8,7 +8,7 @@ import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physi
 import { OFF, camera, easeZoom, renderer, scene, setStageTheme } from "./stage.js";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
-import { playBoink, playJiggle, playDrag, ringBell, setAdultSoundAccess } from "./sound.js?v=2";
+import { playBoink, playJiggle, playDrag, ringBell, setAdultSoundAccess } from "./sound.js?v=3";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
 import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js";
 import { getTheme, mountThemeGallery } from "./themes.js";

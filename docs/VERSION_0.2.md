@@ -1,6 +1,6 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.8 — Sound Design & Audio Feedback
+**Current preview:** 0.2.0-alpha.9 — Split Voice Cue Banks
 
 ## Implemented in alpha.1
 
@@ -73,6 +73,13 @@
 - Added a visible version chip in the app header and updated the Privacy dialog version.
 
 The ten shape profiles are rig-level adjustments applied to the selected asset. They are not ten newly generated or independently sculpted GLB models. Model asset diversity remains the four distinct rigged GLBs until a separate Blender asset-generation milestone.
+
+## Implemented in alpha.9
+
+- Split optional 18+ audio into sustained clips and short impact accents.
+- Routed moderate jiggle events to sustained clips and stronger events to short accents, using independent cooldowns.
+- Added separate local file inputs and preview controls for each audio bank.
+- Kept clips in browser memory only; no upload or persistence, with up to four files per bank.
 
 ## Implemented in alpha.8
 
