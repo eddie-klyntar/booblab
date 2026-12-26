@@ -170,23 +170,38 @@ function drawAurora(random) {
   mountain([[0,820],[180,700],[370,800],[590,650],[800,810],[1010,690],[1240,820],[1480,660],[1680,800],[1870,680],[1920,720]], "#101d31");
 }
 function drawSakura(random) {
-  fillGradient([[0, "#26324c"], [.5, "#a16c83"], [1, "#392b47"]]);
-  glow(970, 390, 290, "rgba(255,214,209,.66)");
-  ctx.fillStyle = "rgba(255,224,214,.72)"; ctx.beginPath(); ctx.arc(970, 390, 108, 0, Math.PI * 2); ctx.fill();
-  mountain([[0,790],[240,670],[470,790],[690,650],[930,795],[1170,690],[1400,790],[1610,660],[1810,795],[1920,740]], "#40334b");
-  ctx.strokeStyle = "#272234"; ctx.lineWidth = 17;
+  fillGradient([[0, "#26324c"], [.5, "#795b73"], [1, "#302a43"]]);
+  glow(970, 340, 320, "rgba(255,214,209,.34)");
+  mountain([[0,790],[240,700],[470,790],[690,680],[930,795],[1170,710],[1400,790],[1610,690],[1810,795],[1920,750]], "#353248");
+  // Keep the recognizable blossom-tree silhouettes in the far side margins, leaving the portrait centre quiet.
+  ctx.save();
+  ctx.strokeStyle = "rgba(32,29,42,.48)";
+  ctx.lineCap = "round";
   for (const side of [0, WIDTH]) {
-    ctx.beginPath(); ctx.moveTo(side, 950); ctx.bezierCurveTo(side + (side ? -170 : 170), 750, side + (side ? -80 : 80), 550, side + (side ? -250 : 250), 300); ctx.stroke();
-    ctx.lineWidth = 7;
-    for (let i = 0; i < 7; i++) {
-      const x = side + (side ? -1 : 1) * (90 + i * 23), y = 680 - i * 48;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (side ? -100 : 100), y - 90, x + (side ? -170 : 170), y - 130); ctx.stroke();
+    ctx.lineWidth = 13;
+    ctx.beginPath();
+    ctx.moveTo(side, 1010);
+    ctx.bezierCurveTo(side + (side ? -95 : 95), 820, side + (side ? -55 : 55), 650, side + (side ? -145 : 145), 440);
+    ctx.stroke();
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 5; i++) {
+      const x = side + (side ? -1 : 1) * (42 + i * 18), y = 720 - i * 45;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + (side ? -55 : 55), y - 45, x + (side ? -95 : 95), y - 86);
+      ctx.stroke();
     }
   }
-  for (let i = 0; i < 180; i++) {
-    const x = random() * WIDTH, y = 120 + random() * 760;
-    ctx.fillStyle = `rgba(255,190,211,${0.18 + random() * 0.38})`;
-    ctx.beginPath(); ctx.ellipse(x, y, 4 + random() * 7, 2 + random() * 4, random(), 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  // Blossoms stay near the outer thirds; none are placed over the central figure.
+  for (let i = 0; i < 76; i++) {
+    const side = random() < .5 ? 0 : 1;
+    const x = side ? 1600 + random() * 320 : random() * 320;
+    const y = 150 + random() * 690;
+    ctx.fillStyle = `rgba(255,190,211,${0.10 + random() * 0.18})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 3 + random() * 5, 2 + random() * 3, random(), 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 function drawDesert(random) {
@@ -199,29 +214,40 @@ function drawDesert(random) {
   stars(random, 55, "#ffe5c4");
 }
 function drawGreenhouse(random) {
-  fillGradient([[0, "#102b2b"], [.5, "#345d4d"], [1, "#101d25"]]);
-  glow(980, 320, 620, "rgba(205,239,179,.35)");
-  const glass = ctx.createLinearGradient(0, 0, WIDTH, 0);
-  glass.addColorStop(0, "rgba(177,226,195,.05)"); glass.addColorStop(.5, "rgba(206,247,219,.18)"); glass.addColorStop(1, "rgba(177,226,195,.05)");
-  ctx.fillStyle = glass; ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.strokeStyle = "rgba(199,237,214,.26)"; ctx.lineWidth = 9;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(960, -180, WIDTH, 0); ctx.stroke();
-  for (let i = 0; i < 9; i++) {
-    const x = i * 240;
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.quadraticCurveTo(960 + (x - 960) * .6, 400, x, 1080); ctx.stroke();
-  }
-  ctx.strokeStyle = "rgba(175,228,184,.2)"; ctx.lineWidth = 3;
-  for (let i = 0; i < 14; i++) {
-    const x = random() * WIDTH, y = random() * 500;
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.bezierCurveTo(x - 35, 150, x + 30, 220, x + (random() - .5) * 100, y + 100); ctx.stroke();
-  }
+  fillGradient([[0, "#142b2b"], [.52, "#294b42"], [1, "#101c25"]]);
+  glow(960, 300, 650, "rgba(196,225,181,.22)");
+  // Glasshouse ribs are deliberately confined to the far margins, not drawn across the portrait area.
+  ctx.save();
+  ctx.strokeStyle = "rgba(199,237,214,.12)";
+  ctx.lineWidth = 5;
   for (const side of [0, WIDTH]) {
-    ctx.fillStyle = "rgba(8,35,28,.72)";
-    for (let i = 0; i < 14; i++) {
-      const x = side + (side ? -1 : 1) * (30 + i * 14), y = 470 + i * 37;
-      ctx.beginPath(); ctx.ellipse(x, y, 28 + random() * 25, 10 + random() * 9, side ? -.7 : .7, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      const sign = side ? -1 : 1;
+      const x = side + sign * (26 + i * 72);
+      ctx.beginPath();
+      ctx.moveTo(x, -30);
+      ctx.bezierCurveTo(x + sign * 55, 250, x + sign * 65, 730, x + sign * 12, 1110);
+      ctx.stroke();
     }
   }
+  ctx.strokeStyle = "rgba(201,237,208,.09)";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 115); ctx.quadraticCurveTo(120, 5, 245, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(WIDTH, 115); ctx.quadraticCurveTo(WIDTH - 120, 5, WIDTH - 245, 0); ctx.stroke();
+  // Foliage sits in the lower corners, away from the model silhouette.
+  for (const side of [0, WIDTH]) {
+    const sign = side ? -1 : 1;
+    for (let i = 0; i < 13; i++) {
+      const x = side + sign * (28 + random() * 180);
+      const y = 680 + random() * 340;
+      const radius = 17 + random() * 18;
+      ctx.fillStyle = `rgba(114,164,119,${0.10 + random() * 0.12})`;
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius * 1.65, radius * .48, sign * (-.35 + random() * .7), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 const DRAWERS = {
   studio: drawStudio, christmas: drawWinter, halloween: drawHaunted, valentine: drawValentine,
@@ -236,7 +262,14 @@ function paintBackdrop(theme) {
   ctx.setTransform(backdrop.width / WIDTH, 0, 0, backdrop.height / HEIGHT, 0, 0);
   const random = seeded(0xB00B1AB + (theme.id.length * 131));
   (DRAWERS[theme.environment ?? theme.id] ?? drawStudio)(random);
-  vignette(theme.environment === "studio" || theme.id === "studio" ? .24 : .36);
+  // A soft centre veil keeps every backdrop subordinate to the opaque portrait subject.
+  const veil = ctx.createRadialGradient(WIDTH * .5, HEIGHT * .49, 115, WIDTH * .5, HEIGHT * .49, 820);
+  veil.addColorStop(0, "rgba(12,15,22,.17)");
+  veil.addColorStop(.58, "rgba(12,15,22,.10)");
+  veil.addColorStop(1, "rgba(12,15,22,0)");
+  ctx.fillStyle = veil;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  vignette(theme.environment === "studio" || theme.id === "studio" ? .30 : .48);
 }
 
 function particleKind(theme) {
@@ -302,29 +335,29 @@ function buildParticles(theme) {
   clearParticles();
   const kind = particleKind(theme), texture = makeParticleTexture(kind);
   const id = theme.environment ?? theme.id, palette = PARTICLE_PALETTES[id] ?? ["#ffffff"];
-  const count = id === "studio" ? 18 : 34;
+  const count = id === "studio" ? 4 : 10;
   particleMaterial = new THREE.MeshBasicMaterial({
-    map: texture, color: 0xffffff, transparent: true, opacity: id === "studio" ? .27 : .62,
-    depthWrite: false, side: THREE.DoubleSide,
-    blending: id === "cyberpunk" || id === "halloween" ? THREE.AdditiveBlending : THREE.NormalBlending,
+    map: texture, color: 0xffffff, transparent: true, opacity: id === "studio" ? .10 : .19,
+    depthWrite: false, depthTest: true, side: THREE.DoubleSide, blending: THREE.NormalBlending,
   });
   const geometry = new THREE.PlaneGeometry(1, 1);
   particles = new THREE.InstancedMesh(geometry, particleMaterial, count);
   particles.name = "theme-atmosphere";
   particles.frustumCulled = false;
-  particles.renderOrder = 1;
+  particles.renderOrder = -1;
   const random = seeded(0x71EA + id.length * 97);
   const dummy = new THREE.Object3D();
   particleStates = [];
   for (let i = 0; i < count; i++) {
     const edge = i % 4;
-    const x = edge === 0 ? -.52 - random() * .3 : edge === 1 ? .52 + random() * .3 : (random() - .5) * .9;
-    const y = edge === 2 ? .30 + random() * .19 : edge === 3 ? -.30 - random() * .19 : (random() - .5) * .58;
-    const size = (kind === "petal" || kind === "leaf" ? .018 : .009) + random() * .015;
+    const side = edge < 2;
+    const x = side ? (edge === 0 ? -.78 - random() * .28 : .78 + random() * .28) : (random() < .5 ? -.82 - random() * .14 : .82 + random() * .14);
+    const y = side ? (random() - .5) * .76 : (edge === 2 ? .43 + random() * .13 : -.43 - random() * .13);
+    const size = (kind === "petal" || kind === "leaf" ? .006 : .004) + random() * .006;
     const state = {
-      x, y, z: -3.1 - random() * .25, size, rotation: random() * Math.PI * 2,
-      vx: (random() - .5) * .035, vy: -(kind === "snow" ? .018 : .006 + random() * .012),
-      spin: (random() - .5) * .9,
+      x, y, z: -4.2 - random() * .25, size, rotation: random() * Math.PI * 2,
+      vx: (random() - .5) * .012, vy: -(kind === "snow" ? .009 : .002 + random() * .004),
+      spin: (random() - .5) * .24,
     };
     particleStates.push(state);
     dummy.position.set(state.x, state.y, state.z);
@@ -359,9 +392,9 @@ export function updateThemeEnvironment(dt) {
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.rotation += p.spin * dt;
-    if (p.y < -.53) { p.y = .49 + Math.random() * .1; p.x = (Math.random() - .5) * 1.45; }
-    if (p.x < -.88) p.x = .88;
-    if (p.x > .88) p.x = -.88;
+    if (p.y < -.57) { p.y = .50 + Math.random() * .08; p.x = Math.random() < .5 ? -.84 - Math.random() * .18 : .84 + Math.random() * .18; }
+    if (p.x < -1.08) p.x = 1.08;
+    if (p.x > 1.08) p.x = -1.08;
     dummy.position.set(p.x, p.y, p.z);
     dummy.rotation.z = p.rotation;
     const pulse = id === "cyberpunk" || id === "halloween" ? .94 + .1 * Math.sin(p.rotation * 2) : 1;
