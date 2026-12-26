@@ -8,8 +8,33 @@ backdrop.id = "theme-backdrop";
 backdrop.setAttribute("aria-hidden", "true");
 document.body.prepend(backdrop);
 const ctx = backdrop.getContext("2d", { alpha: false });
+
+// A second, transparent layer adds actual environmental motion while remaining behind the WebGL portrait.
+const motionCanvas = document.createElement("canvas");
+motionCanvas.id = "theme-motion";
+motionCanvas.setAttribute("aria-hidden", "true");
+document.body.append(motionCanvas);
+const motionCtx = motionCanvas.getContext("2d", { alpha: true });
 let activeTheme = null, activeCamera = null, activeScene = null, particles = null, particleMaterial = null;
-let particleStates = [], resizeQueued = false;
+let particleStates = [], motionStates = [], resizeQueued = false;
+let motionTime = 0, motionAccumulator = 0, motionFade = 0;
+const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+let reducedMotion = Boolean(motionQuery?.matches);
+
+function resizeMotionCanvas() {
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.35);
+  motionCanvas.width = Math.min(2592, Math.round(window.innerWidth * ratio));
+  motionCanvas.height = Math.min(1458, Math.round(window.innerHeight * ratio));
+  motionCtx.setTransform(motionCanvas.width / WIDTH, 0, 0, motionCanvas.height / HEIGHT, 0, 0);
+}
+resizeMotionCanvas();
+
+motionQuery?.addEventListener?.("change", event => {
+  reducedMotion = event.matches;
+  motionAccumulator = 0;
+  if (reducedMotion) motionCtx.clearRect(0, 0, WIDTH, HEIGHT);
+  else if (activeTheme) resetThemeMotion(activeTheme);
+});
 
 function seeded(seed) {
   let value = seed >>> 0;
