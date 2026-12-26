@@ -155,17 +155,21 @@ function drawCyberpunk(random) {
   }
 }
 function drawAurora(random) {
-  fillGradient([[0, "#071629"], [.55, "#17374a"], [1, "#111b31"]]);
-  stars(random, 180, "#e4f6ff");
-  for (let i = 0; i < 6; i++) {
-    const y = 120 + i * 55;
-    const gradient = ctx.createLinearGradient(0, y, WIDTH, y + 170);
+  fillGradient([[0, "#071629"], [.55, "#173244"], [1, "#111b31"]]);
+  stars(random, 92, "#dcebf5");
+  // Soft aurora ribbons stay in the upper sky; no bright bands cross the portrait area.
+  for (let i = 0; i < 4; i++) {
+    const y = 34 + i * 34;
+    const gradient = ctx.createLinearGradient(0, y, WIDTH, y + 105);
     gradient.addColorStop(0, "rgba(64,207,174,0)");
-    gradient.addColorStop(.35, "rgba(70,220,177,.24)");
-    gradient.addColorStop(.7, "rgba(119,155,255,.22)");
+    gradient.addColorStop(.35, "rgba(70,220,177,.12)");
+    gradient.addColorStop(.7, "rgba(119,155,255,.10)");
     gradient.addColorStop(1, "rgba(95,214,202,0)");
-    ctx.strokeStyle = gradient; ctx.lineWidth = 48 - i * 4;
-    ctx.beginPath(); ctx.moveTo(-80, y + 170); ctx.bezierCurveTo(420, y - 120, 1120, y + 280, 2020, y - 20); ctx.stroke();
+    ctx.strokeStyle = gradient; ctx.lineWidth = 22 - i * 3;
+    ctx.beginPath();
+    ctx.moveTo(-80, y + 45);
+    ctx.bezierCurveTo(420, y - 30, 1120, y + 90, 2020, y + 8);
+    ctx.stroke();
   }
   mountain([[0,820],[180,700],[370,800],[590,650],[800,810],[1010,690],[1240,820],[1480,660],[1680,800],[1870,680],[1920,720]], "#101d31");
 }
