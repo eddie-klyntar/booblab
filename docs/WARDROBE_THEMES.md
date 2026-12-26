@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.21 — Clothing Category & Real Coverage Meshes
+**Current refinement:** BoobLab 0.2.0-alpha.22 — Garment Pattern Boundary Repair
 
 ## Wardrobe
 
@@ -31,6 +31,14 @@ The bra catalogue contains seventeen wearable profiles plus the adult-only No Br
 The styles start from the rigged garment mesh, then apply deterministic UV-driven geometry profiles. The corrected deformer uses Y for vertical height and Z for forward projection, shapes the lower padding and support zones, and keeps the top attachment edge and lower hem stable. Each adjustment starts from the original mesh geometry, so repeated changes do not accumulate deformation. Padding, support/lift, cup coverage, strap width and band width are independently adjustable. The underwire option is currently a lower-cup seam detail in the material shader, not a separate physical wire mesh.
 
 The five Alpha 19 additions now have stronger construction profiles: Push-up and Padded plunge add pronounced lower-cup and inward fullness; Underwire full cup adds more height and outer support; Wireless seamless uses a softer, less padded profile; and T-shirt bra uses a rounder, evenly padded cup. These remain procedural profiles over the existing cup meshes, not five separately sculpted garment assets. Halter and Racerback keep the source asset's standard strap route because the current GLB contains one shared tie/strap mesh rather than separate routing geometry.
+
+### Alpha 22 garment pattern refinement
+
+The clothing panels are now clipped triangle-by-triangle against the actual curved neckline and lower hem, rather than selecting entire source triangles by their centroid. New boundary vertices interpolate the source surface position and normal, blend the original four skin influences, and renormalize the weights. This removes the jagged, torn-looking edge that appeared in the first Alpha 21 sports-bra panel.
+
+The sports-bra panel now uses a higher scooped centre neckline, higher side coverage, a defined elastic underband and subtle construction seams. Crop top and tank top retain independent coverage profiles. Piping and underband stitching are rendered in the clothing shader.
+
+The model asset is still cropped before the shoulders. This allows upper-torso support tops, crop tops and tank panels, but it does not provide the shoulder surface needed for full-length straps or a true racerback. Browser/WebGL validation on the four shipped GLBs is still required.
 
 ### Clothing category
 
