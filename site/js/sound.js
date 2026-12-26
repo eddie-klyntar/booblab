@@ -43,7 +43,6 @@ function readSettings() {
       physics: clampNumber(value.physics, 0, 1, DEFAULTS.physics),
       material: clampNumber(value.material, 0, 1, DEFAULTS.material),
       voice: clampNumber(value.voice, 0, 1, DEFAULTS.voice),
-      profile: ["rubber", "jelly", "liquid", "metal", "soft"].includes(value.profile) ? value.profile : DEFAULTS.profile,
       voiceEnabled: value.voiceEnabled === true
     };
   } catch {
@@ -271,7 +270,7 @@ function updateVoiceControls() {
   if (previewSustainButton) previewSustainButton.disabled = !adultAccess || !sustainedVoiceBuffers.length;
   if (previewAccentButton) previewAccentButton.disabled = !adultAccess || !accentVoiceBuffers.length;
   if (adultNote) adultNote.textContent = adultAccess
-    ? "18+ Details is active. Voice cues stay off until enabled. Moderate jiggles use sustained clips; stronger events use short accents."
+    ? "18+ Details is active. Voice cues stay off until enabled. Moderate movement uses sustained clips; stronger events use short accents."
     : "Turn on 18+ Details to unlock these optional audio banks. They stay off by default.";
 }
 function bindClipBank(input, bank, status, label) {
