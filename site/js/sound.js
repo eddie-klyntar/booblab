@@ -386,7 +386,7 @@ function updateVoiceControls() {
   if (adultNote) {
     if (!adultAccess) adultNote.textContent = "18+ Details is off. Voice clips are not loaded or played in Standard Mode.";
     else if (voiceLoading) adultNote.textContent = "Loading the optional 18+ voice bank…";
-    else adultNote.textContent = "18+ Details is active. Voice playback remains off until you enable its separate opt-in.";
+    else adultNote.textContent = "18+ Details is active. Automatic voice cues stay off until separately enabled; manual previews are available only while 18+ Details is on.";
   }
 }
 export function setAdultSoundAccess(allowed) {
