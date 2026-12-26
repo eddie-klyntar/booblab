@@ -48,9 +48,9 @@ export const CLOTHING_STYLES = [
   {id:"tank-top",name:"Sleeveless tank top",description:"A higher, longer torso panel for everyday coverage."},
 ];
 const CLOTHING_COVERAGE = {
-  "sports-bra": {lower:0.22,upper:0.86,offset:0.0022},
-  "crop-top": {lower:0.09,upper:0.92,offset:0.0020},
-  "tank-top": {lower:0.035,upper:0.985,offset:0.0018},
+  "sports-bra": {lower:0.22,upper:0.86,sideLift:0.005,neckDrop:0.012,offset:0.0022},
+  "crop-top": {lower:0.09,upper:0.92,sideLift:0.018,neckDrop:0.038,offset:0.0020},
+  "tank-top": {lower:0.035,upper:0.985,sideLift:0.035,neckDrop:0.065,offset:0.0018},
 };
 
 export const COLOURS = [
@@ -276,12 +276,19 @@ function garmentPanelGeometry(bodyMesh, coverage) {
   if(!position||!normal)return null;
   if(!source.boundingBox)source.computeBoundingBox();
   const bounds=source.boundingBox,minY=bounds.min.y,maxY=bounds.max.y,span=Math.max(1e-5,maxY-minY);
-  const low=minY+span*coverage.lower,high=minY+span*coverage.upper;
+  const low=minY+span*coverage.lower;
+  const upperAt=(x,z)=>{
+    const radius=Math.max(1e-6,Math.hypot(x,z));
+    const side=Math.abs(x)/radius,frontBack=Math.abs(z)/radius;
+    return minY+span*THREE.MathUtils.clamp(coverage.upper+(coverage.sideLift??0)*side-(coverage.neckDrop??0)*frontBack,coverage.lower+0.04,0.995);
+  };
   const sourceIndex=source.index,indexCount=sourceIndex?sourceIndex.count:position.count,selected=[];
   for(let i=0;i+2<indexCount;i+=3){
     const a=sourceIndex?sourceIndex.getX(i):i,b=sourceIndex?sourceIndex.getX(i+1):i+1,c=sourceIndex?sourceIndex.getX(i+2):i+2;
-    const centreY=(position.getY(a)+position.getY(b)+position.getY(c))/3;
-    if(centreY>=low&&centreY<=high)selected.push(a,b,c);
+    const x=(position.getX(a)+position.getX(b)+position.getX(c))/3;
+    const y=(position.getY(a)+position.getY(b)+position.getY(c))/3;
+    const z=(position.getZ(a)+position.getZ(b)+position.getZ(c))/3;
+    if(y>=low&&y<=upperAt(x,z))selected.push(a,b,c);
   }
   if(selected.length<3)return null;
   const geometry=source.clone(),raised=new Float32Array(position.count*3),uv=new Float32Array(position.count*2);
@@ -291,7 +298,7 @@ function garmentPanelGeometry(bodyMesh, coverage) {
     raised[i*3+1]=y+normal.getY(i)*coverage.offset;
     raised[i*3+2]=z+normal.getZ(i)*coverage.offset;
     uv[i*2]=Math.atan2(x,z)/(Math.PI*2)+0.5;
-    uv[i*2+1]=(y-minY)/span;
+    uv[i*2+1]=THREE.MathUtils.clamp((y-low)/Math.max(1e-5,upperAt(x,z)-low),0,1);
   }
   geometry.setAttribute("position",new THREE.BufferAttribute(raised,3));
   geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
