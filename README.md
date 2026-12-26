@@ -13,7 +13,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
 - Ten animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, fixed neutral portrait lighting, and adaptive-quality rendering
-- Wardrobe Studio with 17 bra construction profiles, UV-driven cup shaping, attachment-safe strap/band width controls, 18 fabric finishes, and persistent saved-look settings
+- Wardrobe Studio with 17 bra profiles plus a separate Clothing category that generates skinned sports-bra, crop-top and tank-top coverage meshes at runtime; 18 fabric finishes and persistent saved-look settings
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
 - Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
@@ -59,6 +59,16 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
+
+## Version 0.2.0-alpha.21 — Clothing Category & Real Coverage Meshes
+
+- Adds a separate Bras / Clothing category to Wardrobe Studio.
+- Generates distinct sports-bra, fitted crop-top and tank-top coverage meshes from the selected model's skinned torso surface; the panels keep the source skin indices and weights so they follow the existing body rig.
+- Hides the bra cup, tie and band meshes while Clothing is selected, and hides clothing panels while the Bra category is selected.
+- Adds distinct lower hems, necklines and side coverage profiles, plus textile weave and hem detail for the new panels.
+- Reduces the overly glossy response of Satin, Silk and Velvet and adds procedural weave textures for Cotton, Satin, Silk and Velvet.
+- Clothing remains compatible with the existing fabric, colour, opacity, trim and saved-look controls.
+- The current model assets contain only an upper-torso/bust surface. Full-length dresses, sleeves and lower-body garments require a larger rigged body asset and are intentionally not presented as finished options yet.
 
 ## Version 0.2.0-alpha.20 — Wardrobe Construction Corrections
 
