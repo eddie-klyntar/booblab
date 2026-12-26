@@ -12,6 +12,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
+- Ten environment themes with high-resolution procedural scenery, animated atmosphere, balanced stage lighting, and adaptive-quality rendering
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
 - Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
@@ -57,6 +58,16 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
+
+## Version 0.2.0-alpha.16 — High-Fidelity Theme Environments
+
+- Rebuilds all six original environment themes with layered, high-resolution procedural scenery rather than relying on a colour gradient alone.
+- Adds four new environments: Aurora Borealis, Sakura at Dusk, Desert Dusk, and Glasshouse.
+- Adds a dedicated browser-generated backdrop canvas with environment-specific landscapes, architecture, foliage, lighting cues, and fine background detail.
+- Adds a lightweight animated camera-space atmosphere layer with theme-specific snow, embers, petals, sparks, neon glints, stars, dust, or pollen.
+- Rebalances stage lighting around a neutral key and restrained colour accents to preserve model/material fidelity instead of tinting the entire subject.
+- Keeps environment rendering separate from the model material pipeline and existing Studio shader modes.
+- Generates all scenery locally at runtime. No remote texture dependencies, Blender work, GLB changes, or model regeneration.
 
 ## Version 0.2.0-alpha.13 — Fixed-Step Soft-Body Physics
 
@@ -175,4 +186,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.13 retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.11 bundles curated Foley and separately gated optional 18+ voice audio; Alpha.12 adds an activity-linked voice release; Alpha.13 upgrades the runtime soft-body solver to a fixed-step, mass-aware system with stable unilateral contact and bounded constraints. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. Alpha.7 adds ten live shape profiles, seventeen complexion presets plus custom skin colour, and expanded proportional controls. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.16 adds ten distinct procedural environment themes on top of the fixed-step physics and bundled audio baseline. The app retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.11 bundles curated Foley and separately gated optional 18+ voice audio; Alpha.12 adds an activity-linked voice release; Alpha.13 upgrades the runtime soft-body solver to a fixed-step, mass-aware system with stable unilateral contact and bounded constraints. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. Alpha.7 adds ten live shape profiles, seventeen complexion presets plus custom skin colour, and expanded proportional controls. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
