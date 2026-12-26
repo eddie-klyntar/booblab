@@ -1,6 +1,7 @@
 // The stage: renderer, lights, and a camera that frames the bust and zooms.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { applyThemeEnvironment, updateThemeEnvironment } from "./themeEnvironment.js";
 
 export let CHRISTMAS = false;
 const TARGET = new THREE.Vector3(0, 0.012, 0.09), CAMERA_RAISE = 0.02, FIT_W = 0.35, FIT_H = 0.25, FOV = 18;
@@ -36,6 +37,7 @@ export const OFF = new Set((params.get("off") ?? "").split(",").filter(Boolean))
 
 export const renderer = new THREE.WebGLRenderer({ antialias: !LITE && !OFF.has("aa"), alpha: true });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.prepend(renderer.domElement);
@@ -78,7 +80,13 @@ export function setStageTheme(theme) {
   document.documentElement.style.setProperty("--backdrop", theme.background);
   document.documentElement.style.setProperty("--theme-accent", theme.accent);
   document.body.dataset.theme = theme.id;
+  scene.environmentIntensity = theme.lighting.environmentIntensity ?? 0.24;
+  applyThemeEnvironment(theme, camera, scene);
   document.getElementById("update").hidden = !CHRISTMAS;
+}
+
+export function updateStageTheme(dt) {
+  updateThemeEnvironment(dt);
 }
 
 let thermal = false;
