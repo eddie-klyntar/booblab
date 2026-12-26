@@ -293,7 +293,7 @@ renderer.setAnimationLoop(now => {
     if (strike) ringBell(strike);
     fall(dt);
   }
-  modes?.updateLook(elapsed);
+  modes?.updateLook(dt);
   renderer.render(scene, camera);
   countFrame();
 });
