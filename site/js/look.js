@@ -156,15 +156,7 @@ float squareSide = max(1.0 - smoothstep(0.008, 0.018, abs(vCloth.x - 0.29)),1.0 
 diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, max(squareTop, squareSide * smoothstep(0.72, 0.92, vCloth.y)) * 0.34);
 clothHeight += squareTop * 0.000010;
 `,
-  "button-front-blouse": `
-float placket = 1.0 - smoothstep(0.008, 0.018, abs(vCloth.x - 0.5));
-diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, placket * 0.30);
-float buttonPhase = fract(vCloth.y * 8.5);
-float buttonDistance = length(vec2((vCloth.x - 0.5) * 3.8, buttonPhase - 0.5));
-float buttons = 1.0 - smoothstep(0.035, 0.060, buttonDistance);
-diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, buttons * 0.78);
-clothHeight += buttons * 0.000030 + placket * 0.000008;
-`,
+  "button-front-blouse": "",
   "wrap-blouse": `
 float wrapLeft = 1.0 - smoothstep(0.008, 0.020, abs(vCloth.x - (0.22 + vCloth.y * 0.28)));
 float wrapRight = 1.0 - smoothstep(0.008, 0.020, abs(vCloth.x - (0.78 - vCloth.y * 0.28)));
