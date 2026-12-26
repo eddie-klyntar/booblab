@@ -48,9 +48,9 @@ export const CLOTHING_STYLES = [
   {id:"tank-top",name:"Sleeveless tank top",description:"A higher, longer torso panel for everyday coverage."},
 ];
 const CLOTHING_COVERAGE = {
-  "sports-bra": {lower:0.22,upper:0.81,sideLift:0.08,neckDrop:0.12,offset:0.0032},
-  "crop-top": {lower:0.09,upper:0.88,sideLift:0.035,neckDrop:0.10,offset:0.0030},
-  "tank-top": {lower:0.035,upper:0.91,sideLift:0.025,neckDrop:0.085,offset:0.0028},
+  "sports-bra": {lower:0.22,upper:0.84,sideLift:0.07,neckDrop:0.10,offset:0.0032},
+  "crop-top": {lower:0.09,upper:0.90,sideLift:0.03,neckDrop:0.075,offset:0.0030},
+  "tank-top": {lower:0.035,upper:0.92,sideLift:0.025,neckDrop:0.075,offset:0.0028},
 };
 
 export const COLOURS = [
