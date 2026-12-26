@@ -1,6 +1,6 @@
 const TAU = Math.PI * 2;
 const STORAGE_KEY = "booblab.sound.v1";
-const SOUND_GAP = { boink: 0.095, jiggle: 0.16, drag: 0.26, voiceSustain: 4.2, voiceAccent: 1.65, bell: 0.36 };
+const SOUND_GAP = { boink: 0.095, jiggle: 0.16, drag: 0.26, voiceSustain: 5.0, voiceAccent: 1.65, bell: 0.36 };
 const MAX_CLIPS_PER_BANK = 4;
 const MAX_CLIP_BYTES = 12 * 1024 * 1024;
 const DEFAULTS = { master: 0.65, physics: 0.78, material: 0.55, voice: 0.55, profile: "rubber", voiceEnabled: false };
@@ -165,7 +165,7 @@ function buffers() {
   }
   return prepared;
 }
-function play(buffer, gain, variation = 0, group = "physics", filterHz = 0) {
+function play(buffer, gain, variation = 0, group = "physics", filterHz = 0, maxDuration = 0) {
   if (!isAudible() || !buffer) return;
   const audio = context;
   const source = audio.createBufferSource();
@@ -182,7 +182,8 @@ function play(buffer, gain, variation = 0, group = "physics", filterHz = 0) {
     source.connect(level);
   }
   level.connect(audio.destination);
-  source.start();
+  if (maxDuration > 0) source.start(0, 0, Math.min(buffer.duration, maxDuration));
+  else source.start();
   source.onended = () => {
     source.disconnect();
     level.disconnect();
@@ -225,7 +226,7 @@ function playVoiceCue(speed = 0.2) {
   if (!bank.length || !canPlay(cooldown)) return;
   const buffer = bank[Math.floor(Math.random() * bank.length)];
   const gain = useAccent ? 0.46 + intensity * 0.12 : 0.48 + intensity * 0.10;
-  play(buffer, gain, 0.025, "voice");
+  play(buffer, gain, 0.025, "voice", 0, useAccent ? 1.45 : 4.8);
 }
 function previewVoiceClip(kind) {
   if (!adultAccess) return;
