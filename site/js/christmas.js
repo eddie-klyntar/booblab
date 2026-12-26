@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { fur } from "./fur.js";
-import { sensor } from "./input.js";
-import { surface } from "./look.js";
-import { drive } from "./physics.js";
-import { OFF, camera } from "./stage.js";
+import { sensor } from "./input.js?v=2";
+import { surface } from "./look.js?v=7";
+import { drive } from "./physics.js?v=6";
+import { OFF, camera } from "./stage.js?v=3";
 
 const GRAVITY = 9.81, STEP_HZ = 180, MAX_FORCE = 55;
 const SHELL_LENGTH = 0.012, CLAPPER_LENGTH = 0.0181, RIM_DEPTH = 0.0167, RIM_RADIUS = 0.0096;
