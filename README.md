@@ -12,7 +12,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
-- Ten environment themes with high-resolution procedural scenery, animated atmosphere, balanced stage lighting, and adaptive-quality rendering
+- Ten portrait-first environment themes with edge-weighted procedural scenery, restrained atmosphere, fixed neutral portrait lighting, and adaptive-quality rendering
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
 - Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
@@ -58,6 +58,15 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
+
+## Version 0.2.0-alpha.18 — Portrait-First Themes & Stronger Voice Mix
+
+- Removes the vertex-colour alpha channel from skin meshes while preserving their RGB shading; skin remains opaque even when an imported GLB carries RGBA vertex colours. Wardrobe fabrics retain their own opacity settings.
+- Recomposes the busier environments with scenery concentrated in the outer margins and more quiet negative space behind the portrait. Sakura at Dusk and the softened Valentine treatment remain the visual reference points.
+- Makes themes background-only: the camera, key/fill/rim lights, hemisphere light and environment intensity stay fixed when a theme changes.
+- Reduces animated atmosphere to eight small, low-opacity particles per environment.
+- When optional 18+ voice cues are enabled, ordinary contact and movement Foley is reduced to 52%; active voice playback ducks it to about 22%, with smooth restoration afterward.
+- Makes the opacity guarantees explicit in the Studio shader materials and refreshes the affected module cache URLs.
 
 ## Version 0.2.0-alpha.17 — Opaque Portraits, Subdued Themes & Voice Ducking
 
@@ -197,4 +206,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.17 keeps the model fully opaque, subdues theme scenery and adds automatic Foley ducking for optional voice cues on top of the fixed-step physics and bundled audio baseline. The app retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.11 bundles curated Foley and separately gated optional 18+ voice audio; Alpha.12 adds an activity-linked voice release; Alpha.13 upgrades the runtime soft-body solver to a fixed-step, mass-aware system with stable unilateral contact and bounded constraints. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. Alpha.7 adds ten live shape profiles, seventeen complexion presets plus custom skin colour, and expanded proportional controls. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.18 keeps skin opaque even with RGBA source vertex colours, confines themed scenery to background margins, locks camera and portrait lighting across themes, and makes optional voice cues clearly audible over a reduced Foley bed. The app retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.11 bundles curated Foley and separately gated optional 18+ voice audio; Alpha.12 adds an activity-linked voice release; Alpha.13 upgrades the runtime soft-body solver to a fixed-step, mass-aware system with stable unilateral contact and bounded constraints. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. Alpha.7 adds ten live shape profiles, seventeen complexion presets plus custom skin colour, and expanded proportional controls. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
