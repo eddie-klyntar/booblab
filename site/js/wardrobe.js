@@ -13,6 +13,11 @@ export const BRA_STYLES = [
   {id:"halter",name:"Halter",description:"A higher neckline with a halter-inspired fit.",profile:{width:0.98,depth:1,height:1.10,topLift:0.014,centerDip:0,lowerDrop:0},straps:true},
   {id:"racerback",name:"Racerback",description:"A higher, more enclosed athletic profile.",profile:{width:0.98,depth:0.94,height:1.12,topLift:0.016,centerDip:0,lowerDrop:0.002},straps:true},
   {id:"demi",name:"Demi cup",description:"A lower-cut, softly rounded cup.",profile:{width:1.05,depth:1.04,height:0.90,topLift:-0.008,centerDip:0.002,lowerDrop:0},straps:true},
+  {id:"push-up",name:"Push-up",description:"Padded cups with a lifted lower support profile.",profile:{width:1.02,depth:1.08,height:1.02,topLift:0.004,centerDip:0.004,lowerDrop:0},straps:true,fit:{padding:0.76,lift:0.74,coverage:0.52,strapWidth:1.08,bandWidth:1.12,underwire:true}},
+  {id:"padded-plunge",name:"Padded plunge",description:"A deeper centre neckline with moderate shaping and padding.",profile:{width:1.02,depth:1.07,height:0.98,topLift:0.002,centerDip:0.014,lowerDrop:0},straps:true,fit:{padding:0.58,lift:0.52,coverage:0.40,strapWidth:1,bandWidth:1.04,underwire:true}},
+  {id:"underwire-full",name:"Underwire full cup",description:"A taller cup profile with a defined lower support seam.",profile:{width:1.02,depth:1.035,height:1.12,topLift:0.012,centerDip:0,lowerDrop:0},straps:true,fit:{padding:0.20,lift:0.34,coverage:0.82,strapWidth:1.10,bandWidth:1.20,underwire:true}},
+  {id:"wireless",name:"Wireless seamless",description:"A smooth, softer cup without underwire detailing.",profile:{width:1.02,depth:1.015,height:1.02,topLift:0.004,centerDip:0.002,lowerDrop:0.002},straps:true,fit:{padding:0.10,lift:0.16,coverage:0.68,strapWidth:0.94,bandWidth:1.16,underwire:false}},
+  {id:"t-shirt",name:"T-shirt bra",description:"A smooth, rounded everyday cup with moderate coverage.",profile:{width:1.01,depth:1.055,height:1.045,topLift:0.006,centerDip:0,lowerDrop:0},straps:true,fit:{padding:0.38,lift:0.36,coverage:0.70,strapWidth:1,bandWidth:1.08,underwire:false}},
   {id:"no-bra",name:"No Bra · 18+",description:"Hides all garment meshes and shows the optional adult body asset. Available only when 18+ Details is On.",profile:null,straps:false,adultOnly:true,bare:true},
 ];
 
@@ -27,6 +32,14 @@ export const FABRICS = [
   {id:"metallic",name:"Metallic",roughness:0.2,sheen:0.2,opacity:1,metalness:0.82},
   {id:"ribbed",name:"Ribbed knit",roughness:0.84,sheen:0.16,opacity:1,metalness:0,pattern:"ribbed"},
   {id:"glitter",name:"Glitter",roughness:0.32,sheen:0.9,opacity:1,metalness:0.24,pattern:"glitter"},
+  {id:"denim",name:"Denim",roughness:0.86,sheen:0.08,opacity:1,metalness:0,pattern:"denim"},
+  {id:"leather",name:"Leather",roughness:0.32,sheen:0.3,opacity:1,metalness:0,pattern:"leather"},
+  {id:"chiffon",name:"Chiffon",roughness:0.48,sheen:0.4,opacity:0.84,metalness:0,transparent:true,pattern:"chiffon"},
+  {id:"jersey",name:"Jersey knit",roughness:0.82,sheen:0.12,opacity:1,metalness:0,pattern:"jersey"},
+  {id:"wool",name:"Wool knit",roughness:0.94,sheen:0.05,opacity:1,metalness:0,pattern:"wool"},
+  {id:"organza",name:"Organza",roughness:0.42,sheen:0.58,opacity:0.82,metalness:0,transparent:true,pattern:"organza"},
+  {id:"suede",name:"Suede",roughness:0.92,sheen:0.06,opacity:1,metalness:0,pattern:"suede"},
+  {id:"embroidered",name:"Embroidery",roughness:0.68,sheen:0.38,opacity:1,metalness:0,pattern:"embroidery"},
 ];
 
 export const COLOURS = [
@@ -40,7 +53,11 @@ export const COLOURS = [
   ["Gold","#c79c45"],["Silver","#aeb5c0"],["Rose gold","#b97978"],["Pearl","#e2dce4"],
 ];
 
-export const DEFAULT_WARDROBE = {style:"triangle",fabric:"satin",colour:"#8c0019",opacity:0.68,trim:"#f4e8e8"};
+const FIT_DEFAULTS = {padding:0,lift:0,coverage:0.5,strapWidth:1,bandWidth:1,underwire:false};
+export const DEFAULT_WARDROBE = {
+  style:"triangle",fabric:"satin",colour:"#8c0019",opacity:0.68,trim:"#f4e8e8",
+  ...FIT_DEFAULTS,
+};
 
 function patternTexture(kind) {
   const size=256, canvas=document.createElement("canvas");
@@ -65,16 +82,59 @@ function patternTexture(kind) {
   } else if(kind==="mesh"){
     ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2;
     for(let x=-size;x<size*2;x+=14){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+size,size);ctx.stroke();ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-size,size);ctx.stroke();}
-  } else if(kind==="ribbed"){
-    ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=3;
-    for(let x=4;x<size;x+=8){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();}
+  } else if(kind==="ribbed" || kind==="jersey" || kind==="wool"){
+    ctx.strokeStyle=kind==="wool"?"rgba(255,255,255,.32)":"rgba(255,255,255,.25)";
+    ctx.lineWidth=kind==="wool"?4:2;
+    const spacing=kind==="wool"?12:8;
+    for(let x=4;x<size;x+=spacing){
+      ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();
+      if(kind!=="ribbed")for(let y=0;y<size;y+=spacing){
+        ctx.beginPath();ctx.ellipse(x+spacing*.35,y+spacing*.5,spacing*.27,spacing*.38,0,0,Math.PI*2);ctx.stroke();
+      }
+    }
+  } else if(kind==="denim"){
+    ctx.fillStyle="rgb(148,148,148)";ctx.fillRect(0,0,size,size);
+    ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=2;
+    for(let y=-size;y<size*2;y+=7){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y-size*.55);ctx.stroke();}
+    ctx.strokeStyle="rgba(0,0,0,.20)";
+    for(let y=-size;y<size*2;y+=7){ctx.beginPath();ctx.moveTo(0,y+2);ctx.lineTo(size,y-size*.55+2);ctx.stroke();}
+  } else if(kind==="leather" || kind==="suede"){
+    let seed=31991;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<1800;i++){
+      const alpha=kind==="leather"?.08+rand()*.16:.04+rand()*.12;
+      ctx.fillStyle=(rand()>.5?"rgba(255,255,255,":"rgba(0,0,0,")+alpha+")";
+      ctx.beginPath();ctx.ellipse(rand()*size,rand()*size,.5+rand()*2,.4+rand()*1.5,rand()*Math.PI,0,Math.PI*2);ctx.fill();
+    }
+    if(kind==="leather"){
+      ctx.strokeStyle="rgba(255,255,255,.11)";ctx.lineWidth=1;
+      for(let y=12;y<size;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(size*.5,y+5,size,y-3);ctx.stroke();}
+    }
+  } else if(kind==="chiffon" || kind==="organza"){
+    ctx.clearRect(0,0,size,size);
+    ctx.fillStyle=kind==="organza"?"rgba(255,255,255,.34)":"rgba(255,255,255,.24)";
+    ctx.fillRect(0,0,size,size);
+    ctx.strokeStyle=kind==="organza"?"rgba(255,255,255,.52)":"rgba(255,255,255,.34)";
+    ctx.lineWidth=kind==="organza"?2:1;
+    for(let i=-size;i<size*2;i+=kind==="organza"?10:16){
+      ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+size,size);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-size,size);ctx.stroke();
+    }
+  } else if(kind==="embroidery"){
+    ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=3;ctx.fillStyle="rgba(255,255,255,.22)";
+    for(let y=16;y<size;y+=48)for(let x=16;x<size;x+=48){
+      ctx.beginPath();ctx.moveTo(x,y-13);ctx.bezierCurveTo(x+24,y-10,x+23,y+12,x,y+15);
+      ctx.bezierCurveTo(x-23,y+12,x-24,y-10,x,y-13);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+    }
   } else {
     let seed=8123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     for(let i=0;i<800;i++){ctx.fillStyle=`rgba(255,255,255,${0.25+rand()*0.7})`;ctx.beginPath();ctx.arc(rand()*size,rand()*size,0.4+rand()*1.5,0,Math.PI*2);ctx.fill();}
   }
   const texture=new THREE.CanvasTexture(canvas);
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-  texture.repeat.set(kind==="sheer"?8:20,kind==="sheer"?8:20);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  const repeat=["chiffon","organza","embroidery"].includes(kind)?10:kind==="denim"?14:20;
+  texture.repeat.set(kind==="sheer"?8:repeat,kind==="sheer"?8:repeat);
   return texture;
 }
 
