@@ -143,7 +143,7 @@ function buffers() {
   }
   return prepared;
 }
-function play(buffer, gain, variation = 0, group = "physics", filterHz = 0, maxDuration = 0) {
+function play(buffer, gain, variation = 0, group = "physics", filterHz = 0, maxDuration = 0, randomOffset = false) {
   if (!isAudible() || !buffer) return;
   const audio = context;
   const source = audio.createBufferSource();
@@ -160,8 +160,12 @@ function play(buffer, gain, variation = 0, group = "physics", filterHz = 0, maxD
     source.connect(level);
   }
   level.connect(audio.destination);
-  if (maxDuration > 0) source.start(0, 0, Math.min(buffer.duration, maxDuration));
-  else source.start();
+  if (maxDuration > 0) {
+    const duration = Math.min(buffer.duration, maxDuration);
+    const latestStart = Math.max(0, buffer.duration - duration);
+    const offset = randomOffset && latestStart > 0 ? Math.random() * latestStart : 0;
+    source.start(0, offset, duration);
+  } else source.start();
   source.onended = () => {
     source.disconnect();
     level.disconnect();
@@ -180,7 +184,7 @@ function previewFoley(kind) {
   const levels = { contact: 0.22, movement: 0.13, friction: 0.075 };
   const filters = { contact: 1250, movement: 1850, friction: 2500 };
   play(chooseFoley(kind), levels[kind], 0.01, kind === "contact" ? "physics" : "material", filters[kind],
-    kind === "contact" ? 0.8 : 0.9);
+    kind === "contact" ? 0.8 : 0.9, foleyBuffers[kind].length > 0);
 }
 export function playContact(speed = 0.5, hard = false) {
   if (!canPlay("contact")) return;
@@ -188,14 +192,14 @@ export function playContact(speed = 0.5, hard = false) {
   const recorded = foleyBuffers.contact.length > 0;
   const gain = recorded ? 0.22 + intensity * 0.08 : (hard ? 0.20 : 0.13) + intensity * 0.06;
   play(chooseFoley("contact"), gain, recorded ? 0.025 : 0.01, "physics", 1350,
-    recorded ? 0.85 : 0.24);
+    recorded ? 0.85 : 0.24, recorded);
 }
 export function playBodyMovement(speed = 0.2) {
   if (canPlay("movement")) {
     const recorded = foleyBuffers.movement.length > 0;
     const intensity = Math.min(1, Math.max(0, speed / 1.2));
     play(chooseFoley("movement"), recorded ? 0.17 : 0.095 + intensity * 0.035,
-      recorded ? 0.025 : 0.01, "material", 1900, recorded ? 1.0 : 0.34);
+      recorded ? 0.025 : 0.01, "material", 1900, recorded ? 1.0 : 0.34, recorded);
   }
   playVoiceCue(speed);
 }
@@ -203,7 +207,7 @@ export function playSurfaceFriction(distance = 0) {
   if (distance < 1.2 || !canPlay("friction")) return;
   const recorded = foleyBuffers.friction.length > 0;
   play(chooseFoley("friction"), recorded ? 0.12 : 0.052 + Math.min(0.025, distance / 1200),
-    recorded ? 0.035 : 0.015, "material", 2500, recorded ? 0.7 : 0.26);
+    recorded ? 0.035 : 0.015, "material", 2500, recorded ? 0.7 : 0.26, recorded);
 }
 export function ringBell(spin = 1) {
   if (!canPlay("bell")) return;
