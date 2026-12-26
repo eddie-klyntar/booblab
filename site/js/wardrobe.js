@@ -46,35 +46,11 @@ export const CLOTHING_STYLES = [
   {id:"sports-bra",name:"Sports bra · full coverage",description:"High-coverage compression panel with a defined support band; torso-only, no sleeves."},
   {id:"crop-top",name:"Fitted crop top",description:"Close-fitting short torso panel; sleeveless and fitted to the available body surface."},
   {id:"tank-top",name:"Sleeveless tank top",description:"Longer torso coverage with a simple high front neckline."},
-  {id:"crew-neck-top",name:"Crew-neck top",description:"Classic rounded neckline and everyday torso coverage; no sleeve pieces."},
-  {id:"scoop-neck-top",name:"Scoop-neck top",description:"A wider, softer curved neckline with a relaxed sleeveless silhouette."},
-  {id:"v-neck-blouse",name:"V-neck blouse",description:"Deeper front neckline with a narrow centre placket and refined seam details."},
-  {id:"square-neck-blouse",name:"Square-neck blouse",description:"A straighter, architectural neckline with clean upper binding."},
-  {id:"button-front-blouse",name:"Button-front blouse",description:"A blouse-inspired front placket with small button details and vertical shaping seams."},
-  {id:"wrap-blouse",name:"Wrap blouse",description:"Cross-over front lines and an asymmetric neckline, adapted to the available torso surface."},
-  {id:"high-neck-top",name:"High-neck top",description:"Raised neckline profile with a narrow ribbed neck finish; no separate collar or sleeves."},
-  {id:"sweater-top",name:"Knit sweater top",description:"A fuller torso silhouette with a ribbed hem and knitted surface treatment."},
-  {id:"hoodie-top",name:"Hoodie-inspired pullover",description:"A casual pullover front with pocket and drawcord details; no hood or sleeves."},
-  {id:"jacket-top",name:"Open jacket top",description:"An open-front layered look with lapel and front-edge detailing; torso-only."},
-  {id:"blazer-top",name:"Blazer-style top",description:"Tailored lapel lines, a central opening and button details, without sleeves."},
-  {id:"formal-draped-top",name:"Formal draped top",description:"An elegant asymmetric neckline and soft pleat lines for a dressier torso look."},
 ];
 const CLOTHING_COVERAGE = {
   "sports-bra": {lower:0.22,upper:0.84,sideLift:0.07,neckDrop:0.10,offset:0.0032,neckCurve:1.0,hemSide:0.006},
   "crop-top": {lower:0.09,upper:0.90,sideLift:0.03,neckDrop:0.075,offset:0.0030,neckCurve:0.9},
   "tank-top": {lower:0.035,upper:0.92,sideLift:0.025,neckDrop:0.075,offset:0.0028,neckCurve:0.9},
-  "crew-neck-top": {lower:0.045,upper:0.925,sideLift:0.025,neckDrop:0.035,offset:0.0028,neckCurve:0.65},
-  "scoop-neck-top": {lower:0.045,upper:0.915,sideLift:0.065,neckDrop:0.095,offset:0.0029,neckCurve:0.72},
-  "v-neck-blouse": {lower:0.045,upper:0.93,sideLift:0.075,neckDrop:0.19,offset:0.0030,neckCurve:1.8,wrapTilt:0.008},
-  "square-neck-blouse": {lower:0.05,upper:0.915,sideLift:0.035,neckDrop:0.022,offset:0.0029,neckCurve:0.34},
-  "button-front-blouse": {lower:0.045,upper:0.93,sideLift:0.04,neckDrop:0.105,offset:0.0030,neckCurve:1.05},
-  "wrap-blouse": {lower:0.045,upper:0.92,sideLift:0.07,neckDrop:0.155,offset:0.0030,neckCurve:1.15,wrapTilt:0.025,hemSide:0.008},
-  "high-neck-top": {lower:0.04,upper:0.945,sideLift:0.02,neckDrop:0.012,offset:0.0028,neckCurve:1.0},
-  "sweater-top": {lower:0.025,upper:0.93,sideLift:0.025,neckDrop:0.045,offset:0.0031,neckCurve:0.8,hemSide:0.012},
-  "hoodie-top": {lower:0.02,upper:0.91,sideLift:0.035,neckDrop:0.075,offset:0.0032,neckCurve:0.9,hemSide:0.008},
-  "jacket-top": {lower:0.03,upper:0.925,sideLift:0.04,neckDrop:0.10,offset:0.0033,neckCurve:1.0},
-  "blazer-top": {lower:0.035,upper:0.93,sideLift:0.04,neckDrop:0.13,offset:0.0032,neckCurve:1.25},
-  "formal-draped-top": {lower:0.045,upper:0.915,sideLift:0.06,neckDrop:0.145,offset:0.0030,neckCurve:0.68,wrapTilt:0.014,hemSide:0.006},
 };
 
 export const COLOURS = [
@@ -364,8 +340,9 @@ function garmentPanelGeometry(bodyMesh, coverage) {
     return minY+span*THREE.MathUtils.clamp(fraction,coverage.lower+0.06,0.965);
   };
 
-  // Clip each source triangle at the garment pattern boundary. The resulting surface
-  // is welded, smoothed slightly and offset from the body to form a separate cloth shell.
+  // Keep each source triangle's winding, but clip it against the actual lower hem
+  // and curved neckline. Intersections are interpolated along triangle edges, so
+  // no coarse source triangle can poke through the garment boundary.
   function readVertex(index){
     return {
       p:[position.getX(index),position.getY(index),position.getZ(index)],
@@ -415,29 +392,17 @@ function garmentPanelGeometry(bodyMesh, coverage) {
   }
 
   const sourceIndex=source.index,indexCount=sourceIndex?sourceIndex.count:position.count;
-  const vertices=[],indices=[],vertexLookup=new Map();
-  const quantum=Math.max(1e-7,span*1e-5);
-  function addVertex(vertex){
-    const key=vertex.p.map(value=>Math.round(value/quantum)).join(",");
-    let id=vertexLookup.get(key);
-    if(id!==undefined){
-      const target=vertices[id];
-      for(let axis=0;axis<3;axis++)target.normalSum[axis]+=vertex.n[axis];
-      for(let i=0;i<4;i++){
-        const bone=vertex.bones[i],weight=vertex.weights[i];
-        if(weight>1e-8)target.influences.set(bone,(target.influences.get(bone)??0)+weight);
-      }
-      target.samples++;
-      return id;
-    }
-    const influences=new Map();
-    for(let i=0;i<4;i++)if(vertex.weights[i]>1e-8)influences.set(vertex.bones[i],vertex.weights[i]);
-    id=vertices.length;
-    vertices.push({p:vertex.p.slice(),normalSum:vertex.n.slice(),influences,samples:1});
-    vertexLookup.set(key,id);
-    return id;
-  }
-
+  const positions=[],normals=[],uvs=[],boneIndices=[],boneWeights=[];
+  const pushVertex=vertex=>{
+    const [x,y,z]=vertex.p,[nx,ny,nz]=vertex.n;
+    positions.push(x+nx*coverage.offset,y+ny*coverage.offset,z+nz*coverage.offset);
+    normals.push(nx,ny,nz);
+    const lower=lowerAt(x,z),upper=upperAt(x,z);
+    uvs.push(Math.atan2(x,z)/(Math.PI*2)+0.5,
+      THREE.MathUtils.clamp((y-lower)/Math.max(1e-5,upper-lower),0,1));
+    boneIndices.push(...vertex.bones);
+    boneWeights.push(...vertex.weights);
+  };
   for(let i=0;i+2<indexCount;i+=3){
     const a=sourceIndex?sourceIndex.getX(i):i;
     const b=sourceIndex?sourceIndex.getX(i+1):i+1;
@@ -449,356 +414,41 @@ function garmentPanelGeometry(bodyMesh, coverage) {
     for(let k=1;k<polygon.length-1;k++){
       const tri=[polygon[0],polygon[k],polygon[k+1]];
       const ab=tri[1].p.map((v,j)=>v-tri[0].p[j]),ac=tri[2].p.map((v,j)=>v-tri[0].p[j]);
-      const cross=[
+      const area=Math.hypot(
         ab[1]*ac[2]-ab[2]*ac[1],
         ab[2]*ac[0]-ab[0]*ac[2],
-        ab[0]*ac[1]-ab[1]*ac[0],
-      ];
-      if(Math.hypot(...cross)<1e-10)continue;
-      const face=[addVertex(tri[0]),addVertex(tri[1]),addVertex(tri[2])];
-      if(face[0]===face[1]||face[1]===face[2]||face[2]===face[0])continue;
-      indices.push(...face);
+        ab[0]*ac[1]-ab[1]*ac[0]
+      );
+      if(area<1e-10)continue;
+      tri.forEach(pushVertex);
     }
   }
-  if(indices.length<3||vertices.length<3)return null;
-
-  const originalNormals=vertices.map(vertex=>{
-    const n=vertex.normalSum.map(value=>value/Math.max(1,vertex.samples));
-    const length=Math.hypot(...n)||1;
-    return n.map(value=>value/length);
-  });
-  const neighbours=Array.from({length:vertices.length},()=>new Set());
-  const edgeMap=new Map();
-  for(let i=0;i<indices.length;i+=3){
-    const tri=[indices[i],indices[i+1],indices[i+2]];
-    for(let edge=0;edge<3;edge++){
-      const a=tri[edge],b=tri[(edge+1)%3],key=a<b?a+":"+b:b+":"+a;
-      neighbours[a].add(b);neighbours[b].add(a);
-      const existing=edgeMap.get(key);
-      if(existing)existing.count++;
-      else edgeMap.set(key,{a,b,count:1});
-    }
-  }
-  const boundary=new Set();
-  for(const edge of edgeMap.values())if(edge.count===1){boundary.add(edge.a);boundary.add(edge.b);}
-
-  let smoothed=vertices.map(vertex=>vertex.p.slice());
-  const smoothing=THREE.MathUtils.clamp(coverage.smoothing??0.16,0,0.28);
-  for(let iteration=0;iteration<2;iteration++){
-    const next=smoothed.map(point=>point.slice());
-    for(let i=0;i<vertices.length;i++){
-      const adjacent=neighbours[i];
-      if(boundary.has(i)||!adjacent.size)continue;
-      const average=[0,0,0];
-      for(const neighbour of adjacent)for(let axis=0;axis<3;axis++)average[axis]+=smoothed[neighbour][axis];
-      for(let axis=0;axis<3;axis++){
-        average[axis]/=adjacent.size;
-        next[i][axis]=smoothed[i][axis]+(average[axis]-smoothed[i][axis])*smoothing;
-      }
-    }
-    smoothed=next;
-  }
-
-  const normalSums=vertices.map(()=>[0,0,0]);
-  for(let i=0;i<indices.length;i+=3){
-    const ia=indices[i],ib=indices[i+1],ic=indices[i+2];
-    const a=smoothed[ia],b=smoothed[ib],c=smoothed[ic];
-    const ab=b.map((value,axis)=>value-a[axis]),ac=c.map((value,axis)=>value-a[axis]);
-    let face=[
-      ab[1]*ac[2]-ab[2]*ac[1],
-      ab[2]*ac[0]-ab[0]*ac[2],
-      ab[0]*ac[1]-ab[1]*ac[0],
-    ];
-    const reference=originalNormals[ia].map((value,axis)=>value+originalNormals[ib][axis]+originalNormals[ic][axis]);
-    if(face[0]*reference[0]+face[1]*reference[1]+face[2]*reference[2]<0)face=face.map(value=>-value);
-    for(const index of [ia,ib,ic])for(let axis=0;axis<3;axis++)normalSums[index][axis]+=face[axis];
-  }
-  const shellNormals=normalSums.map((sum,index)=>{
-    const length=Math.hypot(...sum);
-    return length>1e-10?sum.map(value=>value/length):originalNormals[index];
-  });
-
-  const shellOffset=Math.max(coverage.offset??0.003,span*(coverage.shellRatio??0.016));
-  const shellThickness=Math.max(0.0015,span*(coverage.thicknessRatio??0.0045));
-  const outerPositions=smoothed.map((point,index)=>point.map((value,axis)=>value+shellNormals[index][axis]*shellOffset));
-  const innerPositions=smoothed.map((point,index)=>point.map((value,axis)=>value+shellNormals[index][axis]*Math.max(0,shellOffset-shellThickness)));
-  const outputPositions=[],outputNormals=[],outputUvs=[],boneIndices=[],boneWeights=[];
-  const outerUvs=[];
-  const normaliseInfluences=vertex=>{
-    const sorted=[...vertex.influences.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4);
-    const total=sorted.reduce((sum,item)=>sum+item[1],0)||1;
-    const bones=[0,0,0,0],weights=[0,0,0,0];
-    sorted.forEach(([bone,weight],index)=>{bones[index]=bone;weights[index]=weight/total;});
-    return {bones,weights};
-  };
-  function uvFor(point){
-    const lower=lowerAt(point[0],point[2]),upper=upperAt(point[0],point[2]);
-    return [Math.atan2(point[0],point[2])/(Math.PI*2)+0.5,
-      THREE.MathUtils.clamp((point[1]-lower)/Math.max(1e-5,upper-lower),0,1)];
-  }
-  function appendVertex(point,n,uv,bones,weights){
-    outputPositions.push(...point);outputNormals.push(...n);outputUvs.push(...uv);
-    boneIndices.push(...bones);boneWeights.push(...weights);
-  }
-
-  const surfaceVertexCount=vertices.length;
-  for(let i=0;i<vertices.length;i++){
-    const influence=normaliseInfluences(vertices[i]),uv=uvFor(smoothed[i]);
-    outerUvs.push(uv);
-    appendVertex(outerPositions[i],shellNormals[i],uv,influence.bones,influence.weights);
-  }
-
-  // Bridge every open neckline, hem and side edge back toward the body. These
-  // side walls give the garment a readable cut edge instead of a painted outline.
-  const wallIndices=[];
-  for(const edge of edgeMap.values()){
-    if(edge.count!==1)continue;
-    const a=edge.a,b=edge.b;
-    const tangent=outerPositions[b].map((value,axis)=>value-outerPositions[a][axis]);
-    const inward=shellNormals[a].map(value=>-value*shellThickness);
-    let wallNormal=[
-      tangent[1]*inward[2]-tangent[2]*inward[1],
-      tangent[2]*inward[0]-tangent[0]*inward[2],
-      tangent[0]*inward[1]-tangent[1]*inward[0],
-    ];
-    const wallLength=Math.hypot(...wallNormal)||1;
-    wallNormal=wallNormal.map(value=>value/wallLength);
-    const entries=[
-      {index:a,point:outerPositions[a]},
-      {index:b,point:outerPositions[b]},
-      {index:b,point:innerPositions[b]},
-      {index:a,point:innerPositions[a]},
-    ];
-    const base=outputPositions.length/3;
-    for(const entry of entries){
-      const influence=normaliseInfluences(vertices[entry.index]);
-      appendVertex(entry.point,wallNormal,outerUvs[entry.index],influence.bones,influence.weights);
-    }
-    wallIndices.push(base,base+1,base+2,base,base+2,base+3);
-  }
-
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute("position",new THREE.Float32BufferAttribute(outputPositions,3));
-  geometry.setAttribute("normal",new THREE.Float32BufferAttribute(outputNormals,3));
-  geometry.setAttribute("uv",new THREE.Float32BufferAttribute(outputUvs,2));
-  geometry.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(boneIndices,4));
-  geometry.setAttribute("skinWeight",new THREE.Float32BufferAttribute(boneWeights,4));
-  geometry.setIndex(indices.concat(wallIndices));
-  geometry.computeBoundingBox();geometry.computeBoundingSphere();
-
-  // Save a front-facing centreline on the finished shell so physical plackets and
-  // buttons can be generated from the same fitted surface, not painted into a shader.
-  const frontCandidates=[];
-  const frontHalfWidth=(bounds.max.x-bounds.min.x)*0.40;
-  for(let i=0;i<surfaceVertexCount;i++){
-    const point=outerPositions[i];
-    if(point[2]>0&&Math.abs(point[0])<frontHalfWidth)frontCandidates.push(i);
-  }
-  const frontZ=bounds.max.z;
-  const frontLower=lowerAt(0,frontZ),frontUpper=upperAt(0,frontZ);
-  const makeSample=index=>{
-    const influence=normaliseInfluences(vertices[index]);
-    return {p:outerPositions[index].slice(),n:shellNormals[index].slice(),bones:influence.bones,weights:influence.weights};
-  };
-  const frontSamples=[],frontGrid=[];
-  if(frontCandidates.length){
-    for(let row=0;row<=16;row++){
-      const targetY=frontUpper+(frontLower-frontUpper)*(row/16);
-      let best=-1,bestScore=Infinity;
-      for(const index of frontCandidates){
-        const point=outerPositions[index];
-        const score=Math.abs(point[1]-targetY)*2.2+Math.abs(point[0])*1.4-point[2]*0.06;
-        if(score<bestScore){bestScore=score;best=index;}
-      }
-      if(best>=0)frontSamples.push(makeSample(best));
-      const samples=[];
-      for(let column=0;column<=16;column++){
-        const targetX=-frontHalfWidth+2*frontHalfWidth*(column/16);
-        let nearest=-1,nearestScore=Infinity;
-        for(const index of frontCandidates){
-          const point=outerPositions[index];
-          const score=Math.abs(point[1]-targetY)*2.2+Math.abs(point[0]-targetX)*2.4-point[2]*0.06;
-          if(score<nearestScore){nearestScore=score;nearest=index;}
-        }
-        samples.push(nearest>=0?makeSample(nearest):null);
-      }
-      frontGrid.push(samples);
-    }
-  }
-  geometry.userData={wardrobeGenerated:true,clippedAtPatternBoundary:true,independentOuterShell:true,shellOffset,shellThickness,surfaceVertexCount,frontSamples,frontGrid,frontHalfWidth};
-  return geometry;
-}
-function buttonFrontDetailsGeometry(panelGeometry,span) {
-  const samples=panelGeometry.userData?.frontSamples??[];
-  if(samples.length<5)return null;
-  const positions=[],normals=[],uvs=[],boneIndices=[],boneWeights=[],indices=[];
-  const push=(point,n,uv,bones,weights)=>{
-    positions.push(...point);normals.push(...n);uvs.push(...uv);
-    boneIndices.push(...bones);boneWeights.push(...weights);
-  };
-  const tangentFor=n=>{
-    const tangent=[1-n[0]*n[0],-n[1]*n[0],-n[2]*n[0]];
-    const length=Math.hypot(...tangent)||1;
-    return tangent.map(value=>value/length);
-  };
-  const stripWidth=span*0.022;
-  for(let row=0;row<samples.length;row++){
-    const sample=samples[row],tangent=tangentFor(sample.n);
-    const across=[[-1,span*0.0035],[0,span*0.0060],[1,span*0.0035]];
-    for(const [side,relief] of across){
-      const point=sample.p.map((value,axis)=>value+tangent[axis]*side*stripWidth*0.5+sample.n[axis]*relief);
-      push(point,sample.n,[0.5+side*0.5,row/(samples.length-1)],sample.bones,sample.weights);
-    }
-  }
-  for(let row=0;row<samples.length-1;row++){
-    for(let side=0;side<2;side++){
-      const a=row*3+side,b=a+1,c=(row+1)*3+side,d=c+1;
-      indices.push(a,c,d,a,d,b);
-    }
-  }
-
-  const buttonRows=[1,4,7,10,13,15].filter(index=>index<samples.length);
-  const segments=12,radius=span*0.0062,edgeRise=span*0.006,centreRise=span*0.009;
-  for(const row of buttonRows){
-    const sample=samples[row],tangent=tangentFor(sample.n);
-    let bitangent=[
-      sample.n[1]*tangent[2]-sample.n[2]*tangent[1],
-      sample.n[2]*tangent[0]-sample.n[0]*tangent[2],
-      sample.n[0]*tangent[1]-sample.n[1]*tangent[0],
-    ];
-    const bitangentLength=Math.hypot(...bitangent)||1;
-    bitangent=bitangent.map(value=>value/bitangentLength);
-    const centre=sample.p.map((value,axis)=>value+sample.n[axis]*centreRise);
-    const base=positions.length/3;
-    push(centre,sample.n,[0.5,0.5],sample.bones,sample.weights);
-    for(let segment=0;segment<segments;segment++){
-      const angle=segment/segments*Math.PI*2;
-      const point=sample.p.map((value,axis)=>value
-        +tangent[axis]*Math.cos(angle)*radius
-        +bitangent[axis]*Math.sin(angle)*radius
-        +sample.n[axis]*edgeRise);
-      push(point,sample.n,[0.5+Math.cos(angle)*0.5,0.5+Math.sin(angle)*0.5],sample.bones,sample.weights);
-    }
-    for(let segment=0;segment<segments;segment++){
-      const a=base+1+segment,b=base+1+(segment+1)%segments;
-      indices.push(base,a,b);
-    }
-  }
-  if(!indices.length)return null;
+  if(positions.length<9)return null;
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));
   geometry.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
   geometry.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(boneIndices,4));
   geometry.setAttribute("skinWeight",new THREE.Float32BufferAttribute(boneWeights,4));
-  geometry.setIndex(indices);
   geometry.computeBoundingBox();geometry.computeBoundingSphere();
-  geometry.userData={wardrobeDetail:true,detailType:"raised-button-placket"};
+  geometry.userData={wardrobeGenerated:true,clippedAtPatternBoundary:true};
   return geometry;
 }
 
-function wrapBlouseDetailsGeometry(panelGeometry,span) {
-  const grid=panelGeometry.userData?.frontGrid??[];
-  const rows=grid.length,columns=grid[0]?.length??0;
-  if(rows<5||columns<5)return null;
-  const positions=[],normals=[],uvs=[],skinIndices=[],skinWeights=[],indices=[];
-  const push=(point,n,uv,bones,weights)=>{
-    positions.push(...point);normals.push(...n);uvs.push(...uv);
-    skinIndices.push(...bones);skinWeights.push(...weights);
-  };
-  const paths=2,steps=23,width=span*0.024,lift=span*0.0055;
-  for(let path=0;path<paths;path++){
-    const samples=[];
-    for(let step=0;step<steps;step++){
-      const t=step/(steps-1);
-      const row=Math.round((0.14+0.70*t)*(rows-1));
-      const column=Math.round((path===0?t:1-t)*(columns-1));
-      const sample=grid[row]?.[column];
-      if(sample)samples.push(sample);
-    }
-    if(samples.length<4)continue;
-    const base=positions.length/3;
-    for(let i=0;i<samples.length;i++){
-      const current=samples[i];
-      const before=samples[Math.max(0,i-1)].p,after=samples[Math.min(samples.length-1,i+1)].p;
-      let tangent=after.map((value,axis)=>value-before[axis]);
-      const projection=tangent[0]*current.n[0]+tangent[1]*current.n[1]+tangent[2]*current.n[2];
-      tangent=tangent.map((value,axis)=>value-current.n[axis]*projection);
-      const tangentLength=Math.hypot(...tangent)||1;
-      tangent=tangent.map(value=>value/tangentLength);
-      let across=[current.n[1]*tangent[2]-current.n[2]*tangent[1],current.n[2]*tangent[0]-current.n[0]*tangent[2],current.n[0]*tangent[1]-current.n[1]*tangent[0]];
-      const acrossLength=Math.hypot(...across)||1;
-      across=across.map(value=>value/acrossLength);
-      const relief=lift+(path===1?span*0.0022:0);
-      for(const side of [-1,1]){
-        const point=current.p.map((value,axis)=>value+across[axis]*side*width*0.5+current.n[axis]*relief);
-        push(point,current.n,[side>0?1:0,i/(samples.length-1)],current.bones,current.weights);
-      }
-    }
-    for(let i=0;i<samples.length-1;i++){
-      const a=base+i*2,b=a+1,c=a+2,d=a+3;
-      indices.push(a,c,d,a,d,b);
-    }
-  }
-  if(!indices.length)return null;
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
-  geometry.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));
-  geometry.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
-  geometry.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(skinIndices,4));
-  geometry.setAttribute("skinWeight",new THREE.Float32BufferAttribute(skinWeights,4));
-  geometry.setIndex(indices);geometry.computeBoundingBox();geometry.computeBoundingSphere();
-  geometry.userData={wardrobeDetail:true,detailType:"raised-wrap-crossover"};
-  return geometry;
-}
 function ensureClothingMeshes(model,garmentId) {
   const style=CLOTHING_STYLES.find(item=>item.id===garmentId);
-  if(!style)return;
+  if(!style||model.getObjectByName?.("garment_"+style.id))return;
   const body=model.getObjectByName?.("body");
   if(!body?.geometry||!body.parent)return;
-  let garment=model.getObjectByName?.("garment_"+style.id);
-  if(!garment){
-    const geometry=garmentPanelGeometry(body,CLOTHING_COVERAGE[style.id]);
-    if(!geometry)return;
-    garment=body.clone(false);
-    garment.name="garment_"+style.id;
-    garment.geometry=geometry;
-    garment.material=Array.isArray(body.material)?body.material.map(item=>item.clone()):body.material?.clone();
-    garment.frustumCulled=false;garment.castShadow=true;garment.receiveShadow=true;
-    garment.userData={...garment.userData,wardrobeGenerated:true,garmentId:style.id};
-    body.parent.add(garment);
-  }
-  if(style.id==="wrap-blouse"&&!model.getObjectByName?.("wardrobe_detail_wrap-blouse")){
-    if(!body.geometry.boundingBox)body.geometry.computeBoundingBox();
-    const span=body.geometry.boundingBox.max.y-body.geometry.boundingBox.min.y;
-    const detailGeometry=wrapBlouseDetailsGeometry(garment.geometry,span);
-    if(detailGeometry){
-      const detail=body.clone(false);
-      detail.name="wardrobe_detail_wrap-blouse";
-      detail.geometry=detailGeometry;
-      detail.material=new THREE.MeshPhysicalMaterial({color:0xf4e8e8,roughness:0.52,metalness:0,clearcoat:0.10,clearcoatRoughness:0.46,side:THREE.DoubleSide,transparent:false,opacity:1,depthWrite:true});
-      detail.frustumCulled=false;detail.castShadow=true;detail.receiveShadow=true;
-      detail.userData={...detail.userData,wardrobeDetail:true,garmentId:style.id};
-      body.parent.add(detail);
-    }
-  }
-  if(style.id==="button-front-blouse"&&!model.getObjectByName?.("wardrobe_detail_button-front-blouse")){
-    if(!body.geometry.boundingBox)body.geometry.computeBoundingBox();
-    const span=body.geometry.boundingBox.max.y-body.geometry.boundingBox.min.y;
-    const detailGeometry=buttonFrontDetailsGeometry(garment.geometry,span);
-    if(detailGeometry){
-      const detail=body.clone(false);
-      detail.name="wardrobe_detail_button-front-blouse";
-      detail.geometry=detailGeometry;
-      detail.material=new THREE.MeshPhysicalMaterial({
-        color:0xf4e8e8,roughness:0.48,metalness:0.0,clearcoat:0.12,clearcoatRoughness:0.42,
-        side:THREE.DoubleSide,transparent:false,opacity:1,depthWrite:true,
-      });
-      detail.frustumCulled=false;detail.castShadow=true;detail.receiveShadow=true;
-      detail.userData={...detail.userData,wardrobeDetail:true,garmentId:style.id};
-      body.parent.add(detail);
-    }
-  }
+  const geometry=garmentPanelGeometry(body,CLOTHING_COVERAGE[style.id]);
+  if(!geometry)return;
+  const garment=body.clone(false);
+  garment.name="garment_"+style.id;
+  garment.geometry=geometry;
+  garment.material=Array.isArray(body.material)?body.material.map(item=>item.clone()):body.material?.clone();
+  garment.frustumCulled=false;garment.castShadow=false;garment.receiveShadow=true;
+  garment.userData={...garment.userData,wardrobeGenerated:true,garmentId:style.id};
+  body.parent.add(garment);
 }
 
 export function applyWardrobe(model, config, appearance, materialFor, adultDetailsEnabled=false) {
@@ -827,13 +477,6 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
   model.traverse(mesh=>{
     if(!mesh.isMesh)return;
     mesh.frustumCulled=false;
-    const isWardrobeDetail=Boolean(mesh.userData?.wardrobeDetail);
-    if(isWardrobeDetail){
-      const visible=category==="clothing"&&!bare&&mesh.userData.garmentId===garmentId;
-      mesh.visible=visible;mesh.castShadow=visible;mesh.receiveShadow=visible;
-      if(mesh.material?.color)mesh.material.color.set(config.trim??"#f4e8e8");
-      return;
-    }
     const isCup=mesh.name==="cup_left"||mesh.name==="cup_right";
     const isGarment=mesh.name.startsWith("garment_");
     const isBraCloth=["cup_left","cup_right","ties","bands"].includes(mesh.name);
