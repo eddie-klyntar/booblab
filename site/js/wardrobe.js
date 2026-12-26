@@ -22,24 +22,24 @@ export const BRA_STYLES = [
 ];
 
 export const FABRICS = [
-  {id:"cotton",name:"Cotton",roughness:0.91,sheen:0.08,opacity:1,metalness:0,pattern:"cotton"},
-  {id:"satin",name:"Satin",roughness:0.40,sheen:0.48,opacity:1,metalness:0,pattern:"satin"},
-  {id:"silk",name:"Silk",roughness:0.46,sheen:0.46,opacity:1,metalness:0,pattern:"silk"},
-  {id:"velvet",name:"Velvet",roughness:0.82,sheen:0.64,opacity:1,metalness:0,pattern:"velvet"},
-  {id:"lace",name:"Lace",roughness:0.76,sheen:0.28,opacity:0.96,metalness:0,pattern:"lace"},
-  {id:"mesh",name:"Mesh",roughness:0.58,sheen:0.18,opacity:0.76,metalness:0,pattern:"mesh"},
-  {id:"sheer",name:"Sheer / transparent",roughness:0.42,sheen:0.78,opacity:0.68,metalness:0,transparent:true,adjustableOpacity:true,pattern:"sheer"},
-  {id:"metallic",name:"Metallic",roughness:0.2,sheen:0.2,opacity:1,metalness:0.82},
-  {id:"ribbed",name:"Ribbed knit",roughness:0.84,sheen:0.16,opacity:1,metalness:0,pattern:"ribbed"},
-  {id:"glitter",name:"Glitter",roughness:0.32,sheen:0.9,opacity:1,metalness:0.24,pattern:"glitter"},
-  {id:"denim",name:"Denim",roughness:0.86,sheen:0.08,opacity:1,metalness:0,pattern:"denim"},
-  {id:"leather",name:"Leather",roughness:0.32,sheen:0.3,opacity:1,metalness:0,pattern:"leather"},
-  {id:"chiffon",name:"Chiffon",roughness:0.48,sheen:0.4,opacity:0.84,metalness:0,transparent:true,adjustableOpacity:true,pattern:"chiffon"},
-  {id:"jersey",name:"Jersey knit",roughness:0.82,sheen:0.12,opacity:1,metalness:0,pattern:"jersey"},
-  {id:"wool",name:"Wool knit",roughness:0.94,sheen:0.05,opacity:1,metalness:0,pattern:"wool"},
-  {id:"organza",name:"Organza",roughness:0.42,sheen:0.58,opacity:0.82,metalness:0,transparent:true,adjustableOpacity:true,pattern:"organza"},
-  {id:"suede",name:"Suede",roughness:0.92,sheen:0.06,opacity:1,metalness:0,pattern:"suede"},
-  {id:"embroidered",name:"Embroidery",roughness:0.68,sheen:0.38,opacity:1,metalness:0,pattern:"embroidery"},
+  {id:"cotton",name:"Cotton",roughness:0.94,sheen:0.04,sheenRoughness:0.92,opacity:1,metalness:0,bumpScale:0.00062,textureRepeat:9,roughnessScale:1.04,surface:"cotton",pattern:"cotton"},
+  {id:"satin",name:"Satin",roughness:0.30,sheen:0.58,sheenRoughness:0.26,opacity:1,metalness:0,bumpScale:0.00013,textureRepeat:13,roughnessScale:0.82,clearcoat:0.10,clearcoatRoughness:0.42,surface:"satin",pattern:"satin"},
+  {id:"silk",name:"Silk",roughness:0.39,sheen:0.68,sheenRoughness:0.22,opacity:1,metalness:0,bumpScale:0.00009,textureRepeat:18,roughnessScale:0.92,clearcoat:0.035,clearcoatRoughness:0.48,surface:"silk",pattern:"silk"},
+  {id:"velvet",name:"Velvet",roughness:0.96,sheen:0.72,sheenRoughness:0.88,opacity:1,metalness:0,bumpScale:0.00048,textureRepeat:7,roughnessScale:1.08,surface:"velvet",pattern:"velvet"},
+  {id:"lace",name:"Lace",roughness:0.86,sheen:0.16,sheenRoughness:0.86,opacity:0.96,metalness:0,bumpScale:0.00072,textureRepeat:16,roughnessScale:1.06,surface:"lace",pattern:"lace"},
+  {id:"mesh",name:"Mesh",roughness:0.77,sheen:0.10,sheenRoughness:0.82,opacity:0.76,metalness:0,bumpScale:0.00042,textureRepeat:24,roughnessScale:1.02,surface:"mesh",pattern:"mesh"},
+  {id:"sheer",name:"Sheer / transparent",roughness:0.72,sheen:0.34,sheenRoughness:0.56,opacity:0.68,metalness:0,bumpScale:0.00011,textureRepeat:22,roughnessScale:0.94,transparent:true,adjustableOpacity:true,surface:"sheer",pattern:"sheer"},
+  {id:"metallic",name:"Metallic",roughness:0.28,sheen:0.12,sheenRoughness:0.34,opacity:1,metalness:0.92,bumpScale:0.000045,textureRepeat:30,roughnessScale:0.72,clearcoat:0.08,clearcoatRoughness:0.38,surface:"metallic",pattern:"metallic"},
+  {id:"ribbed",name:"Ribbed knit",roughness:0.92,sheen:0.08,sheenRoughness:0.9,opacity:1,metalness:0,bumpScale:0.00105,textureRepeat:6,roughnessScale:1.08,surface:"ribbed",pattern:"ribbed"},
+  {id:"glitter",name:"Glitter",roughness:0.46,sheen:0.42,sheenRoughness:0.3,opacity:1,metalness:0.32,bumpScale:0.00024,textureRepeat:20,roughnessScale:0.9,clearcoat:0.24,clearcoatRoughness:0.28,surface:"glitter",pattern:"glitter"},
+  {id:"denim",name:"Denim",roughness:0.97,sheen:0.025,sheenRoughness:0.98,opacity:1,metalness:0,bumpScale:0.00088,textureRepeat:15,roughnessScale:1.12,surface:"denim",pattern:"denim"},
+  {id:"leather",name:"Leather",roughness:0.44,sheen:0.22,sheenRoughness:0.42,opacity:1,metalness:0,bumpScale:0.00032,textureRepeat:10,roughnessScale:0.92,clearcoat:0.18,clearcoatRoughness:0.5,surface:"leather",pattern:"leather"},
+  {id:"chiffon",name:"Chiffon",roughness:0.79,sheen:0.28,sheenRoughness:0.7,opacity:0.84,metalness:0,bumpScale:0.000085,textureRepeat:26,roughnessScale:0.96,transparent:true,adjustableOpacity:true,surface:"chiffon",pattern:"chiffon"},
+  {id:"jersey",name:"Jersey knit",roughness:0.9,sheen:0.08,sheenRoughness:0.9,opacity:1,metalness:0,bumpScale:0.00058,textureRepeat:18,roughnessScale:1.05,surface:"jersey",pattern:"jersey"},
+  {id:"wool",name:"Wool knit",roughness:0.99,sheen:0.025,sheenRoughness:0.98,opacity:1,metalness:0,bumpScale:0.0012,textureRepeat:9,roughnessScale:1.12,surface:"wool",pattern:"wool"},
+  {id:"organza",name:"Organza",roughness:0.54,sheen:0.62,sheenRoughness:0.34,opacity:0.82,metalness:0,bumpScale:0.00014,textureRepeat:22,roughnessScale:0.82,transparent:true,adjustableOpacity:true,surface:"organza",pattern:"organza"},
+  {id:"suede",name:"Suede",roughness:0.99,sheen:0.02,sheenRoughness:0.98,opacity:1,metalness:0,bumpScale:0.0005,textureRepeat:12,roughnessScale:1.12,surface:"suede",pattern:"suede"},
+  {id:"embroidered",name:"Embroidery",roughness:0.82,sheen:0.24,sheenRoughness:0.72,opacity:1,metalness:0,bumpScale:0.00095,textureRepeat:9,roughnessScale:1.02,surface:"embroidered",pattern:"embroidery"},
 ];
 
 export const CLOTHING_STYLES = [
@@ -70,95 +70,141 @@ export const DEFAULT_WARDROBE = {
   ...FIT_DEFAULTS,
 };
 
-function patternTexture(kind) {
-  const size=256, canvas=document.createElement("canvas");
+function patternTexture(kind, channel="alpha", repeatOverride=null) {
+  const size=256,canvas=document.createElement("canvas");
   canvas.width=canvas.height=size;
   const ctx=canvas.getContext("2d");
   ctx.clearRect(0,0,size,size);
-  if(kind==="cotton" || kind==="satin" || kind==="silk" || kind==="velvet"){
+  if(kind==="cotton"){
     ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
-    const spacing=kind==="cotton"?7:kind==="satin"?11:kind==="silk"?17:23;
-    ctx.strokeStyle=kind==="velvet"?"rgba(255,255,255,.12)":"rgba(255,255,255,.22)";
-    ctx.lineWidth=kind==="cotton"?1.5:1;
-    for(let y=0;y<size;y+=spacing){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y);ctx.stroke();}
-    ctx.strokeStyle="rgba(0,0,0,.16)";
-    for(let x=0;x<size;x+=spacing){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();}
-    if(kind==="satin" || kind==="silk"){
-      ctx.strokeStyle="rgba(255,255,255,.10)";ctx.lineWidth=3;
-      for(let y=-size;y<size*2;y+=spacing*4){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y-size*.45);ctx.stroke();}
+    const pitch=10;
+    for(let y=0;y<size;y+=pitch)for(let x=0;x<size;x+=pitch){
+      const offset=(Math.floor(y/pitch)%2)*pitch*.5;
+      ctx.strokeStyle="rgba(255,255,255,.24)";ctx.lineWidth=2.2;
+      ctx.beginPath();ctx.moveTo(x+offset,y+pitch*.5);ctx.lineTo(x+offset+pitch*.62,y+pitch*.5);ctx.stroke();
+      ctx.strokeStyle="rgba(0,0,0,.20)";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(x+pitch*.5,y);ctx.lineTo(x+pitch*.5,y+pitch*.58);ctx.stroke();
     }
-    if(kind==="velvet"){
-      ctx.strokeStyle="rgba(255,255,255,.15)";ctx.lineWidth=2;
-      for(let x=0;x<size;x+=5){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+2,size);ctx.stroke();}
+    ctx.strokeStyle="rgba(255,255,255,.10)";ctx.lineWidth=1;
+    for(let y=3;y<size;y+=29){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(size*.45,y+1.2,size,y-.8);ctx.stroke();}
+  } else if(kind==="satin"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    for(let x=0;x<size;x+=8){
+      const highlight=0.12+(Math.sin(x*.11)*.5+.5)*.16;
+      ctx.strokeStyle=`rgba(255,255,255,${highlight})`;ctx.lineWidth=3.2;
+      ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x+4,80,x-3,176,x+2,size);ctx.stroke();
+      ctx.strokeStyle="rgba(0,0,0,.10)";ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.moveTo(x+3,0);ctx.lineTo(x+5,size);ctx.stroke();
     }
-  } else if(kind==="sheer"){
-    ctx.fillStyle="rgb(255,255,255)";ctx.fillRect(0,0,size,size);
-    ctx.strokeStyle="rgb(198,198,198)";ctx.lineWidth=1;
-    for(let i=-size;i<size*2;i+=8){
-      ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+size,size);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-size,size);ctx.stroke();
-    }
-    ctx.strokeStyle="rgb(232,232,232)";ctx.lineWidth=1;
-    for(let x=0;x<size;x+=16){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();}
+    ctx.strokeStyle="rgba(255,255,255,.08)";ctx.lineWidth=1;
+    for(let y=16;y<size;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y+5);ctx.stroke();}
+  } else if(kind==="silk"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1;
+    for(let i=-size;i<size*2;i+=5){ctx.beginPath();ctx.moveTo(i,0);ctx.bezierCurveTo(i+7,80,i-5,170,i+3,size);ctx.stroke();}
+    ctx.strokeStyle="rgba(0,0,0,.09)";ctx.lineWidth=1;
+    for(let i=-size;i<size*2;i+=11){ctx.beginPath();ctx.moveTo(i+3,0);ctx.lineTo(i-2,size);ctx.stroke();}
+    ctx.fillStyle="rgba(255,255,255,.08)";
+    for(let i=0;i<70;i++){const x=(i*73)%size,y=(i*139)%size;ctx.beginPath();ctx.ellipse(x,y,3.5,.7,.3,0,Math.PI*2);ctx.fill();}
+  } else if(kind==="velvet"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    for(let y=-12;y<size+12;y+=3){ctx.strokeStyle=y%2?"rgba(255,255,255,.10)":"rgba(0,0,0,.08)";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y+5);ctx.stroke();}
+    let seed=9173;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<3600;i++){const x=rand()*size,y=rand()*size;ctx.strokeStyle=rand()>.5?"rgba(255,255,255,.10)":"rgba(0,0,0,.11)";ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*2-1,y+1+rand()*3);ctx.stroke();}
   } else if(kind==="lace"){
-    ctx.strokeStyle="rgba(255,255,255,.92)";ctx.fillStyle="rgba(255,255,255,.46)";ctx.lineWidth=4;
+    ctx.strokeStyle="rgba(255,255,255,.92)";ctx.fillStyle="rgba(255,255,255,.46)";ctx.lineWidth=3;
     for(let y=0;y<size;y+=32)for(let x=0;x<size;x+=32){
       ctx.beginPath();ctx.arc(x+16,y+16,10,0,Math.PI*2);ctx.stroke();
       ctx.beginPath();ctx.moveTo(x+16,y+2);ctx.lineTo(x+30,y+16);ctx.lineTo(x+16,y+30);ctx.lineTo(x+2,y+16);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.arc(x+16,y+16,3,0,Math.PI*2);ctx.fill();
     }
   } else if(kind==="mesh"){
-    ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2;
+    ctx.strokeStyle="rgba(255,255,255,.94)";ctx.lineWidth=1.8;
     for(let x=-size;x<size*2;x+=14){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+size,size);ctx.stroke();ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-size,size);ctx.stroke();}
-  } else if(kind==="ribbed" || kind==="jersey" || kind==="wool"){
-    ctx.strokeStyle=kind==="wool"?"rgba(255,255,255,.32)":"rgba(255,255,255,.25)";
-    ctx.lineWidth=kind==="wool"?4:2;
-    const spacing=kind==="wool"?12:8;
-    for(let x=4;x<size;x+=spacing){
-      ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();
-      if(kind!=="ribbed")for(let y=0;y<size;y+=spacing){
-        ctx.beginPath();ctx.ellipse(x+spacing*.35,y+spacing*.5,spacing*.27,spacing*.38,0,0,Math.PI*2);ctx.stroke();
-      }
+  } else if(kind==="sheer"){
+    ctx.strokeStyle="rgba(255,255,255,.70)";ctx.lineWidth=.8;
+    for(let i=-size;i<size*2;i+=9){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+size,size);ctx.stroke();ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-size,size);ctx.stroke();}
+    ctx.strokeStyle="rgba(255,255,255,.34)";ctx.lineWidth=.8;
+    for(let x=0;x<size;x+=18){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,size);ctx.stroke();}
+  } else if(kind==="metallic"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    for(let y=0;y<size;y+=3){const a=.06+((Math.sin(y*.17)*.5+.5)*.13);ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y+((y%7)-3)*.08);ctx.stroke();}
+    ctx.strokeStyle="rgba(0,0,0,.14)";ctx.lineWidth=1;
+    for(let y=4;y<size;y+=13){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y);ctx.stroke();}
+  } else if(kind==="ribbed"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    for(let x=0;x<size;x+=7){ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(x,0,2.4,size);ctx.fillStyle="rgba(0,0,0,.22)";ctx.fillRect(x+3.4,0,2.1,size);}
+  } else if(kind==="glitter"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    let seed=8123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<1300;i++){
+      const radius=.35+Math.pow(rand(),3)*2.2,x=rand()*size,y=rand()*size;
+      ctx.fillStyle=rand()>.45?"rgba(255,255,255,.95)":"rgba(0,0,0,.48)";
+      ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
+      if(radius>1.8){ctx.strokeStyle="rgba(255,255,255,.52)";ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x-radius*2,y);ctx.lineTo(x+radius*2,y);ctx.moveTo(x,y-radius*2);ctx.lineTo(x,y+radius*2);ctx.stroke();}
     }
   } else if(kind==="denim"){
-    ctx.fillStyle="rgb(148,148,148)";ctx.fillRect(0,0,size,size);
-    ctx.strokeStyle="rgba(255,255,255,.32)";ctx.lineWidth=2;
-    for(let y=-size;y<size*2;y+=7){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y-size*.55);ctx.stroke();}
-    ctx.strokeStyle="rgba(0,0,0,.20)";
-    for(let y=-size;y<size*2;y+=7){ctx.beginPath();ctx.moveTo(0,y+2);ctx.lineTo(size,y-size*.55+2);ctx.stroke();}
-  } else if(kind==="leather" || kind==="suede"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    for(let y=-size;y<size*2;y+=6){
+      ctx.strokeStyle="rgba(255,255,255,.27)";ctx.lineWidth=2.1;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(size,y-size*.58);ctx.stroke();
+      ctx.strokeStyle="rgba(0,0,0,.24)";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,y+2);ctx.lineTo(size,y-size*.58+2);ctx.stroke();
+    }
+    ctx.strokeStyle="rgba(255,255,255,.10)";ctx.lineWidth=1;
+    for(let x=0;x<size;x+=19){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+2,size);ctx.stroke();}
+  } else if(kind==="leather"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
     let seed=31991;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    for(let i=0;i<1800;i++){
-      const alpha=kind==="leather"?.08+rand()*.16:.04+rand()*.12;
-      ctx.fillStyle=(rand()>.5?"rgba(255,255,255,":"rgba(0,0,0,")+alpha+")";
-      ctx.beginPath();ctx.ellipse(rand()*size,rand()*size,.5+rand()*2,.4+rand()*1.5,rand()*Math.PI,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<2600;i++){
+      const alpha=.05+rand()*.22;ctx.fillStyle=(rand()>.5?"rgba(255,255,255,":"rgba(0,0,0,")+alpha+")";
+      ctx.beginPath();ctx.ellipse(rand()*size,rand()*size,.35+rand()*2.4,.25+rand()*1.7,rand()*Math.PI,0,Math.PI*2);ctx.fill();
     }
-    if(kind==="leather"){
-      ctx.strokeStyle="rgba(255,255,255,.11)";ctx.lineWidth=1;
-      for(let y=12;y<size;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(size*.5,y+5,size,y-3);ctx.stroke();}
-    }
+    ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=1;
+    for(let y=12;y<size;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(size*.5,y+5,size,y-3);ctx.stroke();}
   } else if(kind==="chiffon" || kind==="organza"){
-    ctx.fillStyle="rgb(145,145,145)";ctx.fillRect(0,0,size,size);
-    ctx.strokeStyle=kind==="organza"?"rgba(255,255,255,.52)":"rgba(255,255,255,.34)";
-    ctx.lineWidth=kind==="organza"?2:1;
-    for(let i=-size;i<size*2;i+=kind==="organza"?10:16){
-      ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+size,size);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-size,size);ctx.stroke();
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    ctx.strokeStyle=kind==="organza"?"rgba(255,255,255,.66)":"rgba(255,255,255,.38)";ctx.lineWidth=kind==="organza"?1.8:.8;
+    const spacing=kind==="organza"?9:15;
+    for(let i=-size;i<size*2;i+=spacing){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+size,size);ctx.stroke();ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-size,size);ctx.stroke();}
+  } else if(kind==="jersey"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    const spacing=10;
+    for(let y=0;y<size;y+=spacing)for(let x=0;x<size;x+=spacing){
+      ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x+5,y+5,3.8,Math.PI*.1,Math.PI*1.15);ctx.stroke();
+      ctx.strokeStyle="rgba(0,0,0,.12)";ctx.beginPath();ctx.arc(x+5,y+5,3.8,Math.PI*1.15,Math.PI*2.1);ctx.stroke();
     }
-  } else if(kind==="embroidery"){
-    ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=3;ctx.fillStyle="rgba(255,255,255,.22)";
+  } else if(kind==="wool"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    let seed=22117;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<1800;i++){const x=rand()*size,y=rand()*size,r=1.2+rand()*2.8;ctx.strokeStyle=rand()>.5?"rgba(255,255,255,.22)":"rgba(0,0,0,.17)";ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,r,rand()*Math.PI,rand()*Math.PI*2);ctx.stroke();}
+  } else if(kind==="suede"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    let seed=8129;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<3400;i++){const x=rand()*size,y=rand()*size;ctx.strokeStyle=rand()>.5?"rgba(255,255,255,.10)":"rgba(0,0,0,.10)";ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*4-2,y+rand()*5+1);ctx.stroke();}
+  } else if(kind==="embroidered"){
+    ctx.fillStyle="rgb(128,128,128)";ctx.fillRect(0,0,size,size);
+    ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=3;ctx.fillStyle="rgba(255,255,255,.26)";
     for(let y=16;y<size;y+=48)for(let x=16;x<size;x+=48){
-      ctx.beginPath();ctx.moveTo(x,y-13);ctx.bezierCurveTo(x+24,y-10,x+23,y+12,x,y+15);
-      ctx.bezierCurveTo(x-23,y+12,x-24,y-10,x,y-13);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x,y-13);ctx.bezierCurveTo(x+24,y-10,x+23,y+12,x,y+15);ctx.bezierCurveTo(x-23,y+12,x-24,y-10,x,y-13);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.72)";
     }
-  } else {
-    let seed=8123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-    for(let i=0;i<800;i++){ctx.fillStyle=`rgba(255,255,255,${0.25+rand()*0.7})`;ctx.beginPath();ctx.arc(rand()*size,rand()*size,0.4+rand()*1.5,0,Math.PI*2);ctx.fill();}
+  }
+  if(channel==="height"||channel==="roughness"){
+    const image=ctx.getImageData(0,0,size,size),pixels=image.data;
+    for(let i=0;i<pixels.length;i+=4){
+      const luminance=(pixels[i]*.2126+pixels[i+1]*.7152+pixels[i+2]*.0722)/255,alpha=pixels[i+3]/255;
+      const value=channel==="height"?THREE.MathUtils.clamp(.5+(luminance-.5)*1.25,0,1):THREE.MathUtils.clamp(.84+(luminance-.5)*.28*alpha,.62,1);
+      const grey=Math.round(value*255);pixels[i]=pixels[i+1]=pixels[i+2]=grey;pixels[i+3]=255;
+    }
+    ctx.putImageData(image,0,0);
   }
   const texture=new THREE.CanvasTexture(canvas);
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-  const repeat=["chiffon","organza","embroidery"].includes(kind)?10:kind==="denim"?14:["cotton","satin","silk","velvet"].includes(kind)?6:20;
-  texture.repeat.set(kind==="sheer"?8:repeat,kind==="sheer"?8:repeat);
+  const repeat=repeatOverride??({lace:16,mesh:24,sheer:22,chiffon:26,organza:22,denim:15,metallic:30,embroidered:9}[kind]??18);
+  texture.repeat.set(repeat,repeat);
+  texture.generateMipmaps=true;
+  texture.minFilter=THREE.LinearMipmapLinearFilter;
+  texture.magFilter=THREE.LinearFilter;
   return texture;
 }
 
@@ -439,13 +485,15 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
       panelType:isGarment?mesh.userData.garmentId:null,
       fabric,
       trimColor:config.trim,
-      alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
-      bumpMap:["ribbed","glitter","sheer","denim","leather","chiffon","jersey","wool","organza","suede","embroidered","cotton","satin","silk","velvet"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
+      alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern,"alpha",fabric.textureRepeat):null,
+      bumpMap:fabric.pattern?patternTexture(fabric.pattern,"height",fabric.textureRepeat):null,
+      roughnessMap:fabric.pattern?patternTexture(fabric.pattern,"roughness",fabric.textureRepeat):null,
       opacity:fabric.adjustableOpacity?config.opacity:fabric.opacity,
     });
     if(previousMaterial && previousMaterial!==mesh.material) {
       previousMaterial.alphaMap?.dispose();
       previousMaterial.bumpMap?.dispose();
+      previousMaterial.roughnessMap?.dispose();
       previousMaterial.dispose();
     }
   });
