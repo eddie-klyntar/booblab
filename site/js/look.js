@@ -130,7 +130,7 @@ const CLOTH_BUMP = "normal = bumped(normal, clothHeight, strength);";
 // alpha made the backdrop bleed through the skin and falsely made the figure look translucent. Garment opacity
 // remains controlled exclusively by its wardrobe material settings.
 export const FADE = OFF.has("fade") ? "" :
-  "gl_FragColor.rgb *= 1.0 - smoothstep(0.50, 1.0, length((gl_FragCoord.xy - uFade.xy) / uFade.zw));";
+  "gl_FragColor.rgb *= mix(1.0, 0.94, smoothstep(0.50, 1.0, length((gl_FragCoord.xy - uFade.xy) / uFade.zw)));";
 
 // Finishes a standard material: the edge fade, and the detail code when there is any. trim: the mesh carries cup
 // trim distances in its colour attribute. lift: metres the surface is drawn closer in depth only, so skin that
