@@ -1,24 +1,68 @@
 const TAU = Math.PI * 2;
 const STORAGE_KEY = "booblab.sound.v1";
-const SOUND_GAP = { contact: 0.18, movement: 0.48, friction: 0.3, voiceSustain: 5.0, voiceAccent: 1.65, bell: 0.36 };
-const MAX_CLIPS_PER_BANK = 4;
-const MAX_CLIP_BYTES = 12 * 1024 * 1024;
-const DEFAULTS = { master: 0.55, physics: 0.72, material: 0.42, voice: 0.55, voiceEnabled: false };
+const SOUND_GAP = {
+  contact: 0.18,
+  movement: 0.72,
+  friction: 0.54,
+  voiceSustain: 5.2,
+  voiceAccent: 2.1,
+  bell: 0.36
+};
+const DEFAULTS = {
+  master: 0.55,
+  physics: 0.64,
+  material: 0.30,
+  voice: 0.32,
+  voiceEnabled: false
+};
+
+const FOLEY_ASSETS = {
+  movement: [
+    "foley/body-hands-01.mp3",
+    "foley/body-hands-02.mp3",
+    "foley/body-hands-03.mp3",
+    "foley/body-hands-04.mp3"
+  ],
+  friction: [
+    "foley/hands-caress-01.mp3",
+    "foley/hands-caress-02.mp3",
+    "foley/hands-caress-03.mp3",
+    "foley/hands-caress-04.mp3",
+    "foley/hands-caress-05.mp3"
+  ]
+};
+const VOICE_ASSETS = {
+  sustained: [
+    "voice/sustained/longone.mp3",
+    "voice/sustained/oh-ye-1.mp3",
+    "voice/sustained/oh-ye-11.mp3",
+    "voice/sustained/oh-ye-11154.mp3",
+    "voice/sustained/voice.mp3",
+    "voice/sustained/voice-1.mp3",
+    "voice/sustained/magicalmysticva-700284.mp3"
+  ],
+  accent: [
+    "voice/accent/moaned.mp3",
+    "voice/accent/oh-ye.mp3",
+    "voice/accent/oh-ye-111.mp3",
+    "voice/accent/oh-ye-1115.mp3",
+    "voice/accent/oh-yeah.mp3",
+    "voice/accent/softone.mp3",
+    "voice/accent/softone-2.mp3",
+    "voice/accent/voice-11.mp3"
+  ]
+};
+
 const button = document.getElementById("sound");
 const settingsButton = document.getElementById("sound-settings");
 const dialog = document.getElementById("sound-card");
 const closeButton = document.getElementById("sound-close");
-const contactInput = document.getElementById("foley-contact-files");
-const movementInput = document.getElementById("foley-movement-files");
-const frictionInput = document.getElementById("foley-friction-files");
 const contactStatus = document.getElementById("foley-contact-status");
 const movementStatus = document.getElementById("foley-movement-status");
 const frictionStatus = document.getElementById("foley-friction-status");
 const contactPreview = document.getElementById("foley-contact-preview");
 const movementPreview = document.getElementById("foley-movement-preview");
 const frictionPreview = document.getElementById("foley-friction-preview");
-const sustainedInput = document.getElementById("voice-sustain-files");
-const accentInput = document.getElementById("voice-accent-files");
 const sustainedStatus = document.getElementById("voice-sustain-status");
 const accentStatus = document.getElementById("voice-accent-status");
 const previewSustainButton = document.getElementById("voice-preview-sustain");
@@ -26,12 +70,18 @@ const previewAccentButton = document.getElementById("voice-preview-accent");
 const voiceToggle = document.getElementById("voice-enabled");
 const adultNote = document.getElementById("voice-adult-note");
 const settings = { ...DEFAULTS, ...readSettings() };
+
 let context = null;
 let enabled = false;
 let adultAccess = false;
+let foleyLoadPromise = null;
+let voiceLoadGeneration = 0;
+let voiceLoading = false;
 const sustainedVoiceBuffers = [];
 const accentVoiceBuffers = [];
 const foleyBuffers = { contact: [], movement: [], friction: [] };
+const activeVoiceSources = new Set();
+const lastChoice = { contact: -1, movement: -1, friction: -1, voiceSustain: -1, voiceAccent: -1 };
 let next = { contact: 0, movement: 0, friction: 0, voiceSustain: 0, voiceAccent: 0, bell: 0 };
 let prepared = null;
 
@@ -64,23 +114,68 @@ function audioContext() {
   }
   return context;
 }
-async function activateFromGesture() {
-  const audio = audioContext();
-  if (!audio) return false;
-  try {
-    await audio.resume();
-    enabled = audio.state === "running";
-    button?.setAttribute("aria-pressed", String(enabled));
-    if (button) button.title = enabled ? "Mute sound" : "Turn sound on";
-    return enabled;
-  } catch {
-    enabled = false;
-    button?.setAttribute("aria-pressed", "false");
-    return false;
-  }
-}
 function isAudible() {
   return enabled && context?.state === "running" && !document.hidden;
+}
+async function decodeBundled(path) {
+  const audio = audioContext();
+  if (!audio) throw new Error("Web Audio is unavailable.");
+  const url = new URL("../audio/" + path, import.meta.url);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Missing audio asset: " + path);
+  return audio.decodeAudioData(await response.arrayBuffer());
+}
+async function loadFoleyAssets() {
+  if (foleyLoadPromise) return foleyLoadPromise;
+  foleyLoadPromise = (async () => {
+    const [movement, friction] = await Promise.all([
+      Promise.all(FOLEY_ASSETS.movement.map(path => decodeBundled(path).catch(() => null))),
+      Promise.all(FOLEY_ASSETS.friction.map(path => decodeBundled(path).catch(() => null)))
+    ]);
+    foleyBuffers.movement.splice(0, foleyBuffers.movement.length, ...movement.filter(Boolean));
+    foleyBuffers.friction.splice(0, foleyBuffers.friction.length, ...friction.filter(Boolean));
+    if (movementStatus) movementStatus.textContent = foleyBuffers.movement.length
+      ? "Bundled gentle hand-movement clips loaded: " + foleyBuffers.movement.length + " variations. Random rotation is enabled."
+      : "Bundled hand-movement clips were not found. Using the built-in soft movement fallback.";
+    if (frictionStatus) frictionStatus.textContent = foleyBuffers.friction.length
+      ? "Bundled soft skin-friction clips loaded: " + foleyBuffers.friction.length + " variations. Random rotation is enabled."
+      : "Bundled skin-friction clips were not found. Using the built-in quiet friction fallback.";
+    if (contactStatus) contactStatus.textContent = "Using the built-in procedural soft-contact placeholder. It remains available as a fallback.";
+  })().catch(error => {
+    if (movementStatus) movementStatus.textContent = "Foley loading failed; built-in soft movement remains active.";
+    if (frictionStatus) frictionStatus.textContent = "Foley loading failed; built-in gentle friction remains active.";
+    return error;
+  }).finally(() => {
+    foleyLoadPromise = null;
+  });
+  return foleyLoadPromise;
+}
+async function loadVoiceAssets() {
+  if (!adultAccess || voiceLoading) return;
+  const generation = ++voiceLoadGeneration;
+  voiceLoading = true;
+  updateVoiceControls();
+  try {
+    const [sustained, accents] = await Promise.all([
+      Promise.all(VOICE_ASSETS.sustained.map(path => decodeBundled(path).catch(() => null))),
+      Promise.all(VOICE_ASSETS.accent.map(path => decodeBundled(path).catch(() => null)))
+    ]);
+    if (!adultAccess || generation !== voiceLoadGeneration) return;
+    sustainedVoiceBuffers.splice(0, sustainedVoiceBuffers.length, ...sustained.filter(Boolean));
+    accentVoiceBuffers.splice(0, accentVoiceBuffers.length, ...accents.filter(Boolean));
+    if (sustainedStatus) sustainedStatus.textContent = sustainedVoiceBuffers.length
+      ? "Loaded " + sustainedVoiceBuffers.length + " longer voice clips. A varied excerpt is selected automatically."
+      : "No bundled longer clips were found. Check that the audio asset bundle is installed.";
+    if (accentStatus) accentStatus.textContent = accentVoiceBuffers.length
+      ? "Loaded " + accentVoiceBuffers.length + " short voice clips. Random rotation avoids immediate repeats."
+      : "No bundled short clips were found. Check that the audio asset bundle is installed.";
+  } catch {
+    if (sustainedStatus) sustainedStatus.textContent = "Voice clips could not be decoded in this browser.";
+    if (accentStatus) accentStatus.textContent = "Voice clips could not be decoded in this browser.";
+  } finally {
+    voiceLoading = false;
+    updateVoiceControls();
+  }
 }
 function sample(seconds, wave, fade = 0.012) {
   const audio = audioContext();
@@ -92,7 +187,7 @@ function sample(seconds, wave, fade = 0.012) {
   }
   return buffer;
 }
-// Foley fallback: filtered, irregular noise transients rather than pitched rubber/jelly oscillators.
+// Kept as the built-in, non-recorded fallback for cushioned contact.
 function makeSoftContact() {
   let low = 0, mid = 0;
   return sample(0.24, t => {
@@ -103,6 +198,7 @@ function makeSoftContact() {
     return (0.8 * low + 0.2 * mid) * envelope;
   }, 0.035);
 }
+// Kept as a backup when bundled movement recordings cannot be loaded.
 function makeBodyMovement() {
   let low = 0, grain = 0;
   return sample(0.34, t => {
@@ -113,6 +209,7 @@ function makeBodyMovement() {
     return (0.82 * low + 0.18 * grain) * envelope;
   }, 0.045);
 }
+// Kept as a backup when bundled friction recordings cannot be loaded.
 function makeSkinFriction() {
   let low = 0, high = 0;
   return sample(0.26, t => {
@@ -143,71 +240,109 @@ function buffers() {
   }
   return prepared;
 }
-function play(buffer, gain, variation = 0, group = "physics", filterHz = 0, maxDuration = 0, randomOffset = false) {
+function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, maxDuration = 0, randomOffset = false, highpassHz = 0) {
   if (!isAudible() || !buffer) return;
+  if (group === "voice" && (!adultAccess || !settings.voiceEnabled)) return;
   const audio = context;
   const source = audio.createBufferSource();
   const level = audio.createGain();
   source.buffer = buffer;
   source.playbackRate.value = 1 + (Math.random() - 0.5) * variation;
-  level.gain.value = Math.max(0, gain * settings.master * settings[group]);
-  if (filterHz) {
-    const filter = audio.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = filterHz;
-    source.connect(filter).connect(level);
-  } else {
-    source.connect(level);
+  const targetGain = Math.max(0, gain * settings.master * settings[group]);
+  const duration = maxDuration > 0 ? Math.min(buffer.duration, maxDuration) : buffer.duration;
+  const latestStart = Math.max(0, buffer.duration - duration);
+  const offset = randomOffset && latestStart > 0 ? Math.random() * latestStart : 0;
+  let chain = source;
+  if (highpassHz > 0) {
+    const highpass = audio.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = highpassHz;
+    highpass.Q.value = 0.65;
+    chain.connect(highpass);
+    chain = highpass;
   }
+  if (lowpassHz > 0) {
+    const lowpass = audio.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = lowpassHz;
+    lowpass.Q.value = 0.55;
+    chain.connect(lowpass);
+    chain = lowpass;
+  }
+  chain.connect(level);
   level.connect(audio.destination);
-  if (maxDuration > 0) {
-    const duration = Math.min(buffer.duration, maxDuration);
-    const latestStart = Math.max(0, buffer.duration - duration);
-    const offset = randomOffset && latestStart > 0 ? Math.random() * latestStart : 0;
-    source.start(0, offset, duration);
-  } else source.start();
+  const now = audio.currentTime + 0.008;
+  const fadeIn = Math.min(0.045, duration * 0.12);
+  const fadeOut = Math.min(0.12, duration * 0.22);
+  level.gain.setValueAtTime(0.0001, now);
+  level.gain.linearRampToValueAtTime(targetGain, now + fadeIn);
+  level.gain.setValueAtTime(targetGain, now + Math.max(fadeIn, duration - fadeOut));
+  level.gain.linearRampToValueAtTime(0.0001, now + duration);
+  if (group === "voice") activeVoiceSources.add(source);
   source.onended = () => {
+    activeVoiceSources.delete(source);
     source.disconnect();
     level.disconnect();
   };
+  source.start(now, offset, duration);
+}
+function stopVoicePlayback() {
+  for (const source of activeVoiceSources) {
+    try { source.stop(); } catch {}
+  }
+  activeVoiceSources.clear();
+}
+function chooseNonRepeating(bank, key) {
+  if (!bank.length) return null;
+  let index = Math.floor(Math.random() * bank.length);
+  if (bank.length > 1 && index === lastChoice[key]) {
+    index = (index + 1 + Math.floor(Math.random() * (bank.length - 1))) % bank.length;
+  }
+  lastChoice[key] = index;
+  return bank[index];
+}
+function chooseFoley(kind) {
+  const bank = foleyBuffers[kind];
+  if (bank.length) return chooseNonRepeating(bank, kind);
+  return buffers()[kind];
 }
 function canPlay(type) {
   if (!isAudible() || context.currentTime < next[type]) return false;
   next[type] = context.currentTime + SOUND_GAP[type];
   return true;
 }
-function chooseFoley(kind) {
-  const bank = foleyBuffers[kind];
-  return bank.length ? bank[Math.floor(Math.random() * bank.length)] : buffers()[kind];
-}
 function previewFoley(kind) {
-  const levels = { contact: 0.22, movement: 0.13, friction: 0.075 };
-  const filters = { contact: 1250, movement: 1850, friction: 2500 };
-  play(chooseFoley(kind), levels[kind], 0.01, kind === "contact" ? "physics" : "material", filters[kind],
-    kind === "contact" ? 0.8 : 0.9, foleyBuffers[kind].length > 0);
+  const bankReady = foleyBuffers[kind]?.length > 0;
+  const gains = { contact: 0.16, movement: 0.18, friction: 0.15 };
+  const filters = { contact: 1350, movement: 3800, friction: 3300 };
+  const highpasses = { contact: 90, movement: 95, friction: 110 };
+  const buffer = chooseFoley(kind);
+  play(buffer, gains[kind], 0.012, kind === "contact" ? "physics" : "material",
+    filters[kind], kind === "contact" ? 0.8 : (bankReady ? 1.0 : 0.34), bankReady, highpasses[kind]);
 }
 export function playContact(speed = 0.5, hard = false) {
   if (!canPlay("contact")) return;
   const intensity = Math.min(1, Math.max(0, speed / 1.15));
-  const recorded = foleyBuffers.contact.length > 0;
-  const gain = recorded ? 0.22 + intensity * 0.08 : (hard ? 0.20 : 0.13) + intensity * 0.06;
-  play(chooseFoley("contact"), gain, recorded ? 0.025 : 0.01, "physics", 1350,
-    recorded ? 0.85 : 0.24, recorded);
+  const gain = (hard ? 0.16 : 0.12) + intensity * 0.035;
+  // This deliberately remains procedural: gentle recorded friction is not used as an impact.
+  play(buffers().contact, gain, 0.01, "physics", 1450, 0.24, false, 90);
 }
 export function playBodyMovement(speed = 0.2) {
   if (canPlay("movement")) {
     const recorded = foleyBuffers.movement.length > 0;
     const intensity = Math.min(1, Math.max(0, speed / 1.2));
-    play(chooseFoley("movement"), recorded ? 0.17 : 0.095 + intensity * 0.035,
-      recorded ? 0.025 : 0.01, "material", 1900, recorded ? 1.0 : 0.34, recorded);
+    const gain = recorded ? 0.18 + intensity * 0.025 : 0.085 + intensity * 0.03;
+    play(chooseFoley("movement"), gain, recorded ? 0.018 : 0.01, "material",
+      recorded ? 3900 : 1900, recorded ? 0.95 : 0.34, recorded, 100);
   }
   playVoiceCue(speed);
 }
 export function playSurfaceFriction(distance = 0) {
   if (distance < 1.2 || !canPlay("friction")) return;
   const recorded = foleyBuffers.friction.length > 0;
-  play(chooseFoley("friction"), recorded ? 0.12 : 0.052 + Math.min(0.025, distance / 1200),
-    recorded ? 0.035 : 0.015, "material", 2500, recorded ? 0.7 : 0.26, recorded);
+  const gain = recorded ? 0.145 : 0.045 + Math.min(0.02, distance / 1500);
+  play(chooseFoley("friction"), gain, recorded ? 0.02 : 0.012, "material",
+    recorded ? 3400 : 2400, recorded ? 0.9 : 0.26, recorded, 110);
 }
 export function ringBell(spin = 1) {
   if (!canPlay("bell")) return;
@@ -219,104 +354,51 @@ function playVoiceCue(speed = 0.2) {
   const useAccent = intensity >= 0.62 && accentVoiceBuffers.length > 0;
   const bank = useAccent ? accentVoiceBuffers : sustainedVoiceBuffers;
   const cooldown = useAccent ? "voiceAccent" : "voiceSustain";
+  const key = useAccent ? "voiceAccent" : "voiceSustain";
   if (!bank.length || !canPlay(cooldown)) return;
-  const buffer = bank[Math.floor(Math.random() * bank.length)];
-  const gain = useAccent ? 0.46 + intensity * 0.12 : 0.48 + intensity * 0.10;
-  play(buffer, gain, 0.025, "voice", 0, useAccent ? 1.45 : 4.8);
-}
-function bindFoleyBank(input, bank, status, label) {
-  input?.addEventListener("change", async () => {
-    const selected = Array.from(input.files || []);
-    if (!selected.length) return;
-    const audio = audioContext();
-    if (!audio) {
-      status.textContent = "This browser does not support local audio decoding.";
-      input.value = "";
-      return;
-    }
-    const files = selected.slice(0, MAX_CLIPS_PER_BANK);
-    status.textContent = "Reading " + label + " Foley locally…";
-    try {
-      const accepted = files.filter(file => file.type.startsWith("audio/") && file.size <= MAX_CLIP_BYTES);
-      if (!accepted.length) throw new Error("Choose audio files up to 12 MB each.");
-      const decoded = await Promise.all(accepted.map(async file =>
-        audio.decodeAudioData(await file.arrayBuffer())
-      ));
-      bank.splice(0, bank.length, ...decoded);
-      const ignored = selected.length - accepted.length;
-      status.textContent = "Loaded " + decoded.length + " " + label.toLowerCase() + " clip(s): "
-        + accepted.map(file => file.name).join(", ")
-        + (ignored ? " (" + ignored + " file(s) ignored; maximum four audio files, 12 MB each)." : ".")
-        + " Stored in this tab only; select again after reload.";
-    } catch (error) {
-      bank.length = 0;
-      status.textContent = error.message || "Those audio files could not be decoded.";
-    } finally {
-      input.value = "";
-    }
-  });
+  const buffer = chooseNonRepeating(bank, key);
+  const gain = useAccent ? 0.25 + intensity * 0.035 : 0.22 + intensity * 0.045;
+  play(buffer, gain, 0.016, "voice", 9400, useAccent ? 1.2 : 4.2, true, 100);
 }
 function previewVoiceClip(kind) {
-  if (!adultAccess) return;
+  if (!adultAccess || !settings.voiceEnabled) return;
   const bank = kind === "accent" ? accentVoiceBuffers : sustainedVoiceBuffers;
   if (!bank.length) return;
-  const buffer = bank[Math.floor(Math.random() * bank.length)];
-  play(buffer, 0.62, 0.015, "voice");
+  const key = kind === "accent" ? "voiceAccent" : "voiceSustain";
+  const buffer = chooseNonRepeating(bank, key);
+  play(buffer, kind === "accent" ? 0.25 : 0.22, 0.012, "voice", 9400,
+    kind === "accent" ? 1.2 : 4.2, true, 100);
 }
 function updateVoiceControls() {
+  const ready = sustainedVoiceBuffers.length > 0 || accentVoiceBuffers.length > 0;
   if (voiceToggle) {
-    voiceToggle.checked = settings.voiceEnabled;
-    voiceToggle.disabled = !adultAccess;
-    voiceToggle.setAttribute("aria-disabled", String(!adultAccess));
+    voiceToggle.checked = adultAccess && settings.voiceEnabled;
+    voiceToggle.disabled = !adultAccess || !ready;
+    voiceToggle.setAttribute("aria-disabled", String(!adultAccess || !ready));
   }
-  if (sustainedInput) sustainedInput.disabled = !adultAccess;
-  if (accentInput) accentInput.disabled = !adultAccess;
   if (previewSustainButton) previewSustainButton.disabled = !adultAccess || !sustainedVoiceBuffers.length;
   if (previewAccentButton) previewAccentButton.disabled = !adultAccess || !accentVoiceBuffers.length;
-  if (adultNote) adultNote.textContent = adultAccess
-    ? "18+ Details is active. Voice cues stay off until enabled. Moderate movement uses sustained clips; stronger events use short accents."
-    : "Turn on 18+ Details to unlock these optional audio banks. They stay off by default.";
-}
-function bindClipBank(input, bank, status, label) {
-  input?.addEventListener("change", async () => {
-    const selected = Array.from(input.files || []);
-    if (!selected.length) return;
-    if (!adultAccess) {
-      status.textContent = "Enable 18+ Details before loading voice clips.";
-      input.value = "";
-      return;
-    }
-    const audio = audioContext();
-    if (!audio) {
-      status.textContent = "This browser does not support local audio decoding.";
-      input.value = "";
-      return;
-    }
-    const files = selected.slice(0, MAX_CLIPS_PER_BANK);
-    status.textContent = "Reading " + label + " locally…";
-    try {
-      const accepted = files.filter(file => file.type.startsWith("audio/") && file.size <= MAX_CLIP_BYTES);
-      if (!accepted.length) throw new Error("Choose audio files up to 12 MB each.");
-      const decoded = await Promise.all(accepted.map(async file =>
-        audio.decodeAudioData(await file.arrayBuffer())
-      ));
-      bank.splice(0, bank.length, ...decoded);
-      const ignored = selected.length - accepted.length;
-      status.textContent = "Loaded " + decoded.length + " " + label.toLowerCase() + " clip(s): "
-        + accepted.map(file => file.name).join(", ")
-        + (ignored ? " (" + ignored + " file(s) ignored; maximum four clips, audio format and 12 MB limit apply)." : ".")
-        + " Available in this tab only; select again after reload.";
-    } catch (error) {
-      bank.length = 0;
-      status.textContent = error.message || "Those audio files could not be decoded.";
-    } finally {
-      input.value = "";
-      updateVoiceControls();
-    }
-  });
+  if (adultNote) {
+    if (!adultAccess) adultNote.textContent = "18+ Details is off. Voice clips are not loaded or played in Standard Mode.";
+    else if (voiceLoading) adultNote.textContent = "Loading the optional 18+ voice bank…";
+    else adultNote.textContent = "18+ Details is active. Voice playback remains off until you enable its separate opt-in.";
+  }
 }
 export function setAdultSoundAccess(allowed) {
   adultAccess = Boolean(allowed);
+  if (!adultAccess) {
+    voiceLoadGeneration++;
+    voiceLoading = false;
+    settings.voiceEnabled = false;
+    persist();
+    sustainedVoiceBuffers.length = 0;
+    accentVoiceBuffers.length = 0;
+    stopVoicePlayback();
+    if (sustainedStatus) sustainedStatus.textContent = "Locked while 18+ Details is off.";
+    if (accentStatus) accentStatus.textContent = "Locked while 18+ Details is off.";
+  } else {
+    loadVoiceAssets();
+  }
   updateVoiceControls();
 }
 function mountControls() {
@@ -339,12 +421,9 @@ function mountControls() {
   bindRange("sound-voice", "voice");
   voiceToggle?.addEventListener("change", () => {
     settings.voiceEnabled = adultAccess && voiceToggle.checked;
-    voiceToggle.checked = settings.voiceEnabled;
+    voiceToggle.checked = adultAccess && settings.voiceEnabled;
     persist();
   });
-  bindFoleyBank(contactInput, foleyBuffers.contact, contactStatus, "Contact");
-  bindFoleyBank(movementInput, foleyBuffers.movement, movementStatus, "Movement");
-  bindFoleyBank(frictionInput, foleyBuffers.friction, frictionStatus, "Friction");
   contactPreview?.addEventListener("click", async () => {
     if (!enabled && !await activateFromGesture()) return;
     previewFoley("contact");
@@ -357,13 +436,13 @@ function mountControls() {
     if (!enabled && !await activateFromGesture()) return;
     previewFoley("friction");
   });
-  bindClipBank(sustainedInput, sustainedVoiceBuffers, sustainedStatus, "Sustained");
-  bindClipBank(accentInput, accentVoiceBuffers, accentStatus, "Short accent");
   previewSustainButton?.addEventListener("click", async () => {
+    if (!adultAccess || !settings.voiceEnabled) return;
     if (!enabled && !await activateFromGesture()) return;
     previewVoiceClip("sustain");
   });
   previewAccentButton?.addEventListener("click", async () => {
+    if (!adultAccess || !settings.voiceEnabled) return;
     if (!enabled && !await activateFromGesture()) return;
     previewVoiceClip("accent");
   });
@@ -373,6 +452,22 @@ function mountControls() {
     if (event.target === dialog) dialog.close();
   });
   updateVoiceControls();
+}
+async function activateFromGesture() {
+  const audio = audioContext();
+  if (!audio) return false;
+  try {
+    await audio.resume();
+    enabled = audio.state === "running";
+    button?.setAttribute("aria-pressed", String(enabled));
+    if (button) button.title = enabled ? "Mute sound" : "Turn sound on";
+    if (enabled) await loadFoleyAssets();
+    return enabled;
+  } catch {
+    enabled = false;
+    button?.setAttribute("aria-pressed", "false");
+    return false;
+  }
 }
 button.hidden = !window.AudioContext && !window.webkitAudioContext;
 if (settingsButton) settingsButton.hidden = button.hidden;
