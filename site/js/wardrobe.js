@@ -263,6 +263,8 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
   const colourInput=document.getElementById("custom-colour");
   const opacityInput=document.getElementById("sheer-opacity");
   const opacityRow=document.getElementById("sheer-opacity-row");
+  const fitControls=document.getElementById("fit-controls");
+  const trimInput=document.getElementById("trim-colour");
   const savedSelect=document.getElementById("saved-look-list");
   const savedName=document.getElementById("saved-look-name");
   const saveButton=document.getElementById("save-look");
@@ -274,13 +276,31 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
   let saved=readSaved();
 
   const changed=()=>onChange({...config});
+  function fitForStyle(style){return {...FIT_DEFAULTS,...(style.fit??{})};}
+  function syncFitControls(){
+    const controls=[["padding","bra-padding"],["lift","bra-lift"],["coverage","bra-coverage"],
+      ["strapWidth","bra-strap-width"],["bandWidth","bra-band-width"]];
+    for(const [key,id] of controls){
+      const input=document.getElementById(id),output=document.getElementById(id+"-value");
+      input.value=String(config[key]);
+      output.textContent=Math.round(config[key]*100)+"%";
+    }
+    document.getElementById("bra-underwire").checked=Boolean(config.underwire);
+    trimInput.value=config.trim;
+  }
   function renderStyles(){
     styleList.replaceChildren();
-    for(const style of BRA_STYLES.filter(item=>!item.adultOnly||adultMode)){
+    const available=BRA_STYLES.filter(item=>!item.adultOnly||adultMode);
+    document.getElementById("bra-style-heading").textContent="Bra styles · "+available.length+" options";
+    for(const style of available){
       const button=document.createElement("button");button.type="button";button.className="wardrobe-option";
       button.textContent=style.name;button.setAttribute("aria-pressed",String(config.style===style.id));
       button.title=style.description;
-      button.addEventListener("click",()=>{config.style=style.id;renderStyles();changed();});
+      button.addEventListener("click",()=>{
+        config.style=style.id;
+        if(!style.adultOnly)Object.assign(config,fitForStyle(style));
+        renderStyles();syncFitControls();renderFabrics();changed();
+      });
       styleList.append(button);
     }
     const bare=config.style==="no-bra";
@@ -289,7 +309,8 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     document.getElementById("colour-tools").hidden=bare;
     fabricList.previousElementSibling.hidden=bare;
     fabricList.hidden=bare;
-    opacityRow.hidden=bare||config.fabric!=="sheer";
+    opacityRow.hidden=bare||!Boolean(FABRICS.find(item=>item.id===config.fabric)?.transparent);
+    fitControls.hidden=bare;
   }
   function renderColours(){
     colourList.replaceChildren();
@@ -308,13 +329,15 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
       button.textContent=fabric.name;button.setAttribute("aria-pressed",String(config.fabric===fabric.id));
       button.addEventListener("click",()=>{
         const previousFabric=config.fabric;
-        config.fabric=fabric.id;opacityRow.hidden=fabric.id!=="sheer";
-        if(fabric.id==="sheer"&&previousFabric!=="sheer")config.opacity=0.68;
+        config.fabric=fabric.id;
+        opacityRow.hidden=!fabric.transparent;
+        if(fabric.transparent&&!FABRICS.find(item=>item.id===previousFabric)?.transparent)config.opacity=fabric.opacity;
         renderFabrics();changed();
       });
       fabricList.append(button);
     }
-    opacityRow.hidden=config.style==="no-bra"||config.fabric!=="sheer";
+    const selectedFabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
+    opacityRow.hidden=config.style==="no-bra"||!selectedFabric.transparent;
     opacityInput.value=String(config.opacity);
     document.getElementById("sheer-opacity-value").textContent=`${Math.round(config.opacity*100)}%`;
   }
@@ -332,6 +355,17 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
   open.addEventListener("click",()=>dialog.showModal());
   close.addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+  trimInput.addEventListener("input",()=>{config.trim=trimInput.value;changed();});
+  for(const [key,id] of [["padding","bra-padding"],["lift","bra-lift"],["coverage","bra-coverage"],["strapWidth","bra-strap-width"],["bandWidth","bra-band-width"]]){
+    document.getElementById(id).addEventListener("input",event=>{
+      config[key]=Number(event.currentTarget.value);
+      document.getElementById(id+"-value").textContent=Math.round(config[key]*100)+"%";
+      changed();
+    });
+  }
+  document.getElementById("bra-underwire").addEventListener("change",event=>{
+    config.underwire=event.currentTarget.checked;changed();
+  });
   colourInput.addEventListener("input",()=>{config.colour=colourInput.value;renderColours();changed();});
   opacityInput.addEventListener("input",()=>{config.opacity=Number(opacityInput.value);document.getElementById("sheer-opacity-value").textContent=`${Math.round(config.opacity*100)}%`;changed();});
   saveButton.addEventListener("click",()=>{
@@ -355,7 +389,7 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
   savedSelect.addEventListener("change",()=>{
     updateSavedActions();
   });
-  renderStyles();renderColours();renderFabrics();refreshSaved();
+  renderStyles();renderColours();renderFabrics();syncFitControls();refreshSaved();
   return {
     getConfig:()=>({...config}),
     setAdultMode(enabled){
@@ -368,8 +402,18 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     setConfig(next){
       config={...DEFAULT_WARDROBE,...next};
       if(config.style==="no-bra"&&!adultMode)config.style=DEFAULT_WARDROBE.style;
+      const selectedStyle=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
+      for(const [key,value] of Object.entries(fitForStyle(selectedStyle))){
+        if(next[key]===undefined)config[key]=value;
+      }
       config.opacity=THREE.MathUtils.clamp(Number(config.opacity??0.68),0.42,0.92);
-      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();changed();
+      config.padding=THREE.MathUtils.clamp(Number(config.padding),0,1);
+      config.lift=THREE.MathUtils.clamp(Number(config.lift),0,1);
+      config.coverage=THREE.MathUtils.clamp(Number(config.coverage),0,1);
+      config.strapWidth=THREE.MathUtils.clamp(Number(config.strapWidth),0.7,1.7);
+      config.bandWidth=THREE.MathUtils.clamp(Number(config.bandWidth),0.7,1.7);
+      config.trim=/^#[0-9a-f]{6}$/i.test(config.trim)?config.trim:DEFAULT_WARDROBE.trim;
+      colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();syncFitControls();changed();
     },
   };
 }
