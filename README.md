@@ -58,6 +58,17 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
+## Version 0.2.0-alpha.13 — Fixed-Step Soft-Body Physics
+
+- Replaces frame-dependent substep sizing with a fixed 240 Hz simulation accumulator and a bounded catch-up budget.
+- Keeps physics time independent from render-frame duration and passes actual elapsed frame time to the solver.
+- Adds per-model/runtime mass scaling for pointer impulses and asymmetric contact response.
+- Makes contact force unilateral: the contact damper can reduce repulsion while separating, but cannot pull the two masses together.
+- Adds inverse-mass positional correction and removes only closing normal velocity at the compression limit.
+- Adds explicit travel and velocity constraints that remove outward velocity at the boundary, reducing clamp jitter and accumulated energy.
+- Adds progressive spring stiffening under larger displacement, speed/drive bounds, safe separation handling, and simulation diagnostics.
+- Preserves the existing five-bone rig, GLB assets, visual deformation path, boink/jiggle events, and audio integration. No Blender or model re-export is required.
+
 ## Version 0.2.0-alpha.10 — Natural Surface Foley
 
 - Replaces cartoon-like Rubber/Jelly/Liquid/Metallic sound characters and pitched wobble tones with damped, non-tonal Foley fallbacks for soft contact, body movement and surface friction.
