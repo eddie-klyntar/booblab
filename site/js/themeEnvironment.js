@@ -675,8 +675,11 @@ function drawThemeMotion(id, dt) {
       motionCtx.fillStyle = "#ffbf83";
       motionCtx.beginPath(); motionCtx.arc(p.x, p.y, Math.max(1, p.size * .42), 0, Math.PI * 2); motionCtx.fill();
     } else if (id === "valentine" || id === "sakura") {
+      const leftEdge = p.side < 0 ? 0 : WIDTH - 450;
+      const rightEdge = p.side < 0 ? 450 : WIDTH;
       if (p.y > HEIGHT + 26) { p.y = -24; p.x = p.side < 0 ? Math.random() * 420 : WIDTH - Math.random() * 420; }
       p.x += Math.sin(t * .42 + p.phase) * p.sway * dt;
+      if (p.x < leftEdge - 24 || p.x > rightEdge + 24) p.x = p.side < 0 ? Math.random() * 60 : WIDTH - Math.random() * 60;
       motionCtx.globalAlpha = motionFade * p.alpha * .74;
       drawMotionPetal(p, id === "sakura");
     } else if (id === "summer") {
@@ -702,13 +705,20 @@ function drawThemeMotion(id, dt) {
       motionCtx.fillStyle = p.phase > Math.PI ? "#60eaff" : "#ff6ac7";
       motionCtx.fillRect(p.x, p.y, p.size * 2.8, Math.max(1, p.size * .65));
     } else if (id === "desert") {
-      if (p.x < -20) { p.x = WIDTH + 20; p.y = 650 + Math.random() * 430; }
-      if (p.x > WIDTH + 20) { p.x = -20; p.y = 650 + Math.random() * 430; }
+      const leftEdge = p.side < 0 ? 0 : WIDTH - 450;
+      const rightEdge = p.side < 0 ? 450 : WIDTH;
+      if (p.x < leftEdge - 24 || p.x > rightEdge + 24) {
+        p.x = p.side < 0 ? Math.random() * 35 : WIDTH - Math.random() * 35;
+        p.y = 650 + Math.random() * 430;
+      }
       motionCtx.globalAlpha = motionFade * p.alpha * .48;
       motionCtx.fillStyle = "#e8b98d";
       motionCtx.beginPath(); motionCtx.ellipse(p.x, p.y, p.size * 2.4, p.size * .42, p.rotation * .16, 0, Math.PI * 2); motionCtx.fill();
     } else if (id === "greenhouse") {
+      const leftEdge = p.side < 0 ? 0 : WIDTH - 440;
+      const rightEdge = p.side < 0 ? 440 : WIDTH;
       if (p.y < -80) { p.y = 1080 + Math.random() * 80; p.x = p.side < 0 ? Math.random() * 430 : WIDTH - Math.random() * 430; }
+      if (p.x < leftEdge - 20 || p.x > rightEdge + 20) p.x = p.side < 0 ? Math.random() * 50 : WIDTH - Math.random() * 50;
       motionCtx.globalAlpha = motionFade * p.alpha * .45;
       motionGlow(p.x, p.y, p.size * 3.2, "rgba(224,246,174,.20)", .85);
       motionCtx.fillStyle = "rgba(233,245,192,.85)";
