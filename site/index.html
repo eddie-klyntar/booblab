@@ -193,8 +193,19 @@
   #colour-tools { display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:.7rem; }
   #custom-colour { width:2.5rem;height:2.25rem;padding:0;border:1px solid #ffffff55;border-radius:.5rem;background:transparent; }
   #fabric-list { display:flex;flex-wrap:wrap;gap:.45rem; }
+  #fit-controls { margin-top:.9rem;padding:.8rem;border:1px solid #ffffff1c;border-radius:.85rem;background:#ffffff07; }
+  #fit-controls h2 { margin:.1rem 0 .65rem; }
+  #fit-control-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 1rem; }
+  .fit-control { display:grid;grid-template-columns:1fr auto;gap:.25rem .65rem;align-items:center;color:#e6dcea;font-size:.78rem; }
+  .fit-control output { color:#f0c2d4;font-variant-numeric:tabular-nums; }
+  .fit-control input[type=range] { grid-column:1/-1;width:100%;accent-color:#e8a7bd; }
+  #bra-underwire-row { display:flex;align-items:center;gap:.55rem;font-size:.78rem;color:#e6dcea; }
+  #bra-underwire { accent-color:#e8a7bd; }
+  #trim-tools { display:flex;align-items:center;gap:.65rem;font-size:.78rem;color:#e6dcea; }
+  #trim-colour { width:2.5rem;height:2.1rem;padding:0;border:1px solid #ffffff55;border-radius:.5rem;background:transparent; }
   #sheer-opacity-row { display:grid;grid-template-columns:1fr auto;gap:.25rem .75rem;align-items:center;margin-top:.65rem; }
   #sheer-opacity-row input { grid-column:1/-1;width:100%;accent-color:#e8a7bd; }
+  @media(max-width:34rem){#fit-control-grid{grid-template-columns:1fr;}}
   #saved-look-tools { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem; }
   #saved-look-name,#saved-look-list { box-sizing:border-box;min-width:0;width:100%;padding:.55rem .65rem;border:1px solid #ffffff2a;
     border-radius:.6rem;background:#1a101a;color:#eee;font:inherit; }
@@ -314,8 +325,8 @@
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=8",
-               "./js/physics.js": "./js/physics.js?v=5", "./js/stage.js": "./js/stage.js?v=6", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=8", "./js/themes.js": "./js/themes.js?v=4" } }
+               "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=9",
+               "./js/physics.js": "./js/physics.js?v=6", "./js/stage.js": "./js/stage.js?v=5", "./js/models.js": "./js/models.js?v=5", "./js/wardrobe.js": "./js/wardrobe.js?v=2", "./js/themes.js": "./js/themes.js?v=3" } }
 </script>
 </head>
 <body>
@@ -353,7 +364,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.18</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.19</span>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
@@ -456,19 +467,31 @@ the page resets both counters.</p>
 <dialog id="wardrobe-card">
   <div id="wardrobe-sheet" tabindex="-1">
     <h1>Wardrobe Studio</h1>
-    <p>Mix garment cuts, fabric finishes and colours independently. Sheer fabric has visible fine-weave detail, defined garment edges and adjustable opacity. Higher opacity makes the fabric more visible.</p>
-    <h2>Wardrobe style · 13 options</h2>
-    <p>The No Bra option appears only while 18+ Details is enabled. It hides the garment meshes and uses the opted-in adult body asset.</p>
+    <p>Mix bra construction, fit, fabric finishes and colours independently. Sheer, chiffon and organza use procedural weave detail with adjustable opacity.</p>
+    <h2 id="bra-style-heading">Bra styles · 18 options</h2>
+    <p>Choose a garment profile, then tune its fit independently. The No Bra option appears only while 18+ Details is enabled.</p>
     <div id="bra-style-list" aria-label="Bra styles"></div>
+    <section id="fit-controls" aria-label="Bra fit and construction">
+      <h2>Bra fit and construction</h2>
+      <div id="fit-control-grid">
+        <label class="fit-control"><span>Padding</span><output id="bra-padding-value">0%</output><input id="bra-padding" type="range" min="0" max="1" step="0.01" value="0"></label>
+        <label class="fit-control"><span>Lift and support</span><output id="bra-lift-value">0%</output><input id="bra-lift" type="range" min="0" max="1" step="0.01" value="0"></label>
+        <label class="fit-control"><span>Cup coverage</span><output id="bra-coverage-value">50%</output><input id="bra-coverage" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+        <label class="fit-control"><span>Strap width</span><output id="bra-strap-width-value">100%</output><input id="bra-strap-width" type="range" min="0.7" max="1.7" step="0.01" value="1"></label>
+        <label class="fit-control"><span>Band width</span><output id="bra-band-width-value">100%</output><input id="bra-band-width" type="range" min="0.7" max="1.7" step="0.01" value="1"></label>
+        <label id="bra-underwire-row"><input id="bra-underwire" type="checkbox"> Underwire seam detail</label>
+        <label id="trim-tools">Trim colour <input id="trim-colour" type="color" value="#f4e8e8"></label>
+      </div>
+    </section>
     <h2>Colour library · 32 colours</h2>
     <div id="colour-list" aria-label="Fabric colours"></div>
     <div id="colour-tools">
       <label for="custom-colour">Custom colour</label>
       <input id="custom-colour" type="color" value="#8c0019">
     </div>
-    <h2>Fabric and finish</h2>
+    <h2>Fabric and finish · 18 materials</h2>
     <div id="fabric-list" aria-label="Fabric and material presets"></div>
-    <label id="sheer-opacity-row" hidden><span>Sheer fabric opacity</span><output id="sheer-opacity-value">38%</output>
+    <label id="sheer-opacity-row" hidden><span>Fabric opacity</span><output id="sheer-opacity-value">68%</output>
       <input id="sheer-opacity" type="range" min="0.42" max="0.92" step="0.01" value="0.68"></label>
     <h2>Saved looks · stored on this device</h2>
     <div id="saved-look-tools">
@@ -558,6 +581,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=18"></script>
+<script type="module" src="js/age-gate.js?v=20"></script>
 </body>
 </html>

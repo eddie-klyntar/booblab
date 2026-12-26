@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.18 — Portrait-First Backgrounds & Opaque Skin
+**Current refinement:** BoobLab 0.2.0-alpha.19 — Advanced Bras & Textile Library
 
 ## Wardrobe
 
@@ -8,7 +8,7 @@ The wardrobe is independent of model proportions and environment themes.
 
 ### Garment styles
 
-The first catalogue contains twelve runtime cup-profile variants:
+The bra catalogue contains seventeen wearable profiles plus the adult-only No Bra visibility option. The original twelve profiles remain available; Alpha 19 adds five more structured constructions:
 
 1. Triangle
 2. Balconette
@@ -22,8 +22,13 @@ The first catalogue contains twelve runtime cup-profile variants:
 10. Halter
 11. Racerback
 12. Demi cup
+13. Push-up
+14. Padded plunge
+15. Underwire full cup
+16. Wireless seamless
+17. T-shirt bra
 
-The styles start from the rigged garment mesh, then apply deterministic UV-driven geometry profiles. Each style resets from the original mesh geometry before applying its profile, so repeated style changes do not accumulate deformation.
+The styles start from the rigged garment mesh, then apply deterministic UV-driven geometry profiles. Each style resets from the original mesh geometry before applying its profile, so repeated style changes do not accumulate deformation. Alpha 19 adds independent padding, support/lift and cup-coverage controls, plus separate strap and band width adjustments. The underwire option is currently a lower-cup seam detail in the material shader, not a separate physical wire mesh.
 
 ### Colours
 
@@ -41,14 +46,31 @@ The palette contains 32 named colours plus a custom colour picker. Colour select
 - Metallic
 - Ribbed knit
 - Glitter
+- Denim
+- Leather
+- Chiffon
+- Jersey knit
+- Wool knit
+- Organza
+- Suede
+- Embroidery
 
 The sheer fabric uses an adjustable physical material with a procedural micro-weave texture. Its default opacity is 68%, with a selectable range of 42–92%, so the fabric remains visibly identifiable while the model's non-explicit surface shape can be seen through it. The material uses a fine alpha weave, subtle bump, visible sheen, depth sorting, and the existing garment edge/trim shader.
 
-Lace and mesh use procedural alpha patterns. Ribbed knit and glitter use procedural surface detail. Textures are generated locally in the browser; no remote assets are required.
+Lace, mesh, sheer, chiffon and organza use procedural alpha patterns. Denim twill, leather grain, jersey loops, wool knit, suede nap, embroidery motifs, ribbed knit and glitter use generated surface detail. Chiffon and organza share the adjustable opacity control with Sheer. Textures are generated locally in the browser; no remote assets are required.
 
 ### Garment and anatomical scope
 
 The wardrobe styles modify the existing garment meshes and do not add explicit anatomical detail. The model remains a fictional adult, non-explicit 3D presentation.
+
+### Fit, construction and saved looks
+
+- Cup padding, lift/support and coverage are independent runtime controls.
+- Strap and band widths modify the original cord geometry, returning to that source geometry before each adjustment.
+- Underwire is currently represented by a lower-cup shader seam accent; a separate rigged metal wire mesh is a future refinement.
+- Trim colour is independently selectable and is now passed into the cup shader.
+- Existing saved looks remain readable. Older snapshots without the Alpha 19 fit fields receive defaults based on their selected bra style.
+- The current model library supplies bra cups, ties and bands. Tops and dresses need new fitted meshes, larger torso coverage and garment collision/fit work, and are not included in Alpha 19.
 
 ## Environment themes
 

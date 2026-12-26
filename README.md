@@ -13,6 +13,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
 - Ten animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, fixed neutral portrait lighting, and adaptive-quality rendering
+- Wardrobe Studio with 17 bra constructions, independent cup-fit controls, adjustable strap/band geometry, 18 fabric finishes, and persistent saved-look settings
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
 - Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
@@ -58,6 +59,18 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
+
+## Version 0.2.0-alpha.19 — Wardrobe Engineering
+
+- Adds five bra profiles: Push-up, Padded plunge, Underwire full cup, Wireless seamless, and T-shirt bra.
+- Adds independent live cup controls for padding, lift/support and coverage, plus strap-width and band-width geometry controls.
+- Adds a selectable underwire seam accent and custom trim colour, both rendered through the cup material shader.
+- Expands the fabric catalogue from ten to eighteen finishes with Denim, Leather, Chiffon, Jersey knit, Wool knit, Organza, Suede, and Embroidery.
+- Adds procedural textile patterns and adjustable opacity for translucent Sheer, Chiffon, and Organza fabrics.
+- Keeps garment shape, fit, material, base colour, trim colour, and opacity independently configurable.
+- Extends saved looks with the new wardrobe values while supplying defaults for older saved looks.
+
+The current rigged assets contain cup, tie, and band garments only. Tops and dresses require new torso-covering garment meshes and fitting/collision work, so they are planned as the next garment-family milestone rather than represented by non-functional UI options.
 
 ## Version 0.2.0-alpha.18 — Portrait-First Themes & Stronger Voice Mix
 
