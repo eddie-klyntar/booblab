@@ -1,6 +1,6 @@
 # Wardrobe, fabrics, themes and saved looks
 
-**Current refinement:** BoobLab 0.2.0-alpha.23 — Textile Material Refinement
+**Current refinement:** BoobLab 0.2.0-alpha.24 — Consolidated Sleeveless Upper-Torso Collection
 
 ## Wardrobe
 
@@ -31,6 +31,24 @@ The bra catalogue contains seventeen wearable profiles plus the adult-only No Br
 The styles start from the rigged garment mesh, then apply deterministic UV-driven geometry profiles. The corrected deformer uses Y for vertical height and Z for forward projection, shapes the lower padding and support zones, and keeps the top attachment edge and lower hem stable. Each adjustment starts from the original mesh geometry, so repeated changes do not accumulate deformation. Padding, support/lift, cup coverage, strap width and band width are independently adjustable. The underwire option is currently a lower-cup seam detail in the material shader, not a separate physical wire mesh.
 
 The five Alpha 19 additions now have stronger construction profiles: Push-up and Padded plunge add pronounced lower-cup and inward fullness; Underwire full cup adds more height and outer support; Wireless seamless uses a softer, less padded profile; and T-shirt bra uses a rounder, evenly padded cup. These remain procedural profiles over the existing cup meshes, not five separately sculpted garment assets. Halter and Racerback keep the source asset's standard strap route because the current GLB contains one shared tie/strap mesh rather than separate routing geometry.
+
+### Alpha 24 consolidated upper-torso collection
+
+The Clothing category now contains fifteen styles, all adapted to the current cropped torso surface:
+
+- **Foundation:** Sports bra, Crop top, Tank top.
+- **Neckline tops:** Crew-neck top, Scoop-neck top, High-neck top.
+- **Blouses:** V-neck blouse, Square-neck blouse, Button-front blouse, Wrap blouse.
+- **Knit/casual:** Knit sweater top, Hoodie-inspired pullover.
+- **Layers/formal:** Open jacket top, Blazer-style top, Formal draped top.
+
+Each style has an individual upper and lower pattern boundary, neckline curve and side-coverage profile. A few styles also introduce a mild asymmetric front/hem contour. Shader construction accents are specific to the style: neckline binding, button/placket marks, wrap seams, ribbed neck/hem, a hoodie-style pocket and drawcord accents, jacket/blazer lapel lines, and formal drape folds.
+
+Garment geometry is now generated lazily: the selected style is clipped from the model's existing skinned torso surface on first use and then cached for later switches. This prevents every outfit from being generated for every model at load time.
+
+**Scope is deliberately limited.** These are sleeveless, torso-only interpretations. The current assets do not provide a complete shoulder/upper-arm surface, so no real sleeves, shoulder straps, hood volume, bulky three-dimensional collars or lower-body garments are produced. The button, lapel, pocket and drawcord elements are procedural surface detailing, not separate physical hardware meshes. Full sleeve construction belongs to a future model-geometry expansion, not this release.
+
+All eighteen existing fabrics, colours, trim, opacity controls and saved-look support continue to work with the Clothing category.
 
 ### Alpha 23 material refinement
 
