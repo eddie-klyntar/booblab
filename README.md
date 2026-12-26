@@ -13,7 +13,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
 - Ten animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, fixed neutral portrait lighting, and adaptive-quality rendering
-- Wardrobe Studio with 17 bra profiles plus a separate Clothing category that generates skinned sports-bra, crop-top and tank-top coverage meshes at runtime; 18 fabric finishes and persistent saved-look settings
+- Wardrobe Studio with 17 bra profiles plus a separate Clothing category that generates skinned sports-bra, crop-top and tank-top coverage meshes at runtime; 18 fabric finishes and persistent saved-look settings; the Clothing catalogue is intentionally limited to these three original styles
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
 - Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
@@ -60,7 +60,19 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
-## Version 0.2.0-alpha.24 — Consolidated Sleeveless Upper-Torso Collection
+## Version 0.2.0-alpha.27 — Clothing Scope Reset
+
+- Restores the original three-style Clothing catalogue: Sports bra, Crop top and Tank top.
+- Removes the twelve later experimental styles because their procedural results did not look convincing on the available cropped torso models.
+- Reverts the Alpha 25–26 raised-shell, placket/button and wrap-detail experiments after browser testing showed fragmented geometry.
+- Returns the three retained styles to the Alpha 24 panel-generation implementation; this is a scope rollback, not a claim that clothing now has independent tailored volume.
+- Existing fabrics, colours, trim, opacity and saved-look support remain available. Saved looks referencing removed garment IDs fall back to Sports bra.
+
+The current body assets remain cropped upper-torso models. The Clothing category therefore stays deliberately small until a proper garment construction approach can be validated visually.
+
+## Version 0.2.0-alpha.24 — Historical 15-Style Clothing Experiment (Superseded)
+
+This was an experimental catalogue at the time of Alpha 24. Alpha 27 supersedes it and removes twelve of the fifteen entries from the active application.
 
 This single release consolidates the planned upper-body clothing expansion into one update, adapted to the current cropped torso model.
 
