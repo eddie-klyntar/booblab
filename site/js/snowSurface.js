@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { surface } from "./look.js";
-import { springs } from "./physics.js";
+import { surface } from "./look.js?v=7";
+import { springs } from "./physics.js?v=6";
 
 const SAMPLE = 0.0075, TILE = 0.012, REACH = 0.24, BACK = 0.048, EPSILON = 0.00016;
 const SIDE = Math.ceil(2 * REACH / TILE);
