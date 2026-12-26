@@ -1,5 +1,5 @@
 import { finishes } from "./finishes.js";
-import { FADE } from "./look.js?v=12";
+import { FADE } from "./look.js?v=13";
 import { SPAN } from "./imaging.js";
 import { FADE_W } from "./stage.js?v=5";
 import { areaChange } from "./strain.js";
