@@ -10,6 +10,10 @@ const SOUND_GAP = {
 };
 const VOICE_IDLE_RELEASE_MS = 620;
 const VOICE_RELEASE_SECONDS = 0.18;
+// Voice-on gently lowers background Foley; active voice playback ducks it further, then restores it smoothly.
+const VOICE_FOLEY_ENABLED_GAIN = 0.68;
+const VOICE_FOLEY_ACTIVE_GAIN = 0.58;
+const MIX_RAMP_SECONDS = 0.11;
 const DEFAULTS = {
   master: 0.55,
   physics: 0.64,
@@ -74,6 +78,7 @@ const adultNote = document.getElementById("voice-adult-note");
 const settings = { ...DEFAULTS, ...readSettings() };
 
 let context = null;
+let masterBus = null, physicsBus = null, materialBus = null, voiceBus = null;
 let enabled = false;
 let adultAccess = false;
 let foleyLoadPromise = null;
@@ -116,8 +121,39 @@ function audioContext() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return null;
     context = new Audio();
+    masterBus = context.createGain();
+    physicsBus = context.createGain();
+    materialBus = context.createGain();
+    voiceBus = context.createGain();
+    physicsBus.connect(masterBus);
+    materialBus.connect(masterBus);
+    voiceBus.connect(masterBus);
+    masterBus.connect(context.destination);
+    updateAudioMix(0);
   }
   return context;
+}
+function setBusLevel(param, value, seconds = MIX_RAMP_SECONDS) {
+  if (!context || !param) return;
+  const now = context.currentTime;
+  param.cancelScheduledValues(now);
+  param.setTargetAtTime(value, now, Math.max(0.01, seconds / 3));
+}
+function updateAudioMix(seconds = MIX_RAMP_SECONDS) {
+  if (!context || !masterBus) return;
+  const voiceEnabled = adultAccess && settings.voiceEnabled;
+  const voiceActive = activeVoiceSources.size > 0;
+  const foleyReduction = (voiceEnabled ? VOICE_FOLEY_ENABLED_GAIN : 1)
+    * (voiceActive ? VOICE_FOLEY_ACTIVE_GAIN : 1);
+  setBusLevel(masterBus.gain, settings.master, seconds);
+  setBusLevel(physicsBus.gain, settings.physics * foleyReduction, seconds);
+  setBusLevel(materialBus.gain, settings.material * foleyReduction, seconds);
+  setBusLevel(voiceBus.gain, settings.voice, seconds);
+}
+function busFor(group) {
+  if (group === "voice") return voiceBus;
+  if (group === "physics") return physicsBus;
+  return materialBus;
 }
 function isAudible() {
   return enabled && context?.state === "running" && !document.hidden;
@@ -256,7 +292,9 @@ function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, max
   const level = audio.createGain();
   source.buffer = buffer;
   source.playbackRate.value = 1 + (Math.random() - 0.5) * variation;
-  const targetGain = Math.max(0, gain * settings.master * settings[group]);
+  const targetGain = Math.max(0, gain);
+  const outputBus = busFor(group);
+  if (!outputBus) return;
   const duration = maxDuration > 0 ? Math.min(buffer.duration, maxDuration) : buffer.duration;
   const latestStart = Math.max(0, buffer.duration - duration);
   const offset = randomOffset && latestStart > 0 ? Math.random() * latestStart : 0;
@@ -278,7 +316,7 @@ function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, max
     chain = lowpass;
   }
   chain.connect(level);
-  level.connect(audio.destination);
+  level.connect(outputBus);
   const now = audio.currentTime + 0.008;
   const fadeIn = Math.min(0.045, duration * 0.12);
   const fadeOut = Math.min(0.12, duration * 0.22);
@@ -286,9 +324,13 @@ function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, max
   level.gain.linearRampToValueAtTime(targetGain, now + fadeIn);
   level.gain.setValueAtTime(targetGain, now + Math.max(fadeIn, duration - fadeOut));
   level.gain.linearRampToValueAtTime(0.0001, now + duration);
-  if (group === "voice") activeVoiceSources.set(source, level);
+  if (group === "voice") {
+    activeVoiceSources.set(source, level);
+    updateAudioMix();
+  }
   source.onended = () => {
     activeVoiceSources.delete(source);
+    if (group === "voice") updateAudioMix();
     source.disconnect();
     level.disconnect();
   };
@@ -332,6 +374,7 @@ function stopVoicePlayback() {
     try { source.stop(); } catch {}
   }
   activeVoiceSources.clear();
+  updateAudioMix();
 }
 function chooseNonRepeating(bank, key) {
   if (!bank.length) return null;
@@ -438,6 +481,7 @@ export function setAdultSoundAccess(allowed) {
     sustainedVoiceBuffers.length = 0;
     accentVoiceBuffers.length = 0;
     stopVoicePlayback();
+    updateAudioMix();
     if (sustainedStatus) sustainedStatus.textContent = "Locked while 18+ Details is off.";
     if (accentStatus) accentStatus.textContent = "Locked while 18+ Details is off.";
   } else {
@@ -457,6 +501,7 @@ function mountControls() {
       settings[key] = clampNumber(input.value, 0, 1, DEFAULTS[key]);
       output.value = Math.round(settings[key] * 100) + "%";
       persist();
+      updateAudioMix();
     });
   };
   bindRange("sound-master", "master");
@@ -467,6 +512,7 @@ function mountControls() {
     settings.voiceEnabled = adultAccess && voiceToggle.checked;
     voiceToggle.checked = adultAccess && settings.voiceEnabled;
     persist();
+    updateAudioMix();
     if (!settings.voiceEnabled) stopVoicePlayback();
   });
   contactPreview?.addEventListener("click", async () => {
