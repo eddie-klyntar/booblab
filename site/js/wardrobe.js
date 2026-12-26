@@ -132,7 +132,6 @@ function patternTexture(kind) {
   }
   const texture=new THREE.CanvasTexture(canvas);
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
-  texture.colorSpace=THREE.SRGBColorSpace;
   const repeat=["chiffon","organza","embroidery"].includes(kind)?10:kind==="denim"?14:20;
   texture.repeat.set(kind==="sheer"?8:repeat,kind==="sheer"?8:repeat);
   return texture;
@@ -237,7 +236,7 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
       trimColor:config.trim,
       alphaMap:["lace","mesh","sheer","chiffon","organza"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
       bumpMap:["ribbed","glitter","sheer","denim","leather","chiffon","jersey","wool","organza","suede","embroidered"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
-      opacity:fabric.id==="sheer"?config.opacity:fabric.opacity,
+      opacity:fabric.transparent?config.opacity:fabric.opacity,
     });
     if(previousMaterial && previousMaterial!==mesh.material) {
       previousMaterial.alphaMap?.dispose();
