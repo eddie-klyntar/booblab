@@ -268,6 +268,153 @@ const DRAWERS = {
   desert: drawDesert, greenhouse: drawGreenhouse,
 };
 
+// Shared edge treatment for the quieter portrait-first environments.
+function edgeStars(random, count, color = "#ffffff") {
+  for (let i = 0; i < count; i++) {
+    const x = random() < .5 ? random() * 390 : WIDTH - random() * 390;
+    const y = 38 + random() * 650, radius = .45 + random() * 1.25;
+    ctx.globalAlpha = .14 + random() * .32;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function edgeMass(side, points, color) {
+  ctx.beginPath();
+  ctx.moveTo(side ? WIDTH : 0, HEIGHT);
+  for (const [x, y] of points) ctx.lineTo(side ? WIDTH - x : x, y);
+  ctx.lineTo(side ? WIDTH - points[points.length - 1][0] : points[points.length - 1][0], HEIGHT);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function drawWinterPortrait(random) {
+  fillGradient([[0,"#111b2d"],[.54,"#25374a"],[1,"#101a29"]]);
+  glow(255,220,205,"rgba(195,220,237,.20)");
+  glow(1655,185,160,"rgba(221,229,238,.13)");
+  edgeStars(random,58,"#e6f1ff");
+  edgeMass(0,[[0,730],[40,650],[100,680],[165,525],[220,630],[285,590],[360,770]],"#25364a");
+  edgeMass(1,[[0,760],[65,660],[125,690],[190,545],[255,650],[315,620],[390,790]],"#26384b");
+  ctx.strokeStyle="rgba(224,239,248,.20)"; ctx.lineWidth=2;
+  for (const side of [0,1]) {
+    const x=side?WIDTH-250:250;
+    ctx.beginPath(); ctx.moveTo(x,HEIGHT); ctx.quadraticCurveTo(x+(side?-95:95),875,x+(side?-35:35),790); ctx.stroke();
+  }
+}
+function drawHauntedPortrait(random) {
+  fillGradient([[0,"#100f22"],[.55,"#27213b"],[1,"#10111e"]]);
+  glow(1645,235,175,"rgba(255,177,124,.28)");
+  edgeStars(random,52,"#d6c8f1");
+  ctx.fillStyle="#e5d5c8"; ctx.globalAlpha=.36;
+  ctx.beginPath(); ctx.arc(1645,235,63,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+  for (const side of [0,1]) {
+    for (let i=0;i<5;i++) {
+      const x=side?WIDTH-390+i*68:i*70, w=34+(i%3)*9, h=110+((i*47)%150);
+      ctx.fillStyle="#121321"; ctx.fillRect(x,820-h,w,h);
+      ctx.fillStyle="rgba(236,162,117,.24)";
+      for(let wy=820-h+22;wy<800;wy+=32) for(let wx=x+9;wx<x+w-7;wx+=18) ctx.fillRect(wx,wy,5,9);
+    }
+    ctx.strokeStyle="rgba(10,12,20,.82)"; ctx.lineWidth=9; ctx.lineCap="round";
+    const root=side?WIDTH:0, sign=side?-1:1;
+    ctx.beginPath(); ctx.moveTo(root,980); ctx.bezierCurveTo(root+sign*125,790,root+sign*58,620,root+sign*165,430); ctx.stroke();
+    ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(root+sign*95,690); ctx.lineTo(root+sign*205,590); ctx.stroke();
+  }
+}
+function drawSummerPortrait(random) {
+  fillGradient([[0,"#21475c"],[.47,"#397b86"],[1,"#102e43"]]);
+  glow(1640,305,205,"rgba(255,229,175,.40)");
+  ctx.fillStyle="rgba(255,226,177,.62)"; ctx.beginPath(); ctx.arc(1640,305,68,0,Math.PI*2); ctx.fill();
+  edgeMass(0,[[0,700],[85,615],[170,650],[255,590],[350,730]],"rgba(20,66,77,.70)");
+  edgeMass(1,[[0,735],[85,650],[170,680],[260,610],[390,760]],"rgba(18,62,77,.68)");
+  ctx.strokeStyle="rgba(190,235,226,.20)"; ctx.lineWidth=2;
+  for(const side of [0,1]) for(let i=0;i<7;i++) {
+    const start=side?WIDTH-330:0, end=side?WIDTH:330, y=755+i*37;
+    ctx.beginPath(); ctx.moveTo(start,y);
+    ctx.quadraticCurveTo((start+end)/2,y-8,end,y+2); ctx.stroke();
+  }
+  edgeStars(random,20,"#e6f5ed");
+}
+function drawCyberpunkPortrait(random) {
+  fillGradient([[0,"#0b1022"],[.54,"#17162e"],[1,"#080d19"]]);
+  glow(145,540,350,"rgba(227,56,167,.17)");
+  glow(1780,495,370,"rgba(38,181,223,.18)");
+  edgeStars(random,44,"#b8d8f2");
+  for(const side of [0,1]) {
+    const base=side?WIDTH-375:0;
+    for(let i=0;i<5;i++) {
+      const x=base+i*side*-1 + (side?0:i*3), w=42+(i%2)*24, h=170+((i*83)%300);
+      const left=side?WIDTH-18-i*72:18+i*72;
+      ctx.fillStyle="#0a1020"; ctx.fillRect(left,850-h,w,h);
+      ctx.strokeStyle=i%2?"rgba(67,222,255,.27)":"rgba(255,73,190,.25)";
+      ctx.lineWidth=2; ctx.strokeRect(left+4,850-h+5,w-8,h-10);
+      ctx.fillStyle=i%2?"rgba(66,205,239,.22)":"rgba(244,87,190,.18)";
+      for(let wy=850-h+22;wy<830;wy+=30) ctx.fillRect(left+11,wy,6,11);
+    }
+  }
+}
+function drawAuroraPortrait(random) {
+  fillGradient([[0,"#071627"],[.58,"#112c40"],[1,"#0d182c"]]);
+  edgeStars(random,78,"#dcebf5");
+  for(const side of [0,1]) for(let i=0;i<3;i++) {
+    const x0=side?WIDTH-20:20, x1=side?WIDTH-710:710, y=65+i*48;
+    const gradient=ctx.createLinearGradient(x0,y,x1,y+70);
+    gradient.addColorStop(0,"rgba(70,215,178,0)");
+    gradient.addColorStop(.45,"rgba(70,215,178,.11)");
+    gradient.addColorStop(1,"rgba(113,159,246,0)");
+    ctx.strokeStyle=gradient; ctx.lineWidth=17-i*3;
+    ctx.beginPath(); ctx.moveTo(x0,y+35);
+    ctx.bezierCurveTo(side?WIDTH-240:240,y-26,side?WIDTH-430:430,y+75,x1,y+10);
+    ctx.stroke();
+  }
+  edgeMass(0,[[0,890],[95,800],[180,850],[260,770],[360,930]],"rgba(17,37,54,.86)");
+  edgeMass(1,[[0,925],[95,830],[185,880],[275,790],[390,940]],"rgba(17,37,54,.86)");
+}
+function drawDesertPortrait(random) {
+  fillGradient([[0,"#28243a"],[.48,"#6d4b58"],[1,"#251d2d"]]);
+  glow(1660,310,210,"rgba(255,208,148,.34)");
+  ctx.fillStyle="rgba(255,219,166,.60)"; ctx.beginPath(); ctx.arc(1660,310,59,0,Math.PI*2); ctx.fill();
+  edgeMass(0,[[0,825],[90,690],[170,735],[255,640],[350,820]],"#57404b");
+  edgeMass(1,[[0,845],[85,715],[175,750],[265,660],[395,850]],"#5b4049");
+  ctx.strokeStyle="rgba(238,177,132,.22)"; ctx.lineWidth=3;
+  for(const side of [0,1]) {
+    const sign=side?-1:1, x=side?WIDTH:0;
+    ctx.beginPath(); ctx.moveTo(x,1010);
+    ctx.bezierCurveTo(x+sign*110,925,x+sign*220,1000,x+sign*355,875); ctx.stroke();
+  }
+  edgeStars(random,28,"#f5d5b5");
+}
+function drawGreenhousePortrait(random) {
+  fillGradient([[0,"#102625"],[.52,"#1d3e37"],[1,"#0d1d24"]]);
+  glow(230,240,280,"rgba(155,201,150,.16)");
+  glow(1690,255,300,"rgba(177,219,164,.13)");
+  ctx.save(); ctx.strokeStyle="rgba(197,232,202,.095)"; ctx.lineWidth=4;
+  for(const side of [0,1]) {
+    const sign=side?-1:1, root=side?WIDTH:0;
+    for(let i=0;i<3;i++) {
+      const x=root+sign*(22+i*78);
+      ctx.beginPath(); ctx.moveTo(x,-30);
+      ctx.quadraticCurveTo(x+sign*95,380,x+sign*20,1080); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  for(const side of [0,1]) {
+    const sign=side?-1:1, root=side?WIDTH:0;
+    for(let i=0;i<15;i++) {
+      const x=root+sign*(25+random()*185), y=740+random()*330, r=9+random()*15;
+      ctx.fillStyle="rgba(119,167,118,.13)";
+      ctx.beginPath(); ctx.ellipse(x,y,r*1.5,r*.48,sign*(-.4+random()*.8),0,Math.PI*2); ctx.fill();
+    }
+  }
+}
+
+DRAWERS.christmas = drawWinterPortrait;
+DRAWERS.halloween = drawHauntedPortrait;
+DRAWERS.summer = drawSummerPortrait;
+DRAWERS.cyberpunk = drawCyberpunkPortrait;
+DRAWERS.aurora = drawAuroraPortrait;
+DRAWERS.desert = drawDesertPortrait;
+DRAWERS.greenhouse = drawGreenhousePortrait;
+
 function paintBackdrop(theme) {
   const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
   backdrop.width = Math.min(2880, Math.round(window.innerWidth * ratio));
@@ -275,14 +422,15 @@ function paintBackdrop(theme) {
   ctx.setTransform(backdrop.width / WIDTH, 0, 0, backdrop.height / HEIGHT, 0, 0);
   const random = seeded(0xB00B1AB + (theme.id.length * 131));
   (DRAWERS[theme.environment ?? theme.id] ?? drawStudio)(random);
-  // A soft centre veil keeps every backdrop subordinate to the opaque portrait subject.
-  const veil = ctx.createRadialGradient(WIDTH * .5, HEIGHT * .49, 115, WIDTH * .5, HEIGHT * .49, 820);
-  veil.addColorStop(0, "rgba(12,15,22,.17)");
-  veil.addColorStop(.58, "rgba(12,15,22,.10)");
-  veil.addColorStop(1, "rgba(12,15,22,0)");
+  // A stronger low-contrast centre veil protects negative space behind the portrait.
+  const veil = ctx.createRadialGradient(WIDTH * .5, HEIGHT * .49, 95, WIDTH * .5, HEIGHT * .49, 900);
+  veil.addColorStop(0, "rgba(9,13,20,.30)");
+  veil.addColorStop(.52, "rgba(9,13,20,.22)");
+  veil.addColorStop(.84, "rgba(9,13,20,.08)");
+  veil.addColorStop(1, "rgba(9,13,20,0)");
   ctx.fillStyle = veil;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  vignette(theme.environment === "studio" || theme.id === "studio" ? .30 : .48);
+  vignette(theme.environment === "studio" || theme.id === "studio" ? .28 : .42);
 }
 
 function particleKind(theme) {
@@ -348,9 +496,9 @@ function buildParticles(theme) {
   clearParticles();
   const kind = particleKind(theme), texture = makeParticleTexture(kind);
   const id = theme.environment ?? theme.id, palette = PARTICLE_PALETTES[id] ?? ["#ffffff"];
-  const count = id === "studio" ? 4 : 10;
+  const count = id === "studio" ? 3 : 8;
   particleMaterial = new THREE.MeshBasicMaterial({
-    map: texture, color: 0xffffff, transparent: true, opacity: id === "studio" ? .10 : .19,
+    map: texture, color: 0xffffff, transparent: true, opacity: id === "studio" ? .07 : .12,
     depthWrite: false, depthTest: true, side: THREE.DoubleSide, blending: THREE.NormalBlending,
   });
   const geometry = new THREE.PlaneGeometry(1, 1);
