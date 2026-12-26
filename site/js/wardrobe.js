@@ -436,6 +436,7 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
     mesh.material=materialFor(mesh,appearance,{
       ...config,
       isCloth,
+      panelType:isGarment?mesh.userData.garmentId:null,
       fabric,
       trimColor:config.trim,
       alphaMap:["lace","mesh","sheer"].includes(fabric.pattern)?patternTexture(fabric.pattern):null,
