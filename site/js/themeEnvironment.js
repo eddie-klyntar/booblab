@@ -1,0 +1,384 @@
+// High-resolution procedural theme backdrops and lightweight camera-space atmosphere.
+// All scenery is generated in the browser; the model and its material pipeline stay untouched.
+import * as THREE from "three";
+
+const WIDTH = 1920, HEIGHT = 1080;
+const backdrop = document.createElement("canvas");
+backdrop.id = "theme-backdrop";
+backdrop.setAttribute("aria-hidden", "true");
+document.body.prepend(backdrop);
+const ctx = backdrop.getContext("2d", { alpha: false });
+let activeTheme = null, activeCamera = null, activeScene = null, particles = null, particleMaterial = null;
+let particleStates = [], resizeQueued = false;
+
+function seeded(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+}
+function fillGradient(stops) {
+  const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+  for (const [at, color] of stops) gradient.addColorStop(at, color);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+}
+function glow(x, y, radius, inner, outer = "transparent") {
+  const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, inner);
+  gradient.addColorStop(1, outer);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+function vignette(strength = 0.42) {
+  const gradient = ctx.createRadialGradient(WIDTH * 0.5, HEIGHT * 0.44, 150, WIDTH * 0.5, HEIGHT * 0.48, 1120);
+  gradient.addColorStop(0, "rgba(0,0,0,0)");
+  gradient.addColorStop(0.65, "rgba(0,0,0,0.08)");
+  gradient.addColorStop(1, `rgba(0,0,0,${strength})`);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+}
+function stars(random, count, color = "#ffffff") {
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i++) {
+    const x = random() * WIDTH, y = random() * HEIGHT * 0.7, r = 0.5 + random() * 1.6;
+    ctx.globalAlpha = 0.22 + random() * 0.58;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function mountain(points, color) {
+  ctx.beginPath(); ctx.moveTo(0, HEIGHT);
+  for (const [x, y] of points) ctx.lineTo(x, y);
+  ctx.lineTo(WIDTH, HEIGHT); ctx.closePath();
+  ctx.fillStyle = color; ctx.fill();
+}
+function drawStudio() {
+  fillGradient([[0, "#27313e"], [0.48, "#78616b"], [1, "#24242f"]]);
+  glow(960, 430, 650, "rgba(255,225,210,0.75)");
+  const boxes = [[220, 210, 120, 470], [1580, 170, 100, 520]];
+  for (const [x, y, w, h] of boxes) {
+    const g = ctx.createLinearGradient(x, y, x + w, y);
+    g.addColorStop(0, "rgba(255,245,235,0)"); g.addColorStop(.5, "rgba(255,245,235,.18)");
+    g.addColorStop(1, "rgba(255,245,235,0)");
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  }
+  ctx.strokeStyle = "rgba(255,232,222,.18)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 820); ctx.lineTo(WIDTH, 820); ctx.stroke();
+  const floor = ctx.createLinearGradient(0, 820, 0, HEIGHT);
+  floor.addColorStop(0, "rgba(240,207,194,.14)"); floor.addColorStop(1, "rgba(15,17,25,.26)");
+  ctx.fillStyle = floor; ctx.fillRect(0, 820, WIDTH, 260);
+}
+function drawWinter(random) {
+  fillGradient([[0, "#111c32"], [.52, "#76505c"], [1, "#261b31"]]);
+  glow(1450, 235, 185, "rgba(255,220,190,.44)");
+  stars(random, 95, "#f8e8e3");
+  mountain([[0,720],[180,560],[360,685],[560,500],[770,700],[980,550],[1180,690],[1430,510],[1640,680],[1830,560],[1920,640]], "#293348");
+  mountain([[0,820],[230,695],[410,810],[680,650],[910,825],[1160,680],[1360,820],[1610,675],[1800,790],[1920,720]], "#46505e");
+  const snow = ctx.createLinearGradient(0, 760, 0, 1080);
+  snow.addColorStop(0, "#d9c6c9"); snow.addColorStop(1, "#766071");
+  ctx.fillStyle = snow; ctx.fillRect(0, 800, WIDTH, 280);
+  ctx.strokeStyle = "rgba(255,244,238,.45)"; ctx.lineWidth = 3;
+  for (let i = 0; i < 11; i++) {
+    const x = i * 205 + 60, y = 730 + (i % 3) * 35;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 48, y - 125); ctx.moveTo(x, y); ctx.lineTo(x + 58, y - 150); ctx.stroke();
+  }
+}
+function drawHaunted(random) {
+  fillGradient([[0, "#100f24"], [.6, "#452b55"], [1, "#171321"]]);
+  glow(1470, 260, 230, "rgba(255,180,112,.42)");
+  ctx.fillStyle = "#e8d3c6"; ctx.globalAlpha = .62;
+  ctx.beginPath(); ctx.arc(1470, 260, 88, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+  stars(random, 90, "#d6bbf0");
+  mountain([[0,760],[160,670],[280,755],[420,625],[560,760],[700,650],[850,760],[1020,670],[1160,760],[1320,640],[1480,755],[1640,660],[1800,750],[1920,690]], "#171426");
+  ctx.fillStyle = "#100e1b";
+  for (let i = 0; i < 13; i++) {
+    const x = i * 165 + 20, w = 35 + random() * 54, h = 70 + random() * 130;
+    ctx.fillRect(x, 850 - h, w, h);
+    ctx.beginPath(); ctx.moveTo(x - 8, 850 - h); ctx.lineTo(x + w / 2, 810 - h - 45); ctx.lineTo(x + w + 8, 850 - h); ctx.fill();
+  }
+  ctx.strokeStyle = "#100e1b"; ctx.lineWidth = 13; ctx.lineCap = "round";
+  for (const side of [0, WIDTH]) {
+    ctx.beginPath(); ctx.moveTo(side, 920); ctx.bezierCurveTo(side + (side ? -140 : 140), 700, side + (side ? -60 : 60), 510, side + (side ? -175 : 175), 330); ctx.stroke();
+    ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(side + (side ? -100 : 100), 610); ctx.lineTo(side + (side ? -220 : 220), 485); ctx.stroke();
+  }
+}
+function drawValentine(random) {
+  fillGradient([[0, "#573248"], [.5, "#b66c85"], [1, "#392338"]]);
+  glow(940, 420, 780, "rgba(255,209,220,.46)");
+  for (let i = 0; i < 54; i++) {
+    const x = random() * WIDTH, y = random() * HEIGHT, r = 10 + random() * 66;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(255,221,229,.22)"); g.addColorStop(1, "rgba(255,190,210,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(76,25,49,.62)"; ctx.lineWidth = 10;
+  for (const side of [0, WIDTH]) {
+    ctx.beginPath(); ctx.moveTo(side, 1080); ctx.bezierCurveTo(side + (side ? -190 : 190), 780, side + (side ? -30 : 30), 520, side + (side ? -210 : 210), 250); ctx.stroke();
+  }
+}
+function drawSummer() {
+  fillGradient([[0, "#81c5d5"], [.48, "#e8c89d"], [1, "#3f8291"]]);
+  glow(1450, 255, 230, "rgba(255,246,202,.9)");
+  const sea = ctx.createLinearGradient(0, 610, 0, 1080);
+  sea.addColorStop(0, "#6cb6b8"); sea.addColorStop(1, "#164e68");
+  ctx.fillStyle = sea; ctx.fillRect(0, 620, WIDTH, 460);
+  mountain([[0,650],[190,540],[360,610],[540,510],[710,650],[910,575],[1110,660],[1330,560],[1540,650],[1730,550],[1920,640]], "rgba(53,111,117,.7)");
+  ctx.strokeStyle = "rgba(224,249,237,.34)"; ctx.lineWidth = 3;
+  for (let i = 0; i < 18; i++) {
+    const y = 680 + i * 23, x = 500 + (i % 5) * 190;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x + 70, y - 8, x + 130, y + 8, x + 210, y); ctx.stroke();
+  }
+}
+function drawCyberpunk(random) {
+  fillGradient([[0, "#0b1027"], [.56, "#281743"], [1, "#070c19"]]);
+  glow(500, 480, 500, "rgba(215,43,165,.26)");
+  glow(1460, 480, 560, "rgba(30,180,235,.24)");
+  stars(random, 100, "#b6d8ff");
+  ctx.fillStyle = "#0b1020";
+  for (let x = 0; x < WIDTH;) {
+    const w = 48 + random() * 90, h = 190 + random() * 430;
+    ctx.fillRect(x, 850 - h, w, h);
+    ctx.strokeStyle = random() > .5 ? "rgba(255,69,190,.7)" : "rgba(52,219,255,.65)";
+    ctx.lineWidth = 3; ctx.strokeRect(x + 3, 850 - h + 4, w - 6, h - 8);
+    for (let wy = 850 - h + 24; wy < 825; wy += 34) for (let wx = x + 12; wx < x + w - 8; wx += 24) {
+      ctx.fillStyle = random() > .5 ? "rgba(63,219,255,.42)" : "rgba(255,78,189,.34)";
+      ctx.fillRect(wx, wy, 7, 13);
+    }
+    x += w + 12;
+  }
+  ctx.strokeStyle = "rgba(73,210,255,.24)"; ctx.lineWidth = 2;
+  for (let i = 0; i < 18; i++) {
+    const y = 850 + i * i * 0.55;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WIDTH, y); ctx.stroke();
+  }
+}
+function drawAurora(random) {
+  fillGradient([[0, "#071629"], [.55, "#17374a"], [1, "#111b31"]]);
+  stars(random, 180, "#e4f6ff");
+  for (let i = 0; i < 6; i++) {
+    const y = 120 + i * 55;
+    const gradient = ctx.createLinearGradient(0, y, WIDTH, y + 170);
+    gradient.addColorStop(0, "rgba(64,207,174,0)");
+    gradient.addColorStop(.35, "rgba(70,220,177,.24)");
+    gradient.addColorStop(.7, "rgba(119,155,255,.22)");
+    gradient.addColorStop(1, "rgba(95,214,202,0)");
+    ctx.strokeStyle = gradient; ctx.lineWidth = 48 - i * 4;
+    ctx.beginPath(); ctx.moveTo(-80, y + 170); ctx.bezierCurveTo(420, y - 120, 1120, y + 280, 2020, y - 20); ctx.stroke();
+  }
+  mountain([[0,820],[180,700],[370,800],[590,650],[800,810],[1010,690],[1240,820],[1480,660],[1680,800],[1870,680],[1920,720]], "#101d31");
+}
+function drawSakura(random) {
+  fillGradient([[0, "#26324c"], [.5, "#a16c83"], [1, "#392b47"]]);
+  glow(970, 390, 290, "rgba(255,214,209,.66)");
+  ctx.fillStyle = "rgba(255,224,214,.72)"; ctx.beginPath(); ctx.arc(970, 390, 108, 0, Math.PI * 2); ctx.fill();
+  mountain([[0,790],[240,670],[470,790],[690,650],[930,795],[1170,690],[1400,790],[1610,660],[1810,795],[1920,740]], "#40334b");
+  ctx.strokeStyle = "#272234"; ctx.lineWidth = 17;
+  for (const side of [0, WIDTH]) {
+    ctx.beginPath(); ctx.moveTo(side, 950); ctx.bezierCurveTo(side + (side ? -170 : 170), 750, side + (side ? -80 : 80), 550, side + (side ? -250 : 250), 300); ctx.stroke();
+    ctx.lineWidth = 7;
+    for (let i = 0; i < 7; i++) {
+      const x = side + (side ? -1 : 1) * (90 + i * 23), y = 680 - i * 48;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + (side ? -100 : 100), y - 90, x + (side ? -170 : 170), y - 130); ctx.stroke();
+    }
+  }
+  for (let i = 0; i < 180; i++) {
+    const x = random() * WIDTH, y = 120 + random() * 760;
+    ctx.fillStyle = `rgba(255,190,211,${0.18 + random() * 0.38})`;
+    ctx.beginPath(); ctx.ellipse(x, y, 4 + random() * 7, 2 + random() * 4, random(), 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawDesert(random) {
+  fillGradient([[0, "#362c43"], [.46, "#c47769"], [1, "#472b38"]]);
+  glow(1430, 315, 280, "rgba(255,216,161,.82)");
+  ctx.fillStyle = "rgba(255,222,174,.86)"; ctx.beginPath(); ctx.arc(1430, 315, 104, 0, Math.PI * 2); ctx.fill();
+  mountain([[0,720],[170,520],[290,560],[450,420],[600,690],[780,580],[960,710],[1150,530],[1320,690],[1520,500],[1740,700],[1920,590]], "#76505a");
+  ctx.fillStyle = "#bd806d"; ctx.beginPath(); ctx.moveTo(0,810); ctx.bezierCurveTo(460,640,720,920,1150,760); ctx.bezierCurveTo(1500,650,1700,760,1920,680); ctx.lineTo(1920,1080); ctx.lineTo(0,1080); ctx.fill();
+  ctx.fillStyle = "#e3a47c"; ctx.beginPath(); ctx.moveTo(0,920); ctx.bezierCurveTo(520,760,950,1020,1390,870); ctx.bezierCurveTo(1640,800,1770,850,1920,800); ctx.lineTo(1920,1080); ctx.lineTo(0,1080); ctx.fill();
+  stars(random, 55, "#ffe5c4");
+}
+function drawGreenhouse(random) {
+  fillGradient([[0, "#102b2b"], [.5, "#345d4d"], [1, "#101d25"]]);
+  glow(980, 320, 620, "rgba(205,239,179,.35)");
+  const glass = ctx.createLinearGradient(0, 0, WIDTH, 0);
+  glass.addColorStop(0, "rgba(177,226,195,.05)"); glass.addColorStop(.5, "rgba(206,247,219,.18)"); glass.addColorStop(1, "rgba(177,226,195,.05)");
+  ctx.fillStyle = glass; ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.strokeStyle = "rgba(199,237,214,.26)"; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(960, -180, WIDTH, 0); ctx.stroke();
+  for (let i = 0; i < 9; i++) {
+    const x = i * 240;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.quadraticCurveTo(960 + (x - 960) * .6, 400, x, 1080); ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(175,228,184,.2)"; ctx.lineWidth = 3;
+  for (let i = 0; i < 14; i++) {
+    const x = random() * WIDTH, y = random() * 500;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.bezierCurveTo(x - 35, 150, x + 30, 220, x + (random() - .5) * 100, y + 100); ctx.stroke();
+  }
+  for (const side of [0, WIDTH]) {
+    ctx.fillStyle = "rgba(8,35,28,.72)";
+    for (let i = 0; i < 14; i++) {
+      const x = side + (side ? -1 : 1) * (30 + i * 14), y = 470 + i * 37;
+      ctx.beginPath(); ctx.ellipse(x, y, 28 + random() * 25, 10 + random() * 9, side ? -.7 : .7, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+const DRAWERS = {
+  studio: drawStudio, christmas: drawWinter, halloween: drawHaunted, valentine: drawValentine,
+  summer: drawSummer, cyberpunk: drawCyberpunk, aurora: drawAurora, sakura: drawSakura,
+  desert: drawDesert, greenhouse: drawGreenhouse,
+};
+
+function paintBackdrop(theme) {
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  backdrop.width = Math.min(2880, Math.round(window.innerWidth * ratio));
+  backdrop.height = Math.min(1620, Math.round(window.innerHeight * ratio));
+  ctx.setTransform(backdrop.width / WIDTH, 0, 0, backdrop.height / HEIGHT, 0, 0);
+  const random = seeded(0xB00B1AB + (theme.id.length * 131));
+  (DRAWERS[theme.environment ?? theme.id] ?? drawStudio)(random);
+  vignette(theme.environment === "studio" || theme.id === "studio" ? .24 : .36);
+}
+
+function particleKind(theme) {
+  return ({
+    studio: "dust", christmas: "snow", halloween: "ember", valentine: "petal",
+    summer: "spark", cyberpunk: "square", aurora: "star", sakura: "petal",
+    desert: "dust", greenhouse: "leaf",
+  })[theme.environment ?? theme.id] ?? "dust";
+}
+function makeParticleTexture(kind) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 96;
+  const c = canvas.getContext("2d");
+  if (kind === "petal") {
+    const g = c.createLinearGradient(24, 10, 70, 86);
+    g.addColorStop(0, "rgba(255,250,246,.95)"); g.addColorStop(.45, "rgba(255,175,207,.9)"); g.addColorStop(1, "rgba(210,93,146,.08)");
+    c.fillStyle = g; c.beginPath(); c.moveTo(48, 5); c.bezierCurveTo(88, 28, 82, 74, 48, 91);
+    c.bezierCurveTo(14, 74, 8, 28, 48, 5); c.fill();
+    c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 2; c.beginPath(); c.moveTo(48, 14); c.quadraticCurveTo(51, 50, 48, 84); c.stroke();
+  } else if (kind === "leaf") {
+    c.fillStyle = "rgba(199,245,178,.9)"; c.beginPath(); c.moveTo(48, 5); c.bezierCurveTo(92, 24, 80, 80, 48, 91);
+    c.bezierCurveTo(16, 80, 4, 24, 48, 5); c.fill();
+    c.strokeStyle = "rgba(244,255,228,.7)"; c.lineWidth = 3; c.beginPath(); c.moveTo(48, 12); c.lineTo(48, 84); c.stroke();
+  } else if (kind === "square") {
+    c.translate(48, 48); c.rotate(Math.PI / 4); c.fillStyle = "#fff"; c.fillRect(-25, -25, 50, 50);
+  } else if (kind === "star" || kind === "spark") {
+    const g = c.createRadialGradient(48, 48, 2, 48, 48, 45);
+    g.addColorStop(0, "#fff"); g.addColorStop(.25, "rgba(255,255,255,.8)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g; c.fillRect(0, 0, 96, 96);
+    if (kind === "star") { c.fillStyle = "rgba(255,255,255,.9)"; c.fillRect(46, 8, 4, 80); c.fillRect(8, 46, 80, 4); }
+  } else {
+    const g = c.createRadialGradient(48, 48, 1, 48, 48, 45);
+    if (kind === "ember") { g.addColorStop(0, "rgba(255,255,218,1)"); g.addColorStop(.3, "rgba(255,160,75,.8)"); }
+    else { g.addColorStop(0, "rgba(255,255,255,.85)"); g.addColorStop(.4, "rgba(255,255,255,.3)"); }
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g; c.fillRect(0, 0, 96, 96);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+const PARTICLE_PALETTES = {
+  studio: ["#ffffff"], christmas: ["#ffffff", "#dcecff"], halloween: ["#ffac65", "#c28bff"],
+  valentine: ["#ffc0d2", "#fff0f3"], summer: ["#fff0bd", "#a8f5e8"],
+  cyberpunk: ["#65f1ff", "#ff57c9"], aurora: ["#9af3d7", "#c0d7ff"],
+  sakura: ["#ffc2d7", "#fff0f3"], desert: ["#f9d7a2"], greenhouse: ["#c8f1b7", "#f3e8a5"],
+};
+
+function clearParticles() {
+  if (!activeCamera || !particles) return;
+  activeCamera.remove(particles);
+  particles.geometry.dispose();
+  particles.material.dispose();
+  particles = null;
+  particleMaterial = null;
+  particleStates = [];
+}
+function buildParticles(theme) {
+  clearParticles();
+  const kind = particleKind(theme), texture = makeParticleTexture(kind);
+  const id = theme.environment ?? theme.id, palette = PARTICLE_PALETTES[id] ?? ["#ffffff"];
+  const count = id === "studio" ? 18 : 34;
+  particleMaterial = new THREE.MeshBasicMaterial({
+    map: texture, color: 0xffffff, transparent: true, opacity: id === "studio" ? .27 : .62,
+    depthWrite: false, side: THREE.DoubleSide,
+    blending: id === "cyberpunk" || id === "halloween" ? THREE.AdditiveBlending : THREE.NormalBlending,
+  });
+  const geometry = new THREE.PlaneGeometry(1, 1);
+  particles = new THREE.InstancedMesh(geometry, particleMaterial, count);
+  particles.name = "theme-atmosphere";
+  particles.frustumCulled = false;
+  particles.renderOrder = 1;
+  const random = seeded(0x71EA + id.length * 97);
+  const dummy = new THREE.Object3D();
+  particleStates = [];
+  for (let i = 0; i < count; i++) {
+    const edge = i % 4;
+    const x = edge === 0 ? -.52 - random() * .3 : edge === 1 ? .52 + random() * .3 : (random() - .5) * .9;
+    const y = edge === 2 ? .30 + random() * .19 : edge === 3 ? -.30 - random() * .19 : (random() - .5) * .58;
+    const size = (kind === "petal" || kind === "leaf" ? .018 : .009) + random() * .015;
+    const state = {
+      x, y, z: -3.1 - random() * .25, size, rotation: random() * Math.PI * 2,
+      vx: (random() - .5) * .035, vy: -(kind === "snow" ? .018 : .006 + random() * .012),
+      spin: (random() - .5) * .9,
+    };
+    particleStates.push(state);
+    dummy.position.set(state.x, state.y, state.z);
+    dummy.rotation.z = state.rotation;
+    dummy.scale.set(size * (kind === "petal" ? 1.65 : 1), size, 1);
+    dummy.updateMatrix();
+    particles.setMatrixAt(i, dummy.matrix);
+    particles.setColorAt(i, new THREE.Color(palette[i % palette.length]));
+  }
+  particles.instanceMatrix.needsUpdate = true;
+  if (particles.instanceColor) particles.instanceColor.needsUpdate = true;
+  activeCamera.add(particles);
+  texture.dispose = texture.dispose.bind(texture);
+  particles.userData.texture = texture;
+}
+
+export function applyThemeEnvironment(theme, camera, scene) {
+  activeTheme = theme;
+  activeCamera = camera;
+  activeScene = scene;
+  if (!scene.children.includes(camera)) scene.add(camera);
+  paintBackdrop(theme);
+  buildParticles(theme);
+  document.body.dataset.theme = theme.id;
+  document.documentElement.style.setProperty("--theme-accent", theme.accent ?? "#d9c1d0");
+}
+
+export function updateThemeEnvironment(dt) {
+  if (!particles || dt <= 0) return;
+  const id = activeTheme?.environment ?? activeTheme?.id;
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < particleStates.length; i++) {
+    const p = particleStates[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rotation += p.spin * dt;
+    if (p.y < -.53) { p.y = .49 + Math.random() * .1; p.x = (Math.random() - .5) * 1.45; }
+    if (p.x < -.88) p.x = .88;
+    if (p.x > .88) p.x = -.88;
+    dummy.position.set(p.x, p.y, p.z);
+    dummy.rotation.z = p.rotation;
+    const pulse = id === "cyberpunk" || id === "halloween" ? .94 + .1 * Math.sin(p.rotation * 2) : 1;
+    dummy.scale.set(p.size * pulse * (particleKind(activeTheme) === "petal" ? 1.65 : 1), p.size * pulse, 1);
+    dummy.updateMatrix();
+    particles.setMatrixAt(i, dummy.matrix);
+  }
+  particles.instanceMatrix.needsUpdate = true;
+}
+
+function queueBackdropResize() {
+  if (resizeQueued) return;
+  resizeQueued = true;
+  requestAnimationFrame(() => {
+    resizeQueued = false;
+    if (activeTheme) paintBackdrop(activeTheme);
+  });
+}
+addEventListener("resize", queueBackdropResize, { passive: true });
