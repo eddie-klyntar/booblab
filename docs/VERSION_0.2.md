@@ -1,21 +1,21 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.24 — Consolidated Sleeveless Upper-Torso Collection
+**Current preview:** 0.2.0-alpha.27 — Clothing Scope Reset
 
-## Implemented in alpha.24
+## Implemented in alpha.27
 
-This release combines the previously planned upper-body clothing milestones into one update, staying within the geometry of the current cropped torso assets.
+- Restores the original Clothing catalogue: Sports bra, Crop top and Tank top.
+- Removes twelve experimental garment styles that did not produce convincing results on the cropped torso models.
+- Reverts the Alpha 25–26 raised-shell and physical-detail experiments after browser screenshots showed fragmented artifacts.
+- Restores the Alpha 24 panel-generation code for the three retained styles. No claim is made that these are independent, fully tailored 3D garments.
+- Keeps the eighteen fabric finishes, colours, opacity controls, trim and saved-look workflow.
+- Saved looks using removed style IDs fall back to the default Sports bra.
 
-- Clothing now offers fifteen upper-torso styles: sports bra, crop top, tank top, crew-neck top, scoop-neck top, V-neck blouse, square-neck blouse, button-front blouse, wrap blouse, high-neck top, knit sweater top, hoodie-inspired pullover, open jacket top, blazer-style top and formal draped top.
-- Every style has its own torso coverage profile, neckline curve, side rise and lower hem; selected profiles can also introduce a small asymmetric wrap shape.
-- Adds procedural construction details for neck bindings, button/placket lines, wrap seams, knit ribs, hoodie-style pocket/drawcord accents, jacket/blazer lapels and formal drape lines.
-- Garment panels are generated lazily on first selection and cached on the model. The other catalogue entries do not create unused geometry in advance.
-- All styles are sleeveless, torso-only adaptations to the current cropped upper-torso surface. There are no fabricated sleeves, shoulders, hood volume, full three-dimensional collars or lower-body garments.
-- The existing 18 fabrics, colours, adjustable opacity, trim and saved-look system remain available.
+## Historical: alpha.24 — Fifteen-Style Clothing Experiment (Superseded)
 
-This is one consolidated clothing update, not six separate milestone releases. True sleeved garments require a model asset with shoulders and upper arms; the current update intentionally avoids implying that geometry exists.
+Alpha 24 temporarily expanded Clothing to fifteen torso-only options. Alpha 27 removes twelve of those options after visual testing showed that the procedural styles were not working convincingly on the available model geometry.
 
-## Implemented in alpha.23
+## Implemented in alpha.23## Implemented in alpha.23
 
 - Refines the existing eighteen textile presets without adding new choices, models or external assets.
 - Adds separate material profiles for roughness, sheen, sheen roughness, metalness, clearcoat, bump strength and texture scale.
