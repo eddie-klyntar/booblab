@@ -249,7 +249,8 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     : "";
   cloth = cloth.replace("// UNDERWIRE_DETAIL", underwireShader);
   const panelColor=PANEL_COLOR;
-  const detail = { color: panel ? panelColor : cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift };
+  const detail = { color: panel ? panelColor : cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift,
+    panelTrim:panel?new THREE.Color(wardrobe.trimColor??"#f4e8e8"):null };
   const outfit = {
     ...LOOK.fabric,
     color: colour,
