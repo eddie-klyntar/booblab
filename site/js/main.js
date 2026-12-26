@@ -172,7 +172,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js?v=5").then(module => {
+          import("./modes.js?v=6").then(module => {
             modes = module;
             // A second model may have been selected while the module was loading.
             if (currentModel) modes.enableLooks(currentModel);
