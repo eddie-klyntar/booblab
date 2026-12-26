@@ -4,7 +4,7 @@ import { OFF, fade } from "./stage.js?v=5";
 
 const LOOK = {
   skin: { color: 0xa56a55, roughness: 0.5, sheen: 0.22, sheenColor: 0xffc6a7, sheenRoughness: 0.62 },
-  fabric: { name: "fabric", color: 0xa00821, roughness: 0.61, sheen: 0.68, sheenColor: 0xff7686, sheenRoughness: 0.56 },
+  fabric: { name: "fabric", color: 0xa00821, roughness: 0.72, sheen: 0.24, sheenColor: 0xece8e2, sheenRoughness: 0.72 },
   velvet: { name: "fabric", color: 0x8c0019, roughness: 0.76, sheen: 1, sheenColor: 0xff7986, sheenRoughness: 0.47 },
 };
 // The side bands run behind the mass, so they get almost no lift, or they would show through it.
@@ -79,7 +79,7 @@ float thread = (1.0 - smoothstep(0.00010, 0.00036 + 0.4 * aa, abs(edge - 0.0038)
 vec2 fibre = texture2D(uNoise, uv * vec2(8.0, 3.5)).rg - 0.5;
 float wale = dot(uv, vec2(6400.0, 420.0));
 float rib = cos(wale + fibre.g) * (1.0 - smoothstep(1.3, 2.9, fwidth(wale)));
-diffuseColor.rgb *= 1.0 - 0.11 * hem - 0.22 * seam + 0.025 * rib + 0.22 * fibre.r;
+diffuseColor.rgb *= 1.0 - 0.11 * hem - 0.22 * seam + 0.025 * rib + 0.055 * fibre.r;
 diffuseColor.rgb += vec3(0.16, 0.018, 0.024) * thread;
 // UNDERWIRE_DETAIL
 float groove = 1.0 - smoothstep(0.00015, 0.00085, abs(edge - 0.0053));
@@ -111,7 +111,7 @@ float fibreB = lattice(vRest.yzx * 1460.0 + 7.0).g - 0.5;
 float warp = sin(vCloth.x * 2100.0 + fibreA * 1.7);
 float weft = cos(vCloth.y * 1650.0 + fibreB * 1.9);
 float weave = (warp + weft) * 0.5;
-diffuseColor.rgb *= 0.985 + 0.045 * weave + 0.035 * fibreA;
+diffuseColor.rgb *= 0.992 + 0.018 * weave + 0.016 * fibreA;
 // Sports-bra construction is exclusive to the support-panel silhouette.
 float bandStitch = 0.0;
 if (uSportsBand > 0.5) {
@@ -130,6 +130,29 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, hem * 0.30);
 float clothHeight = 0.000018 * weave + 0.000012 * fibreB + 0.000008 * hem + 0.000006 * bandStitch;
 float strength = 0.55;
 `;
+
+// Each textile adds its own physical surface signature on top of the shared garment construction.
+const FABRIC_SURFACE = {
+  "cotton": "float cottonCross = sin(vCloth.x * 780.0) * sin(vCloth.y * 780.0);\nfloat cottonSlub = lattice(vRest * 540.0 + 3.0).r - 0.5;\ndiffuseColor.rgb *= 0.985 + cottonCross * 0.018 + cottonSlub * 0.045;\nclothHeight += cottonCross * 0.000010 + cottonSlub * 0.000012;\nstrength = max(strength, 0.78);",
+  "satin": "float satinWarp = sin(vCloth.x * 980.0 + sin(vCloth.y * 13.0) * 0.22);\nfloat satinFold = sin(vCloth.y * 34.0 + lattice(vRest * 44.0).g * 0.6);\ndiffuseColor.rgb *= 0.985 + pow(max(0.0, satinWarp), 10.0) * 0.045 + satinFold * 0.012;\nclothHeight += satinFold * 0.000006;\nstrength = max(strength, 0.38);",
+  "silk": "float silkFilament = sin(vCloth.x * 1680.0 + lattice(vRest * 310.0).b * 0.75);\nfloat silkSlub = lattice(vRest * 210.0 + 11.0).r - 0.5;\ndiffuseColor.rgb *= 0.992 + silkFilament * 0.012 + silkSlub * 0.025;\nclothHeight += silkFilament * 0.000003 + silkSlub * 0.000006;\nstrength = max(strength, 0.28);",
+  "velvet": "float velvetPile = lattice(vRest * 125.0 + 5.0).b - 0.5;\nfloat velvetNap = sin(vCloth.y * 92.0 + velvetPile * 2.1);\nfloat velvetDirection = smoothstep(-0.65, 0.65, velvetNap + velvetPile * 0.8);\ndiffuseColor.rgb *= 0.82 + velvetDirection * 0.20 + velvetPile * 0.07;\nclothHeight += velvetNap * 0.000018 + velvetPile * 0.000012;\nstrength = max(strength, 0.82);",
+  "lace": "float laceThread = sin(vCloth.x * 480.0) * sin(vCloth.y * 480.0);\nfloat laceRelief = smoothstep(0.15, 0.65, laceThread);\ndiffuseColor.rgb *= 0.94 + laceRelief * 0.10;\nclothHeight += laceThread * 0.000022;\nstrength = max(strength, 0.90);",
+  "mesh": "float meshGrid = max(abs(sin(vCloth.x * 520.0)), abs(sin(vCloth.y * 520.0)));\ndiffuseColor.rgb *= 0.94 + smoothstep(0.68, 0.96, meshGrid) * 0.08;\nclothHeight += meshGrid * 0.000010;\nstrength = max(strength, 0.74);",
+  "sheer": "float sheerFilament = max(abs(sin(vCloth.x * 900.0)), abs(sin(vCloth.y * 900.0)));\ndiffuseColor.rgb *= 0.99 + smoothstep(0.88, 0.99, sheerFilament) * 0.045;\nclothHeight += sheerFilament * 0.000004;\nstrength = max(strength, 0.32);",
+  "metallic": "float metalBrush = sin(vCloth.y * 2350.0 + lattice(vRest * 90.0).r * 0.6);\nfloat metalMicro = lattice(vRest * 760.0).g - 0.5;\ndiffuseColor.rgb *= 0.97 + metalBrush * 0.018 + metalMicro * 0.025;\nclothHeight += metalBrush * 0.000002 + metalMicro * 0.000004;\nstrength = max(strength, 0.24);",
+  "ribbed": "float ribChannel = cos(vCloth.x * 390.0);\nfloat ribShade = smoothstep(-0.35, 0.85, ribChannel);\ndiffuseColor.rgb *= 0.76 + ribShade * 0.32;\nclothHeight += ribChannel * 0.000045;\nstrength = max(strength, 1.0);",
+  "glitter": "float glitterCell = hash13(floor(vec3(vCloth * 780.0, vRest.z * 460.0)));\nfloat glitterFlash = smoothstep(0.986, 0.999, glitterCell);\nfloat glitterDust = hash13(floor(vRest * 1250.0));\ndiffuseColor.rgb += vec3(0.42, 0.38, 0.34) * glitterFlash * 0.62;\ndiffuseColor.rgb *= 0.97 + glitterDust * 0.045;\nclothHeight += glitterFlash * 0.000020;\nstrength = max(strength, 0.55);",
+  "denim": "float denimTwill = sin((vCloth.x + vCloth.y * 0.72) * 1120.0);\nfloat denimCross = sin(vCloth.y * 1180.0);\nfloat denimFade = lattice(vRest * 170.0 + 19.0).r - 0.5;\ndiffuseColor.rgb *= 0.96 + denimTwill * 0.026 + denimCross * 0.009 + denimFade * 0.035;\nclothHeight += denimTwill * 0.000020 + denimCross * 0.000008;\nstrength = max(strength, 0.92);",
+  "leather": "float leatherPore = lattice(vRest * 1380.0 + 29.0).r - 0.5;\nfloat leatherGrain = lattice(vRest * 230.0).g - 0.5;\nfloat leatherCrease = sin(vCloth.y * 62.0 + leatherGrain * 2.0);\ndiffuseColor.rgb *= 0.98 + leatherPore * 0.055 + leatherGrain * 0.035 + leatherCrease * 0.012;\nclothHeight += leatherPore * 0.000012 + leatherGrain * 0.000022;\nstrength = max(strength, 0.68);",
+  "chiffon": "float chiffonThread = sin((vCloth.x + vCloth.y) * 720.0);\nfloat chiffonFine = lattice(vRest * 420.0).b - 0.5;\ndiffuseColor.rgb *= 0.995 + chiffonThread * 0.014 + chiffonFine * 0.018;\nclothHeight += chiffonThread * 0.000003 + chiffonFine * 0.000005;\nstrength = max(strength, 0.28);",
+  "jersey": "float jerseyLoop = sin(vCloth.x * 540.0 + cos(vCloth.y * 260.0) * 0.8);\nfloat jerseyRow = sin(vCloth.y * 270.0);\ndiffuseColor.rgb *= 0.975 + jerseyLoop * 0.022 + jerseyRow * 0.012;\nclothHeight += jerseyLoop * 0.000014 + jerseyRow * 0.000008;\nstrength = max(strength, 0.76);",
+  "wool": "float woolFibre = lattice(vRest * 680.0 + 37.0).g - 0.5;\nfloat woolLoop = sin(vCloth.x * 310.0 + sin(vCloth.y * 245.0));\ndiffuseColor.rgb *= 0.965 + woolFibre * 0.055 + woolLoop * 0.025;\nclothHeight += woolFibre * 0.000035 + woolLoop * 0.000022;\nstrength = max(strength, 1.0);",
+  "organza": "float organzaWarp = sin(vCloth.x * 840.0);\nfloat organzaWeft = sin(vCloth.y * 840.0);\nfloat organzaCross = organzaWarp * organzaWeft;\ndiffuseColor.rgb *= 0.985 + abs(organzaCross) * 0.035;\nclothHeight += organzaCross * 0.000008;\nstrength = max(strength, 0.36);",
+  "suede": "float suedeNap = lattice(vRest * 180.0 + 43.0).r - 0.5;\nfloat suedeStroke = sin(vCloth.y * 145.0 + suedeNap * 2.4);\ndiffuseColor.rgb *= 0.90 + suedeStroke * 0.045 + suedeNap * 0.08;\nclothHeight += suedeStroke * 0.000018 + suedeNap * 0.000025;\nstrength = max(strength, 0.94);",
+  "embroidered": "float embroideryWarp = sin(vCloth.x * 230.0) * sin(vCloth.y * 230.0);\nfloat embroideryThread = smoothstep(0.42, 0.90, embroideryWarp);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.76 + vec3(0.10), embroideryThread * 0.23);\nclothHeight += embroideryThread * 0.000055;\nstrength = max(strength, 0.95);"
+};
+
 const SKIN_COLOR = `
 float tone = 0.58 * lattice(vRest * 34.0).r + 0.42 * lattice(vRest.yzx * 96.0 + 5.0).g;
 float grain = 0.55 * lattice(vRest.yzx * 280.0 + 11.0).r + 0.45 * lattice(vRest.zxy * 640.0 + 23.0).g;
@@ -164,7 +187,7 @@ export const FADE = OFF.has("fade") ? "" :
 function finished(material, detail) {
   const { color = "", roughness = "", normal = "", trim = false, lift = 0, panelTrim = null, sportsBand = false } = detail ?? {};
   // three.js shares one compiled program between materials whose onBeforeCompile source is the same text.
-  material.customProgramCacheKey = () => (detail ? color + lift : "plain");
+  material.customProgramCacheKey = () => (detail ? color + roughness + lift + (panelTrim ? "panel-trim" : "") + (sportsBand ? "sports-band" : "") : "plain");
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uFade = fade;
     shader.fragmentShader = shader.fragmentShader
@@ -195,7 +218,7 @@ function finished(material, detail) {
 // The material before it is finished: without its sheen layer under ?off=sheen.
 function base(look, more) {
   if (!OFF.has("sheen")) return new THREE.MeshPhysicalMaterial({ ...look, ...more });
-  const { sheen, sheenColor, sheenRoughness, ...rest } = look;
+  const { sheen, sheenColor, sheenRoughness, clearcoat, clearcoatRoughness, ...rest } = look;
   return new THREE.MeshStandardMaterial({ ...rest, ...more });
 }
 
@@ -261,15 +284,20 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     ? "float underwireLine = 1.0 - smoothstep(0.0011, 0.0032, low);\ndiffuseColor.rgb = mix(diffuseColor.rgb, " + trimRgb + ", underwireLine * 0.66);"
     : "";
   cloth = cloth.replace("// UNDERWIRE_DETAIL", underwireShader);
-  const panelColor=PANEL_COLOR;
-  const detail = { color: panel ? panelColor : cup ? cloth : CORD_COLOR, normal: CLOTH_BUMP, trim: cup, lift,
+  const fabricDetail=FABRIC_SURFACE[textile.surface??textile.id]??"";
+  const baseColor=panel?PANEL_COLOR:cup?cloth:CORD_COLOR;
+  const fabricColor=baseColor+"\n"+fabricDetail;
+  const fabricRoughness="roughnessFactor = clamp(roughnessFactor * "+Number(textile.roughnessScale??1).toFixed(3)+", 0.04, 1.0);";
+  const detail = { color:fabricColor, roughness:fabricRoughness, normal:CLOTH_BUMP, trim:cup, lift,
     panelTrim:panel?new THREE.Color(wardrobe.trimColor??"#f4e8e8"):null,
     sportsBand:panel&&wardrobe.panelType==="sports-bra" };
   const outfit = {
     ...LOOK.fabric,
     color: colour,
     roughness: textile.roughness ?? LOOK.fabric.roughness,
-    sheen: Math.min(0.62, textile.sheen ?? LOOK.fabric.sheen),
+    sheen: textile.sheen ?? LOOK.fabric.sheen,
+    sheenColor: new THREE.Color(textile.sheenColor??0xece8e2),
+    sheenRoughness: textile.sheenRoughness ?? 0.72,
     metalness: textile.metalness ?? 0,
     opacity,
     transparent,
@@ -278,10 +306,10 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     side: THREE.DoubleSide,
     alphaMap: wardrobe.alphaMap ?? null,
     bumpMap: wardrobe.bumpMap ?? null,
-    bumpScale: wardrobe.bumpMap ? 0.00022 : 1,
-    sheenColor: new THREE.Color(0xf4f1ef),
-    clearcoat: textile.metalness > 0.4 ? 0.06 : 0.025,
-    clearcoatRoughness: 0.52,
+    bumpScale: wardrobe.bumpMap ? (textile.bumpScale ?? 0.00022) : 1,
+    roughnessMap:wardrobe.roughnessMap??null,
+    clearcoat: textile.clearcoat ?? 0,
+    clearcoatRoughness: textile.clearcoatRoughness ?? 0.62,
   };
   return finished(base(outfit, cup ? { shadowSide: THREE.DoubleSide } : {}), plain ? null : detail);
 }

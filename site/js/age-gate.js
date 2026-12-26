@@ -89,7 +89,7 @@ async function startApplication() {
   document.body.classList.add("age-acknowledged");
 
   try {
-    await import("./main.js?v=28");
+    await import("./main.js?v=29");
   } catch (error) {
     appStarted = false;
     gate.hidden = false;
