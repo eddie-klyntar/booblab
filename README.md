@@ -10,7 +10,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Four distinct, rig-compatible GLB model assets: Classic, Petite, Fuller, and Wide-set
 - Ten selectable live rig-level shape profiles layered over the selected model asset
 - Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
-- Shared left/right spring simulation with per-model frequency, damping, and contact-radius profiles
+- Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
@@ -158,6 +158,7 @@ Garment styles use repeatable geometry profiles applied to the existing rigged c
 
 ## Documentation
 
+- [Physics engine architecture and verification](docs/PHYSICS_ENGINE.md)
 - [Model generation](docs/BUILD_MODELS.md)
 - [Wardrobe, fabrics, themes and saved looks](docs/WARDROBE_THEMES.md)
 - [Age and consent acknowledgement](docs/AGE_GATE.md)
