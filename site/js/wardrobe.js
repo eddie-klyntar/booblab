@@ -175,7 +175,7 @@ function deformCup(mesh, profile, fit) {
     const paddingMask=Math.pow(across,.85)*Math.pow(Math.max(0,Math.sin(Math.PI*v)),.9);
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
     // Correct axis mapping: Y is vertical cup height; Z is forward projection/depth.
-    const nx=center.x+(x-center.x)*(1+(width-1)*hemSafe);
+    let nx=center.x+(x-center.x)*(1+(width-1)*hemSafe);
     let ny=center.y+(y-center.y)*(1+(height-1)*hemSafe);
     let nz=center.z+(z-center.z)*(1+(depth-1)*hemSafe);
     ny += Number(profile.topLift??0)*upperCup;
