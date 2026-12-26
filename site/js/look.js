@@ -112,10 +112,20 @@ float warp = sin(vCloth.x * 2100.0 + fibreA * 1.7);
 float weft = cos(vCloth.y * 1650.0 + fibreB * 1.9);
 float weave = (warp + weft) * 0.5;
 diffuseColor.rgb *= 0.985 + 0.045 * weave + 0.035 * fibreA;
+// A defined elastic underband keeps a sports-bra panel from reading as a flat red body decal.
+float underband = 1.0 - smoothstep(0.12, 0.18, vCloth.y);
+diffuseColor.rgb *= mix(1.0, 0.72, underband);
+float bandStitch = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.y - 0.15));
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, bandStitch * 0.48);
+// Subtle vertical construction seams divide the front into shaped fabric panels.
+float centreSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.5));
+float leftSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.435));
+float rightSeam = 1.0 - smoothstep(0.002, 0.006, abs(vCloth.x - 0.565));
+diffuseColor.rgb *= 1.0 - centreSeam * 0.10 - max(leftSeam, rightSeam) * 0.075;
 float edgeDistance = min(vCloth.y, 1.0 - vCloth.y);
 float hem = 1.0 - smoothstep(0.008, 0.024, edgeDistance);
-diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, hem * 0.20);
-float clothHeight = 0.000018 * weave + 0.000012 * fibreB + 0.000008 * hem;
+diffuseColor.rgb = mix(diffuseColor.rgb, uPanelTrim, hem * 0.30);
+float clothHeight = 0.000018 * weave + 0.000012 * fibreB + 0.000008 * hem + 0.000006 * bandStitch;
 float strength = 0.55;
 `;
 const SKIN_COLOR = `
