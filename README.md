@@ -60,6 +60,16 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
+## Version 0.2.0-alpha.23 — Textile Material Refinement
+
+- Refines all eighteen existing fabrics without adding new catalogue options or external assets.
+- Gives each material its own roughness, sheen, sheen-roughness, bump strength, texture scale and finish profile.
+- Adds independent procedural height and roughness maps for the existing textile patterns.
+- Gives cotton, satin, silk, velvet, lace, mesh, sheer, metallic, ribbed knit, glitter, denim, leather, chiffon, jersey, wool, organza, suede and embroidery distinct shader surface signatures.
+- Uses directional filaments for satin/silk, pile for velvet, matte nap for suede, twill for denim, grain/pores for leather, brushed striations for metallic, loops for jersey/wool, and thread relief for lace/embroidery.
+- Reduces the shared generic fabric grain, so material character is driven more by the selected fabric than by one common overlay.
+- Generates no new models or external texture assets; all maps remain procedural and local.
+
 ## Version 0.2.0-alpha.22 — Garment Pattern Boundary Repair
 
 - Replaces centroid-based whole-triangle selection with exact polygon clipping against the garment's curved neckline and lower hem.
