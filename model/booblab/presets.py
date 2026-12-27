@@ -1,5 +1,7 @@
 """BoobLab Blender model-generation helpers."""
 
+CATALOGUE_VERSION = "0.2.0-alpha.28"
+
 APPEARANCES = [
     {"id": "light", "name": "Light", "skinColor": "#d0a087", "undertone": "neutral"},
     {"id": "warm", "name": "Warm", "skinColor": "#b98264", "undertone": "warm"},
@@ -18,6 +20,14 @@ APPEARANCES = [
     {"id": "chestnut", "name": "Chestnut", "skinColor": "#754a35", "undertone": "neutral"},
     {"id": "cocoa", "name": "Cocoa", "skinColor": "#634132", "undertone": "cool"},
     {"id": "deep-walnut", "name": "Deep Walnut", "skinColor": "#50342b", "undertone": "neutral"},
+    {"id": "ivory-light", "name": "Ivory Light", "skinColor": "#F4DFD1", "undertone": "cool"},
+    {"id": "neutral-beige", "name": "Neutral Beige", "skinColor": "#E8C6AA", "undertone": "neutral"},
+    {"id": "golden-sand", "name": "Golden Sand", "skinColor": "#D8B18A", "undertone": "golden"},
+    {"id": "olive-beige", "name": "Olive Beige", "skinColor": "#B38A68", "undertone": "olive"},
+    {"id": "sienna", "name": "Sienna", "skinColor": "#A76B4C", "undertone": "warm"},
+    {"id": "mahogany", "name": "Mahogany", "skinColor": "#7B4836", "undertone": "warm"},
+    {"id": "deep-umber", "name": "Deep Umber", "skinColor": "#614034", "undertone": "neutral"},
+    {"id": "espresso", "name": "Espresso", "skinColor": "#3F2B26", "undertone": "neutral"},
 ]
 
 from copy import deepcopy
@@ -70,6 +80,54 @@ PRESETS = [
                      "spacing": 1.16, "fullness": 0.97, "shape": "wide"},
         "physics": {"frequencyScale": 1.0, "dampingScale": 1.0, "contactRadiusScale": 1.071},
         "fabricColor": "#8b3b58",
+    },
+    {
+        "id": "narrow-frame",
+        "name": "Narrow Frame",
+        "description": "A narrower upper-torso frame with compact, balanced proportions.",
+        "detail": "Narrow frame · compact profile",
+        "asset": "models/narrow-frame.glb",
+        "adultAsset": "models/narrow-frame-18plus.glb",
+        "geometry": {"size": 0.96, "width": 0.96, "projection": 0.94, "vertical": 0.98, "spacing": 0.99, "fullness": 0.94, "shape": "compact"},
+        "modelScale": [0.94, 1.0, 1.0],
+        "physics": {"frequencyScale": 1.04, "dampingScale": 1.03, "contactRadiusScale": 0.92},
+        "fabricColor": "#9b3654",
+    },
+    {
+        "id": "broad-frame",
+        "name": "Broad Frame",
+        "description": "A broader upper-torso frame with more lateral width and balanced depth.",
+        "detail": "Broad frame · wide profile",
+        "asset": "models/broad-frame.glb",
+        "adultAsset": "models/broad-frame-18plus.glb",
+        "geometry": {"size": 1.02, "width": 1.08, "projection": 0.98, "vertical": 1.0, "spacing": 1.08, "fullness": 1.04, "shape": "wide"},
+        "modelScale": [1.08, 1.02, 1.0],
+        "physics": {"frequencyScale": 0.96, "dampingScale": 1.04, "contactRadiusScale": 1.10},
+        "fabricColor": "#7c2f4b",
+    },
+    {
+        "id": "deep-frame",
+        "name": "Deep Frame",
+        "description": "A deeper torso frame with a fuller front-to-back silhouette.",
+        "detail": "Deep frame · rounded profile",
+        "asset": "models/deep-frame.glb",
+        "adultAsset": "models/deep-frame-18plus.glb",
+        "geometry": {"size": 1.0, "width": 1.0, "projection": 1.08, "vertical": 1.02, "spacing": 1.0, "fullness": 1.08, "shape": "round"},
+        "modelScale": [1.0, 1.10, 1.0],
+        "physics": {"frequencyScale": 0.98, "dampingScale": 1.02, "contactRadiusScale": 1.09},
+        "fabricColor": "#8c314a",
+    },
+    {
+        "id": "tall-frame",
+        "name": "Tall Frame",
+        "description": "A taller upper-torso frame with more vertical distribution.",
+        "detail": "Tall frame · vertical profile",
+        "asset": "models/tall-frame.glb",
+        "adultAsset": "models/tall-frame-18plus.glb",
+        "geometry": {"size": 1.0, "width": 0.98, "projection": 0.99, "vertical": 1.08, "spacing": 1.0, "fullness": 1.0, "shape": "teardrop"},
+        "modelScale": [0.98, 1.0, 1.08],
+        "physics": {"frequencyScale": 1.0, "dampingScale": 1.0, "contactRadiusScale": 1.05},
+        "fabricColor": "#a13c59",
     },
 ]
 
