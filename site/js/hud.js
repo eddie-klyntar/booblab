@@ -12,6 +12,7 @@ const SLOW_FPS = 20, CRAWL_FPS = 8, SLOW_SECONDS = 3, SETTLE_MS = 3000, RELOAD_A
 const DEBUG = location.search.includes("debug");
 
 const hint = document.getElementById("hint"), fps = document.getElementById("fps");
+const fpsValue = document.getElementById("fps-value");
 const card = document.getElementById("card"), loading = document.getElementById("loading");
 document.getElementById("update").hidden = !CHRISTMAS;
 let frames = 0, seenEvents = 0, judgeFrom = Infinity, slowFor = 0, lost = 0;
@@ -92,7 +93,8 @@ if (gl.isContextLost()) {
 setInterval(() => {
   const rate = sensor.good - seenEvents, felt = sensor.felt, shown = frames;
   seenEvents = sensor.good;
-  fps.textContent = `${shown} fps`;
+  if (fpsValue) fpsValue.textContent = String(shown);
+  else fps.textContent = `${shown} fps`;
   if (document.visibilityState === "visible") {
     const drawn = renderer.info.render, canvas = renderer.domElement, memory = renderer.info.memory;
     recordPerformanceSample({ fps: shown, drawCalls: drawn.calls, triangles: drawn.triangles,
