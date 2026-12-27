@@ -98,9 +98,9 @@ class ReleaseBaselineTests(unittest.TestCase):
     def test_alpha34_handoff_is_documented_without_marking_it_complete(self):
         handoff = (ROOT / "docs" / "PRE_ALPHA34_BASELINE.md").read_text(encoding="utf-8")
         self.assertIn("Alpha 34", handoff)
-        self.assertIn("Workspace Profiles", handoff)
-        self.assertIn("Toolbar Customization", handoff)
-        self.assertIn("Recovery Management", handoff)
+        self.assertIn("Studio workflows", handoff)
+        self.assertIn("presets", handoff.lower())
+        self.assertIn("release preparation", handoff.lower())
         self.assertIn("feature freeze", handoff.lower())
         self.assertIn("not started", handoff.lower())
 
