@@ -1,6 +1,6 @@
 // The chips, the hint line and the loading bar: frame counter, zoom and full screen buttons, privacy card,
 // ?debug sensor readout.
-import { sensor } from "./input.js?v=6";
+import { sensor } from "./input.js?v=7";
 import { recordContextLoss, recordPerformanceSample, recordZoomAdjustment } from "./stats.js?v=1";
 import { CHRISTMAS, LITE, OFF, lowerQuality, quality, qualityPinned, renderer, zoomBy } from "./stage.js?v=7";
 
