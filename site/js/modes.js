@@ -5,7 +5,7 @@ import { enableHeat, heat, heatScale, updateHeat } from "./heat.js?v=3";
 import { film, warmth } from "./imaging.js?v=2";
 import { noiseMap, surface } from "./look.js?v=18";
 import { springs } from "./physics.js?v=7";
-import { fragmentShader, vertexShader } from "./shaders.js?v=11";
+import { diagnosticFragmentShader, diagnosticVertexShader, fragmentShader, vertexShader } from "./shaders.js?v=12";
 import { fade, thermalCamera } from "./stage.js?v=7";
 import { recordModeChange } from "./stats.js?v=1";
 import { strainGeometry } from "./strain.js";
@@ -75,6 +75,8 @@ const MODE_INFO = {
   CARBON: ["Effects", "Dark woven carbon-fibre pattern."],
 };
 let currentMode = MODE.STUDIO;
+let legacyShaderFailed = false;
+let diagnosticShaderFailed = false;
 function renderModeSelector() {
   if (!modeList) return;
   modeList.replaceChildren();
@@ -93,6 +95,8 @@ function renderModeSelector() {
       option.type = "button";
       option.className = "mode-option";
       option.setAttribute("aria-pressed", String(index === currentMode));
+      option.disabled = index > 0 && (index >= 17 ? diagnosticShaderFailed : legacyShaderFailed);
+      if (option.disabled) option.title = "This shader family failed to compile on the current graphics device.";
       option.setAttribute("aria-label", `${name}. ${description}`);
       const swatch = document.createElement("span");
       swatch.className = "mode-swatch";
@@ -135,9 +139,11 @@ const uniforms = {
   uMap: { value: null }, uNoise: { value: null },
 };
 
-function filter({ fabric, cup, lift }) {
+function filter({ fabric, cup, lift }, diagnostic = false) {
   return new THREE.ShaderMaterial({
-    vertexShader, fragmentShader, defines: BASE_DEFINES, toneMapped: false,
+    vertexShader: diagnostic ? diagnosticVertexShader : vertexShader,
+    fragmentShader: diagnostic ? diagnosticFragmentShader : fragmentShader,
+    defines: diagnostic ? {} : BASE_DEFINES, toneMapped: false,
     transparent: false, opacity: 1, depthWrite: true, depthTest: true, blending: THREE.NormalBlending,
     uniforms: { ...uniforms, uCloth: { value: fabric }, uCup: { value: cup }, uLift: { value: lift } },
   });
@@ -148,6 +154,8 @@ function clearParts() {
     part.mesh.geometry = part.geometry;
     part.mesh.material = part.studio;
     part.mesh.castShadow = part.mesh.receiveShadow = true;
+    part.filter?.dispose();
+    part.diagnostic?.dispose();
   }
   parts.length = 0;
 }
@@ -170,8 +178,18 @@ export function enableLooks(model) {
 }
 
 function show(mode) {
+  const requestedMode = THREE.MathUtils.clamp(Math.round(mode), 0, LOOKS.length - 1);
+  if ((requestedMode >= 17 && diagnosticShaderFailed) ||
+      (requestedMode > 0 && requestedMode < 17 && legacyShaderFailed)) {
+    const hint = document.getElementById("hint");
+    if (hint) {
+      hint.textContent = "That shader family failed to compile on this graphics device. Studio remains available; see the browser console for the compiler log.";
+      hint.style.opacity = 1;
+    }
+    return;
+  }
   const previousMode = currentMode;
-  currentMode = THREE.MathUtils.clamp(Math.round(mode), 0, LOOKS.length - 1);
+  currentMode = requestedMode;
   mode = currentMode;
   const [, name, glow] = LOOKS[mode];
   if (previousMode !== currentMode) recordModeChange(name);
@@ -197,7 +215,9 @@ function show(mode) {
     if (mode === MODE.MESH) mesh.geometry = part.triangles ??= geometry.toNonIndexed();
     else if (mode === MODE.STRESS) mesh.geometry = part.strain ??= strainGeometry(geometry);
     else mesh.geometry = geometry;
-    mesh.material = studio ? part.studio : (part.filter ??= filter(part.surface));
+    mesh.material = studio ? part.studio : mode >= 17
+      ? (part.diagnostic ??= filter(part.surface, true))
+      : (part.filter ??= filter(part.surface));
     mesh.castShadow = mesh.receiveShadow = studio;
   }
   document.body.style.setProperty("--glow", glow);
@@ -208,35 +228,49 @@ function show(mode) {
   renderModeSelector();
 }
 
-// If a device driver rejects the custom visual shader, immediately restore the authored
-// materials rather than leaving a blank stage until another model/18+ reload.
+// A shader compile failure is isolated to its shader family. Recovery runs after the
+// current renderer call, releases the failed cached program, and keeps the model visible.
 document.addEventListener("booblab:mode-shader-error", () => {
   if (currentMode === MODE.STUDIO) return;
-  console.error("[BoobLab] Visual shader failed; restoring the original Studio materials.");
-  for (const part of parts) {
-    part.mesh.geometry = part.geometry;
-    part.mesh.material = part.studio;
-    part.mesh.castShadow = part.mesh.receiveShadow = true;
-  }
-  currentMode = MODE.STUDIO;
-  uniforms.uMode.value = MODE.STUDIO;
-  uniforms.uFlash.value = 0;
-  uniforms.uMotion.value = 0;
-  uniforms.uSpeed.value.set(0, 0);
-  ornaments.visible = true;
-  thermalCamera(false);
-  enableHeat(false, false);
-  document.body.style.removeProperty("--glow");
-  document.body.classList.remove("filtered");
-  button.querySelector("span").textContent = "Studio";
-  button.title = `Choose a visual mode · ${LOOKS.length} available · Current: Studio`;
-  button.setAttribute("aria-label", "Open visual mode library. Current mode: Studio");
-  const hint = document.getElementById("hint");
-  if (hint) {
-    hint.textContent = "That visual shader is unsupported by this graphics driver. Studio materials have been restored.";
-    hint.style.opacity = 1;
-  }
-  renderModeSelector();
+  const failedMode = currentMode;
+  const diagnostic = failedMode >= 17;
+  if (diagnostic) diagnosticShaderFailed = true;
+  else legacyShaderFailed = true;
+
+  queueMicrotask(() => {
+    for (const part of parts) {
+      part.mesh.geometry = part.geometry;
+      part.mesh.material = part.studio;
+      part.mesh.castShadow = part.mesh.receiveShadow = true;
+      if (diagnostic) {
+        part.diagnostic?.dispose();
+        part.diagnostic = null;
+      } else {
+        part.filter?.dispose();
+        part.filter = null;
+      }
+    }
+    currentMode = MODE.STUDIO;
+    uniforms.uMode.value = MODE.STUDIO;
+    uniforms.uFlash.value = 0;
+    uniforms.uMotion.value = 0;
+    uniforms.uSpeed.value.set(0, 0);
+    ornaments.visible = true;
+    thermalCamera(false);
+    enableHeat(false, false);
+    document.body.style.removeProperty("--glow");
+    document.body.classList.remove("filtered");
+    button.querySelector("span").textContent = "Studio";
+    button.title = `Choose a visual mode · ${LOOKS.length} available · Current: Studio`;
+    button.setAttribute("aria-label", "Open visual mode library. Current mode: Studio");
+    const hint = document.getElementById("hint");
+    if (hint) {
+      const family = diagnostic ? "Alpha 31 diagnostic modes" : "original visual modes";
+      hint.textContent = `${LOOKS[failedMode][1]} failed to compile (${family}). The failed shader cache was cleared and the original Studio materials were restored. See the browser console for the GLSL compiler log.`;
+      hint.style.opacity = 1;
+    }
+    renderModeSelector();
+  });
 });
 
 export function getActiveMode() {
