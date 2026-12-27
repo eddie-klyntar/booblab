@@ -282,7 +282,39 @@
   :fullscreen #full, #rotate { display: none; }
   :fullscreen #rotate:not([hidden]) { display: inline-block; }
 
-  #age-gate { position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;
+  #stats-card { box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:1rem;
+    border:0;overflow-y:auto;background:#18091259;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px); }
+  #stats-card[open] { display:flex; } #stats-card::backdrop { background:none; }
+  #stats-sheet { box-sizing:border-box;width:100%;max-width:68rem;max-height:94dvh;overflow-y:auto;margin:auto;
+    padding:1.15rem 1.35rem;border:1px solid #ffffff2e;border-radius:1.2rem;background:#24141fee;
+    color:#e6dcea;font:.84rem/1.48 system-ui,sans-serif; }
+  #stats-header { display:flex;align-items:center;justify-content:space-between;gap:1rem; }
+  #stats-header h1 { margin:0;font-size:1.2rem;font-weight:700; }
+  #stats-status { margin:.5rem 0 .9rem;padding:.45rem .6rem;border:1px solid #ffffff20;border-radius:.55rem;background:#ffffff08;color:#bfc9c3;font-size:.72rem; }
+  #stats-sheet h2 { margin:1.2rem 0 .55rem;color:#d9c8d7;font-size:.74rem;letter-spacing:.09em;text-transform:uppercase; }
+  #stats-sheet p { color:#b9aec6; }
+  .stats-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.5rem; }
+  .stats-metric { min-width:0;padding:.7rem .75rem;border:1px solid #ffffff1c;border-radius:.7rem;background:#ffffff08; }
+  .stats-metric span { display:block;color:#b9aec6;font-size:.69rem;letter-spacing:.015em; }
+  .stats-metric strong { display:block;margin-top:.18rem;color:#f3dce8;font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+  .stats-metric small { display:block;margin-top:.15rem;color:#928596;font-size:.62rem; }
+  .stats-chart-wrap { margin:.55rem 0;padding:.45rem .6rem;border:1px solid #ffffff1c;border-radius:.75rem;background:#ffffff06; }
+  .stats-chart-wrap canvas { display:block;width:100%;height:150px; }
+  #stats-usage { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem; }
+  .stats-usage { min-width:0;padding:.7rem;border:1px solid #ffffff1c;border-radius:.7rem;background:#ffffff06; }
+  .stats-usage h3 { margin:0 0 .45rem;color:#d9c8d7;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase; }
+  .stats-usage div { display:flex;justify-content:space-between;gap:.7rem;padding:.22rem 0;border-top:1px solid #ffffff10;color:#c9bdca;font-size:.72rem; }
+  .stats-usage b { color:#f1d6e3;font-variant-numeric:tabular-nums; } .stats-usage p { margin:.2rem 0;font-size:.72rem; }
+  #stats-history-list { display:grid;gap:.4rem;max-height:19rem;overflow-y:auto; }
+  .stats-history-row { display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.55rem .65rem;border:1px solid #ffffff19;border-radius:.65rem;background:#ffffff06; }
+  .stats-history-row strong { display:block;color:#e9dbe7;font-size:.72rem;font-weight:650; }
+  .stats-history-row em { margin-left:.25rem;color:#e7aeca;font-size:.62rem;font-style:normal; }
+  .stats-history-row small { display:block;margin-top:.15rem;color:#a99bad;font-size:.65rem; }
+  .stats-actions { display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.45rem;margin:.65rem 0; }
+  .stats-actions .chip { font-size:.72rem; } #stats-close { flex:none; }
+  @media(max-width:36rem) { #stats-sheet { padding:.95rem; } #stats-usage { grid-template-columns:1fr; } .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats-history-row { align-items:flex-start; } }
+
+  #age-gate {  #age-gate { position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;
     padding:1.25rem;background:#0d0a11f5;color:#f6edf5;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px); }
   #age-gate[hidden] { display:none !important; }
   #age-gate-card { box-sizing:border-box;width:min(100%,36rem);padding:clamp(1.25rem,4vw,2rem);
@@ -331,9 +363,10 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three/build/three.module.js",
                "three/addons/": "./vendor/three/examples/jsm/",
-               "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=3",
-               "./js/input.js": "./js/input.js?v=5", "./js/look.js": "./js/look.js?v=17",
-               "./js/physics.js": "./js/physics.js?v=6", "./js/stage.js": "./js/stage.js?v=6", "./js/models.js": "./js/models.js?v=6", "./js/wardrobe.js": "./js/wardrobe.js?v=11", "./js/themes.js": "./js/themes.js?v=3" } }
+               "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=4",
+               "./js/input.js": "./js/input.js?v=6", "./js/look.js": "./js/look.js?v=17",
+               "./js/physics.js": "./js/physics.js?v=7", "./js/stage.js": "./js/stage.js?v=6", "./js/models.js": "./js/models.js?v=6", "./js/wardrobe.js": "./js/wardrobe.js?v=11", "./js/themes.js": "./js/themes.js?v=3",
+               "./js/stats.js": "./js/stats.js?v=1" } }
 </script>
 </head>
 <body>
@@ -371,7 +404,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.29</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.30</span>
   <nav id="toolbar" aria-label="Main controls">
     <span id="presentation-mode" class="chip" aria-label="Current presentation mode">Standard Mode</span>
     <button id="adult-details" class="chip" type="button" aria-pressed="false" disabled title="Optional adult detail meshes; Off by default">18+ Details: Off</button>
@@ -379,6 +412,7 @@
     <button id="look" class="chip" disabled><span aria-live="polite">Studio</span></button>
     <button id="wardrobe-open" class="chip">Wardrobe</button>
     <button id="themes-open" class="chip">Themes</button>
+    <button id="stats-open" class="chip" type="button">Stats</button>
   </nav>
 </header>
 <div id="update" hidden>Christmas Update!</div>
@@ -416,7 +450,7 @@
 <p>An interactive 3D soft-body physics playground with fictional adult models, configurable wardrobe, materials, environments and proportions.</p>
 <p>BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original attribution is preserved in this repository.</p>
 <h2>Privacy</h2>
-<p>No accounts, cookies or ads. Saved looks are stored locally in your browser and can be deleted in Wardrobe Studio.</p>
+<p>No accounts, cookies or ads. Saved looks, simulator preferences, Statistics and session history are stored locally in this browser. Statistics are never uploaded and can be exported or deleted from the Stats panel.</p>
 <p>Age acknowledgement: stored locally on this device. <button id="reset-age-ack" class="chip" type="button">Reset 18+ acknowledgement</button></p>
 <p class="shared">Motion and touch stay on your device. The page sends only counts (your boinks, how many by finger
 or hard, and your jiggles), with no ID, and keeps one connection open for the live totals.</p>
@@ -427,12 +461,11 @@ IP address in order to deliver it (<a href="https://www.cloudflare.com/privacypo
 rel="noopener noreferrer">Cloudflare privacy policy</a>).</p>
 <p class="shared">The server keeps no visitor logs. Against counter spam it holds a scrambled form of your IP address
 in memory while the page is open and a minute or two after, never on disk.</p>
-<p class="local">This copy runs without the shared counters. Motion, touch and counts stay in this tab. Reloading
-the page resets both counters.</p>
+<p class="local">This copy runs without the shared counters. The visible Boinks and Jiggles counters are local to this tab. Statistics and saved session history are stored separately on this device and survive hard refreshes when browser storage is available.</p>
 <p class="local">Every file comes from where this page is served.</p>
 <p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
 <p><a href="audio/credits.html" target="_blank" rel="noopener noreferrer">Audio credits &amp; third-party licences</a></p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.21</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · 0.2.0-alpha.30</span><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -581,7 +614,25 @@ the page resets both counters.</p>
     <div id="themes-close-row"><button id="themes-close" class="chip">Done</button></div>
   </div>
 </dialog>
+<dialog id="stats-card">
+  <div id="stats-sheet" tabindex="-1">
+    <div id="stats-header"><div><h1>Statistics &amp; Simulation Analytics</h1><p style="margin:.15rem 0 0;color:#b9aec6;font-size:.72rem">Local session telemetry · no cloud uploads</p></div><button id="stats-close" class="chip" type="button">Done</button></div>
+    <p id="stats-status" role="status" aria-live="polite">Loading locally saved analytics…</p>
+    <h2>Current session</h2><div id="stats-session-metrics" class="stats-grid"></div>
+    <h2>Motion activity · last 60 minutes</h2><div class="stats-chart-wrap"><canvas id="stats-activity-chart" role="img" aria-label="Minute-by-minute drag, boink and jiggle activity"></canvas></div>
+    <h2>Performance history · last 60 minutes</h2><div class="stats-chart-wrap"><canvas id="stats-performance-chart" role="img" aria-label="Minute-by-minute average frames per second"></canvas></div>
+    <h2>Renderer &amp; performance diagnostics</h2><div id="stats-performance-metrics" class="stats-grid"></div>
+    <h2>Interaction &amp; physics diagnostics</h2><div id="stats-activity-metrics" class="stats-grid"></div>
+    <h2>Usage breakdown</h2><div id="stats-usage"></div>
+    <h2>Lifetime totals</h2><div id="stats-lifetime-metrics" class="stats-grid"></div>
+    <h2>Session history · last 60 saved sessions</h2><p>Sessions resume in the same browser tab after a hard refresh or deployment update. Closed or inactive tabs remain in history.</p>
+    <div id="stats-history-list"></div>
+    <div class="stats-actions"><button id="stats-export-json" class="chip" type="button">Export JSON</button><button id="stats-export-csv" class="chip" type="button">Export CSV</button><button id="stats-reset-session" class="chip" type="button">Start new session</button><button id="stats-clear-history" class="chip" type="button">Clear history</button><button id="stats-clear-all" class="chip" type="button">Delete all analytics</button></div>
+    <p style="margin:.6rem 0 0;color:#98899b;font-size:.68rem">Metrics are diagnostic estimates from this simulator, not calibrated physical measurements. Data stays in this browser’s local storage; if persistent storage is blocked, the panel will report tab-only or memory-only storage.</p>
+  </div>
+</dialog>
 <script>
+  // A phone or tablet shows no console.<script>
   // A phone or tablet shows no console. If one of the page's own files fails before the figure is there, the
   // reason goes in the hint line. A file from elsewhere that a blocker stops is not the page failing.
   addEventListener("error", (event) => {
@@ -594,6 +645,6 @@ the page resets both counters.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=25"></script>
+<script type="module" src="js/age-gate.js?v=26"></script>
 </body>
 </html>
