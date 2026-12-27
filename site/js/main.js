@@ -352,7 +352,13 @@ async function start() {
   hint.textContent = "Preparing " + first.name + " model…";
   hint.style.opacity = 1;
   const loaded = await switchModel(first);
-  if (!loaded) throw new Error(`The default model could not be loaded: ${first.asset}`);
+  if (!loaded) {
+    if (!hint.textContent || hint.textContent === "Shake the phone, or drag") {
+      hint.textContent = "The default model could not be loaded: " + first.asset;
+    }
+    hint.style.opacity = 1;
+    return;
+  }
   gallery.setSelectedModel(first.id);
   gallery.setSelectedAppearance(currentAppearance.id);
 }
