@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { ornaments, swingBell } from "./christmas.js";
 import { studioMap } from "./finishes.js";
-import { enableHeat, heat, heatScale, updateHeat } from "./heat.js?v=2";
+import { enableHeat, heat, heatScale, updateHeat } from "./heat.js?v=3";
 import { film, warmth } from "./imaging.js?v=2";
-import { noiseMap, surface } from "./look.js?v=17";
+import { noiseMap, surface } from "./look.js?v=18";
 import { springs } from "./physics.js?v=7";
 import { fragmentShader, vertexShader } from "./shaders.js?v=10";
 import { fade, thermalCamera } from "./stage.js?v=7";
