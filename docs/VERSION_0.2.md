@@ -1,6 +1,17 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.33 — Regression Protection and Model/Wardrobe Compatibility
+**Current preview:** 0.2.0-alpha.34 — Studio Workflows and Release Preparation
+
+## Implemented in alpha.34
+
+- Completes saved-look management with create, load, update, rename, duplicate, delete, JSON export and import.
+- Adds a versioned interchange format while retaining compatibility with the original local-storage array format and preserving the existing storage key.
+- Rejects malformed or unsupported imports, bounds the library to 40 looks, and reports whether browser storage is device-, tab- or memory-only.
+- Makes restore failure explicit so the Studio stays open instead of closing after an unsuccessful model load.
+- Adds runtime tests for saved-look data contracts and a reproducible static-site release package.
+- Adds release checks for import-map targets, all eight model assets, documentation/version alignment and ZIP integrity.
+- Adds a GitHub Actions release-candidate web-bundle artifact; no automatic public release or deployment occurs.
+- Records the target-device WebGL/browser matrix and outstanding owner confirmation for project-supplied voice-clip rights.
 
 ## Implemented in alpha.33
 

@@ -1,7 +1,7 @@
 # BoobLab
 
-**Current development baseline:** 0.2.0-alpha.33  
-**Next planned update:** Alpha 34 — final Studio workflows, presets, recovery and release preparation.
+**Current development baseline:** 0.2.0-alpha.34  
+**Release status:** Alpha 34 implementation candidate — manual device/WebGL and rights sign-off remain before stable public release.
 
 
 An interactive, browser-based 3D soft-body physics simulator featuring a multi-model library of fictional adult forms.
@@ -24,7 +24,17 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Twenty-five complexion/undertone presets plus a custom skin-colour picker, independent of geometry
 
 
-## Alpha 33 — Regression and model/wardrobe compatibility
+## Version 0.2.0-alpha.34 — Studio Workflows and Release Preparation
+
+- Completes the saved-look lifecycle: create, load, update, rename, duplicate and delete.
+- Adds versioned JSON import/export for backup and transfer, with support for legacy saved-look arrays.
+- Keeps existing saved-look storage compatible and reports local-device, tab-only or memory-only retention when browser storage is restricted.
+- Makes failed restores visible and keeps the Studio panel open rather than treating a failed model load as a successful restore.
+- Adds runtime contracts for saved-look handling and a reproducible static web package with import-map, model-asset, version and ZIP-integrity checks.
+- GitHub Actions attaches a versioned web ZIP as a workflow artifact; it does not publish or deploy the app automatically.
+- Records the final manual browser/WebGL matrix and outstanding voice-clip rights confirmation in docs/ALPHA34_RELEASE_CHECKLIST.md.
+
+## Version 0.2.0-alpha.33 — Regression and model/wardrobe compatibility
 
 The regression suite checks catalogue parity with the Blender preset source, all sixteen standard and 18+ GLB assets, the five-bone rig and skinned mesh attributes, adult-variant accessory topology, the eight model entries, eighteen live shape profiles, and the wardrobe's bra/fabric/clothing/colour catalogues.
 
@@ -46,6 +56,14 @@ py -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
 Open http://127.0.0.1:8000/.
+
+Create the validated static web release ZIP with:
+
+```powershell
+py tools/package_release.py
+```
+
+The versioned ZIP is written to dist/ and can be used as the static-site deployment payload.
 
 For device-motion testing over a trusted local network, use the HTTPS helper:
 
@@ -360,4 +378,4 @@ Original project: https://github.com/SlimeCodex/Booboink
 
 ## Development status
 
-BoobLab 0.2.0-alpha.18 keeps skin opaque even with RGBA source vertex colours, confines themed scenery to background margins, locks camera and portrait lighting across themes, and makes optional voice cues clearly audible over a reduced Foley bed. The app retains the local 18+ self-attestation and asset-rights acknowledgement, with Standard Mode and optional details Off by default. Alpha.11 bundles curated Foley and separately gated optional 18+ voice audio; Alpha.12 adds an activity-linked voice release; Alpha.13 upgrades the runtime soft-body solver to a fixed-step, mass-aware system with stable unilateral contact and bounded constraints. Alpha.6 adds an 18+-only No Bra wardrobe option and eight additional visual shader modes. Alpha.7 adds ten live shape profiles, seventeen complexion presets plus custom skin colour, and expanded proportional controls. The gate is not formal age verification. Optional surface variants are generated from a user-authored Blender sculpt and transferred onto the four original body meshes while preserving garment meshes and materials. Browser interaction and distribution-specific compliance still require review before a stable public release.
+BoobLab 0.2.0-alpha.34 is the final planned feature update and remains an alpha release candidate. The Studio saved-look lifecycle now supports editing and portable JSON backup/restore, and CI can generate a checked static web bundle. The original Booboink and bundled Three.js licence notices remain in the distribution. Before a stable public release, the target-device browser/WebGL matrix must be completed, the project owner must confirm rights for all listed project-supplied voice clips, and age-assurance, privacy and distribution requirements must be reviewed for each intended platform and jurisdiction. The age gate is user self-attestation, not formal age or identity verification. Standard Mode remains the default and optional details remain Off by default.
