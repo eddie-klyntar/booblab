@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "version": "0.2.0-alpha.28",
-  "note": "Eight rigged GLB model assets: Classic, Petite, Fuller, Wide-set, Narrow Frame, Broad Frame, Deep Frame and Tall Frame. Eighteen selectable live shape profiles and seven runtime proportion controls add further combinations. Twenty-five complexion presets plus custom colour are independent of geometry.",
+  "version": "0.2.0-alpha.29",
+  "note": "Eight rigged GLB model assets: Classic, Petite, Fuller, Wide-set, Narrow Frame, Broad Frame, Deep Frame and Tall Frame. Eighteen selectable live shape profiles and seven runtime proportion controls add further combinations. Twenty-five complexion presets plus custom colour are independent of geometry. Deep Frame uses local Z depth; Tall Frame uses local Y height.",
   "models": [
     {
       "id": "classic",
@@ -154,7 +154,7 @@
     {
       "id": "deep-frame",
       "name": "Deep Frame",
-      "description": "A deeper torso frame with a fuller front-to-back silhouette.",
+      "description": "A deeper upper-torso frame with a fuller front-to-back silhouette.",
       "detail": "Deep frame · rounded profile",
       "asset": "models/deep-frame.glb",
       "adultAsset": "models/deep-frame-18plus.glb",
@@ -169,8 +169,8 @@
       },
       "modelScale": [
         1,
-        1.1,
-        1
+        1,
+        1.1
       ],
       "physics": {
         "frequencyScale": 0.98,
@@ -197,8 +197,8 @@
       },
       "modelScale": [
         0.98,
-        1,
-        1.08
+        1.08,
+        1
       ],
       "physics": {
         "frequencyScale": 1,
