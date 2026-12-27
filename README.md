@@ -1,5 +1,9 @@
 # BoobLab
 
+**Current development baseline:** 0.2.0-alpha.33  
+**Next planned update:** Alpha 34 — final Studio workflows, presets, recovery and release preparation.
+
+
 An interactive, browser-based 3D soft-body physics simulator featuring a multi-model library of fictional adult forms.
 
 BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original source attribution and required license notices are retained.
@@ -75,9 +79,28 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
+## Version 0.2.0-alpha.33 — Regression Protection and Model/Wardrobe Compatibility
+
+- Validates the eight-model/25-appearance catalogue against its schema, unique IDs, asset paths, Blender geometry families, finite physics profiles and complexion data before the gallery starts.
+- Normalizes restored geometry and wardrobe snapshots so legacy or malformed saved values fall back to safe supported settings.
+- Keeps the adult-only No Bra style gated to 18+ Details and the Bras category.
+- Adds automated checks for all sixteen standard/adult GLB assets, their five-bone rig, skinned mesh attributes, accessor bounds and paired wardrobe topology.
+- Adds parity checks between the shipped model/appearance catalogue and the Blender preset source, plus coverage for all eighteen shape profiles and wardrobe catalogues.
+- Adds GitHub Actions regression CI for Python asset/contracts tests, Node runtime-normalization tests and JavaScript module syntax checks.
+- Fixes the Embroidery texture-pattern identifier so the intended procedural embroidery maps are actually selected.
+
+## Version 0.2.0-alpha.32 — Material, Skin, Lighting and Environment Fidelity
+
+- Applies each theme's authored key, fill, rim and hemisphere lighting profiles to the actual stage and uses its environment intensity.
+- Adds restrained theme-accent response to fill/rim lights while keeping a neutral key-light anchor for skin-tone consistency.
+- Refines procedural skin undertones, roughness variation, specular response and pore-scale height detail.
+- Gives fabric materials IOR/specular response based on their roughness, sheen and metalness.
+- Corrects sRGB and mip-filter handling for the procedural Studio reflection map.
+- Aligns Christmas accessory and snow effects with the shared active input, physics, skin-material and Stage modules.
+
 ## Version 0.2.0-alpha.31 — BoobLab Signature & Experience
 
-- Introduces BoobLab Signature as the default interface: a compact floating liquid-glass control dock, small status chips and restrained panel transitions keep the model as the visual focus.
+- Introduces BoobLab Signature as the default interface: a dedicated left-side Workspace rail, separated status and instrument trays, compact right-edge utilities, and responsive mobile navigation establish a distinct studio control-deck layout. Persistent HUD elements stay translucent and defer to the model and active workspace.
 - Preserves the previous toolbar as a selectable Classic interface. The layout preference is saved locally under a stable version-independent key and survives reloads and app updates.
 - Keeps the existing controls and application systems shared by both layouts; switching layouts does not duplicate the scene, model, physics, wardrobe, themes or statistics state.
 - Expands Studio visual modes from 17 to 25 with Clay, Surface Normals, Depth Map, Curvature, Silhouette, Motion Field, Contours and Cinematic shader-backed modes.
