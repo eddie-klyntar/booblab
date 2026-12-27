@@ -8,7 +8,7 @@ BoobLab's optional adult-detail variants use a user-authored sculpt integrated i
 2. The user authors surface changes on that duplicate while preserving vertex count and order.
 3. The builder reads the vertex displacement between the original and authored body.
 4. Sculpt deltas are converted from Blender's Z-up coordinates to glTF's Y-up coordinate system before transfer.
-5. The builder patches body POSITION and NORMAL data in the four GLBs, then regenerates the body's COLOR_0 mask using natural body-fold occlusion only.
+5. The builder patches body POSITION and NORMAL data in all eight GLBs, then regenerates the body's COLOR_0 mask using natural body-fold occlusion only.
 6. Bikini-contact shading is deliberately omitted from 18+ COLOR_0, so hiding the separate bra meshes does not leave cup-shaped outlines on the skin.
 7. Garment meshes, fabric materials, rig, skin weights, nodes and all non-body mesh data remain unchanged.
 
@@ -20,7 +20,7 @@ From the repository checkout, run:
 
     powershell -ExecutionPolicy Bypass -File .\model\tools\build_18plus_variants.ps1
 
-The helper reuses \`model/work/18plus_surface_work.blend\`, builds all four variants, commits only the generated GLBs, and pushes to \`origin/main\`.
+The helper reuses \`model/work/18plus_surface_work.blend\`, builds all eight variants, commits only the generated GLBs, and pushes to \`origin/main\`.
 
 The authoring \`.blend\` file stays local and is ignored by Git. The helper requires Blender, Git credentials and permission to push to the repository.
 

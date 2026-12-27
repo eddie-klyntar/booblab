@@ -25,6 +25,10 @@ This generates:
 - site/models/petite.glb
 - site/models/fuller.glb
 - site/models/wide.glb
+- site/models/narrow-frame.glb
+- site/models/broad-frame.glb
+- site/models/deep-frame.glb
+- site/models/tall-frame.glb
 - site/data/models.json
 - Editable Blender scenes under out/models/
 
@@ -48,4 +52,4 @@ Add an entry to PRESETS in model/booblab/presets.py. Geometry values are dimensi
 - fullness: vertical and central-volume shaping factor.
 - shape: one of teardrop, compact, round, or wide.
 
-The same preset also declares its runtime physics profile, fabric colour, and GLB destination. Rebuild all presets after changing shared geometry code so the model manifest and model files remain in sync.
+The same preset also declares its runtime physics profile, fabric colour, GLB destination and optional three-axis `modelScale` applied to the rig root. The Alpha 28 frame variants use this root transform so the skinned body, garments and rig stay aligned. Rebuild all presets after changing shared geometry code so the model manifest and model files remain in sync.

@@ -1,6 +1,15 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.27 — Clothing Scope Reset
+**Current preview:** 0.2.0-alpha.28 — Model Library Expansion
+
+## Implemented in alpha.28
+
+- Expands the model gallery from four to eight distinct rigged GLB frame variants: Classic, Petite, Fuller, Wide-set, Narrow Frame, Broad Frame, Deep Frame and Tall Frame.
+- Adds four matching optional 18+ variants; the authored surface transfer workflow now supports all eight model IDs.
+- Adds reproducible `modelScale` metadata to the generator presets and applies it to the rig root when Blender exports each model.
+- Expands the live shape profile library from ten to eighteen options.
+- Expands the complexion and undertone palette from seventeen to twenty-five presets, retaining custom colour and keeping appearance independent of geometry.
+- Keeps model labels descriptive of frame geometry; the cropped upper-torso assets do not support meaningful ethnicity classification.
 
 ## Implemented in alpha.27
 
@@ -15,7 +24,7 @@
 
 Alpha 24 temporarily expanded Clothing to fifteen torso-only options. Alpha 27 removes twelve of those options after visual testing showed that the procedural styles were not working convincingly on the available model geometry.
 
-## Implemented in alpha.23## Implemented in alpha.23
+## Implemented in alpha.23
 
 - Refines the existing eighteen textile presets without adding new choices, models or external assets.
 - Adds separate material profiles for roughness, sheen, sheen roughness, metalness, clearcoat, bump strength and texture scale.

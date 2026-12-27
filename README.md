@@ -7,8 +7,8 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 ## Current baseline
 
 - Three.js 0.170.0 renderer and bundled modules
-- Four distinct, rig-compatible GLB model assets: Classic, Petite, Fuller, and Wide-set
-- Ten selectable live rig-level shape profiles layered over the selected model asset
+- Eight distinct, rig-compatible GLB model assets: Classic, Petite, Fuller, Wide-set, Narrow Frame, Broad Frame, Deep Frame, and Tall Frame
+- Eighteen selectable live rig-level shape profiles layered over the selected model asset
 - Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
@@ -16,7 +16,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Wardrobe Studio with 17 bra profiles plus a separate Clothing category that generates skinned sports-bra, crop-top and tank-top coverage meshes at runtime; 18 fabric finishes and persistent saved-look settings; the Clothing catalogue is intentionally limited to these three original styles
 - Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
 - Runtime controls for additional geometry adjustments
-- Seventeen complexion/undertone presets plus a custom skin-colour picker, independent of geometry
+- Twenty-five complexion/undertone presets plus a custom skin-colour picker, independent of geometry
 
 ## Run locally
 
@@ -59,6 +59,15 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
+
+## Version 0.2.0-alpha.28 — Model Library Expansion
+
+- Expands the selectable rigged GLB library from four to eight models with Narrow Frame, Broad Frame, Deep Frame and Tall Frame variants.
+- Adds four matching optional 18+ GLB variants and extends the model-surface build helper to cover all eight assets.
+- Adds `modelScale` to the canonical Blender presets and applies it to the rig root, so frame variants are reproducible by the model builder.
+- Expands the live rig-level shape profile collection from ten to eighteen options while retaining the seven fine-tuning controls.
+- Expands the complexion/undertone palette from seventeen to twenty-five presets; custom colour remains available and complexion remains independent of geometry.
+- Keeps frame names descriptive and anatomy-based. The cropped torso assets do not contain faces or full-body features, so the catalogue does not assign ethnicity labels to them.
 
 ## Version 0.2.0-alpha.27 — Clothing Scope Reset
 
