@@ -28,6 +28,8 @@ This generates:
 - site/models/narrow-frame.glb
 - site/models/broad-frame.glb
 - site/models/deep-frame.glb
+Local frame-axis convention: local **X** is lateral width, **Y** is vertical height and **Z** is forward depth. `Deep Frame` scales Z; `Tall Frame` scales Y. The transform is applied to the rig root so body, cups, straps, bands and skeleton remain aligned.
+
 - site/models/tall-frame.glb
 - site/data/models.json
 - Editable Blender scenes under out/models/
