@@ -39,7 +39,7 @@ Alpha 33 is the penultimate planned update. It protects the accepted Alpha 31/32
 
 `/.github/workflows/model-wardrobe-regression.yml` runs the Python contracts/GLB suite, Node runtime-normalization tests and syntax validation for all `site/js` modules on relevant pushes and pull requests to `main`. The checkout enables Git LFS in case model assets are stored as LFS objects in a future repository version.
 
-## Manual validation before merge
+## Manual validation matrix
 
 1. Load and switch through all eight standard models.
 2. Switch 18+ Details on/off for all eight adult variants; confirm the rig and garments remain aligned.
@@ -56,4 +56,4 @@ Alpha 33 is the penultimate planned update. It protects the accepted Alpha 31/32
 - No changes to the soft-body physics equations or model geometry.
 - No new models, wardrobe types, fabrics, UI layouts or visual modes.
 - No migration of existing saved-look storage keys; unsupported legacy values are normalized at restore time.
-- No merge to `main` until the regression workflow and local browser test matrix pass.
+- The regression workflow passed before Alpha 33 was merged. The manual browser matrix remains part of final release validation and is recorded in `docs/PRE_ALPHA34_BASELINE.md`.

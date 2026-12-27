@@ -1,20 +1,37 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.31 — BoobLab Signature & Experience
+**Current preview:** 0.2.0-alpha.33 — Regression Protection and Model/Wardrobe Compatibility
+
+## Implemented in alpha.33
+
+- Validates the eight-model/25-appearance catalogue before application startup, including schema, unique IDs, safe base/adult GLB paths, supported generator geometry, finite physics profiles and complexion values.
+- Normalizes saved geometry values to runtime limits and safely handles malformed or obsolete wardrobe settings.
+- Enforces the adult-only No Bra restriction during saved-look restore and blocks the option from leaking into the Clothing category.
+- Adds automated tests for all sixteen standard/adult GLBs, their GLB structure, five-bone rig, skinned mesh contracts, accessor bounds and paired topology.
+- Checks model/appearance catalogue parity with Blender source, all eighteen shape profiles, wardrobe/fabric/clothing catalogues and procedural texture mappings.
+- Adds GitHub Actions regression CI for Python contracts/asset validation, Node runtime normalizer tests and JavaScript syntax validation.
+- Fixes the Embroidery fabric pattern identifier.
+
+## Implemented in alpha.32
+
+- Applies each theme's authored key, fill, rim, hemisphere and environment-intensity profile to the actual stage.
+- Adds restrained theme-accent response to fill and rim lighting while keeping a neutral key-light anchor for skin tones.
+- Refines procedural skin undertones, roughness, specular response and pore-scale height detail.
+- Makes fabric IOR/specular response respond to roughness, sheen and metalness.
+- Corrects sRGB and mip-filter handling on the procedural Studio reflection map.
+- Unifies Christmas accessory and snow effects with the active input, physics, materials and Stage modules.
 
 ## Implemented in alpha.31
 
-- Adds BoobLab Signature as the default compact liquid-glass layout and preserves the original interface as a selectable Classic layout.
-- Stores the interface preference locally using a stable key so layout choice survives refreshes and release updates.
-- Shares the same existing controls, model scene, simulation, wardrobe, environment and analytics systems across both layouts.
-- Expands the visual-mode library from 17 to 25 with eight distinct shader-backed rendering modes: Clay, Surface Normals, Depth Map, Curvature, Silhouette, Motion Field, Contours and Cinematic.
+- Introduces BoobLab Signature as a distinct studio control-deck layout with a left Workspace rail, separate status/instrument trays, compact right-edge utilities and responsive mobile navigation.
+- Preserves the original toolbar as a selectable Classic interface; both layouts use the same scene, model, simulation, wardrobe, themes and statistics state.
+- Expands the visual-mode library from 17 to 25: Clay, Surface Normals, Depth Map, Curvature, Silhouette, Motion Field, Contours and Cinematic.
+- Separates the original 17-mode shader family from the eight diagnostic shaders to reduce cross-mode compile failures.
+- Refines the new visual modes with richer materials, depth and curvature palettes, rim lighting, animated flow ribbons and warped terrain-style topographic contours.
 - Expands the environment library from 10 to 15 with Rainy Window, Midnight Gallery, Golden Hour Loft, Autumn Conservatory and Deep Ocean.
-- Adds dedicated procedural scenery, lighting and animated atmosphere for the five new environments while keeping the centre low-contrast and the portrait unobstructed.
-- Refines interface, panel and backdrop transitions, small-screen layout and reduced-motion behaviour.
-- Replaces one-at-a-time visual-mode cycling with a grouped 25-mode library for direct selection.
-- Preserves the selected rendering mode when switching models or toggling optional details; adds a WebGL shader-error recovery route that restores the authored Studio materials instead of leaving the model invisible.
-- Separates the eight newly added mode branches from the original GLSL preprocessor defines to reduce driver macro conflicts.
-- Refines the FPS counter, top status strip and explicit Signature UI / Classic UI switch.
+- Adds dedicated procedural scenery, per-theme lighting and restrained motion for the five new environments.
+- Preserves the selected rendering mode when switching models or toggling optional details, and restores Studio materials if a graphics driver rejects a shader.
+- Refines the responsive HUD and model-first layout behaviour.
 
 ## Implemented in alpha.30
 
