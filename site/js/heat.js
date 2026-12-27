@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { camera, renderer } from "./stage.js?v=3";
+import { camera, renderer } from "./stage.js?v=6";
 
-const SIZE = 192, SPAN = 0.36, RADIUS = 13, COOL_SECONDS = 2.8;
+const SIZE = 256, SPAN = 0.36, RADIUS = 13, COOL_SECONDS = 2.8;
 const SAMPLE_STEP = 14, PICK_RADIUS = 0.022;
 const DIFFUSION_HZ = 30, SPREAD = 0.19, COOLING = 0.955;
 const pixels = new Uint8Array(SIZE * SIZE);
