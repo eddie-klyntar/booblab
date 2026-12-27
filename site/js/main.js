@@ -3,10 +3,10 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
-import { dragging, onDrag } from "./input.js?v=7";
-import { materialFor } from "./look.js?v=18";
+import { dragging, onDrag } from "./input.js?v=8";
+import { materialFor } from "./look.js?v=19";
 import { advance, attach, getPhysicsDiagnostics, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=7";
-import { OFF, camera, easeZoom, quality, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=7";
+import { OFF, camera, easeZoom, quality, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=8";
 import { mountStatsPanel, recordAdultModeChange, recordAppearanceChange, recordBoink, recordJiggle, recordModelChange, recordPhysicsSample, recordRenderFrame, recordShapeChange, recordThemeChange, recordWardrobeChange } from "./stats.js?v=1";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
@@ -342,7 +342,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js?v=16").then(module => {
+          import("./modes.js?v=17").then(module => {
             modes = module;
             if (currentModel) modes.enableLooks(currentModel);
           }).catch(error => console.warn("Studio looks unavailable", error));
