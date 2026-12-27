@@ -52,7 +52,7 @@ The procedural Studio reflection canvas is marked as sRGB and uses explicit mip 
 7. Test the browser's lower-quality and lite modes; confirm no shader compile/link messages and no meaningful frame-rate regression.
 8. Check reduced-motion preferences and ensure environment motion remains reduced as before.
 
-Browser/WebGL validation on the target device is still required before this PR is considered ready to merge.
+The Alpha 32 PR is merged and the visual modes/UI were accepted by the project owner. Re-run this browser/WebGL matrix during final Alpha 34 release validation on the target device.
 
 ### Shared runtime module identity
 
