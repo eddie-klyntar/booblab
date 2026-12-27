@@ -31,6 +31,12 @@ let loadSequence = 0;
 let adultDetailsEnabled = false;
 const adultDetailsButton = document.getElementById("adult-details");
 
+// Analytics are optional instrumentation: a storage or telemetry fault must never interrupt simulation.
+function recordSafely(callback, ...values) {
+  try { callback(...values); }
+  catch (error) { console.warn("BoobLab analytics event could not be recorded", error); }
+}
+
 function syncAdultDetailsButton() {
   adultDetailsButton.textContent = "18+ Details: " + (adultDetailsEnabled ? "On" : "Off");
   adultDetailsButton.setAttribute("aria-pressed", String(adultDetailsEnabled));
@@ -85,14 +91,14 @@ function refreshModelMaterials(model = currentModel) {
 }
 
 function applyAppearance(appearance) {
-  if (currentAppearance?.id !== appearance?.id || currentAppearance?.skinColor !== appearance?.skinColor) recordAppearanceChange();
+  if (currentAppearance?.id !== appearance?.id || currentAppearance?.skinColor !== appearance?.skinColor) recordSafely(recordAppearanceChange);
   currentAppearance = appearance;
   refreshModelMaterials();
   return true;
 }
 
 function applyTheme(theme) {
-  if (currentTheme?.id !== theme?.id) recordThemeChange();
+  if (currentTheme?.id !== theme?.id) recordSafely(recordThemeChange);
   currentTheme = theme;
   setStageTheme(theme);
   themeGallery?.setSelected(theme.id);
@@ -155,6 +161,9 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
       }
 
       const next = gltf.scene;
+      const previous = currentModel;
+      const previousEntry = currentEntry;
+      const previousAdultDetails = adultDetailsEnabled;
       try {
         next.updateMatrixWorld(true);
         attach(next, entry);
@@ -164,12 +173,10 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         scene.add(next);
         // The old model/outfit may have contributed cup shadows to the previous map.
         renderer.shadowMap.needsUpdate = true;
-        const previous = currentModel;
         currentModel = next;
-        const previousEntry = currentEntry;
         currentEntry = entry;
-        if (previousEntry?.id !== entry.id) recordModelChange(entry.id, entry.name);
-        if (adultDetailsEnabled !== adultDetails) recordAdultModeChange();
+        if (previousEntry?.id !== entry.id) recordSafely(recordModelChange, entry.id, entry.name);
+        if (previousAdultDetails !== adultDetails) recordSafely(recordAdultModeChange);
         adultDetailsEnabled = adultDetails;
         setAdultSoundAccess(adultDetailsEnabled);
         wardrobePanel?.setAdultMode(adultDetailsEnabled);
@@ -196,12 +203,24 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         scene.remove(next);
         clearOrnaments();
         disposeTree(next);
-        if (!currentModel) loadFailed();
-        else {
+        currentModel = previous;
+        currentEntry = previousEntry;
+        adultDetailsEnabled = previousAdultDetails;
+        setAdultSoundAccess(previousAdultDetails);
+        wardrobePanel?.setAdultMode(previousAdultDetails);
+        syncAdultDetailsButton();
+        if (previous) {
+          scene.add(previous);
+          rebuildThemeEffects(previous);
+          if (modes) {
+            try { modes.enableLooks(previous); } catch (restoreError) { console.warn("Previous visual mode could not be restored", restoreError); }
+          }
           const hint = document.getElementById("hint");
-          hint.textContent = `Could not load ${entry.name}. The previous model is still available.`;
+          hint.textContent = `Could not activate ${entry.name}. The previous model has been restored.`;
           hint.style.opacity = 1;
           showLoading(1);
+        } else {
+          loadFailed();
         }
         resolve(false);
       }
@@ -227,7 +246,7 @@ onDrag((pointerId, x, y, nextX, nextY) => {
 });
 
 onBoink((hard, speed) => {
-  recordBoink(hard, dragging(), speed);
+  recordSafely(recordBoink, hard, dragging(), speed);
   modes?.flash(hard);
   addBoink(hard, dragging());
   playContact(speed, hard);
@@ -235,7 +254,7 @@ onBoink((hard, speed) => {
 });
 
 onJiggle(speed => {
-  recordJiggle(speed);
+  recordSafely(recordJiggle, speed);
   addJiggle();
   shakeSnow();
   playBodyMovement(speed);
@@ -263,14 +282,14 @@ async function start() {
     onSelectModel: switchModel,
     onSelectAppearance: applyAppearance,
     onGeometryChange: values => {
-      recordShapeChange();
+      recordSafely(recordShapeChange);
       currentGeometry = { ...values };
       setGeometrySettings(currentGeometry);
     },
   });
   wardrobePanel = mountWardrobe({
     onChange: config => {
-      recordWardrobeChange();
+      recordSafely(recordWardrobeChange);
       currentWardrobe = { ...config };
       refreshModelMaterials();
     },
@@ -299,8 +318,6 @@ renderer.setAnimationLoop(now => {
   const elapsed = Math.max(0, (now - last) / 1000), dt = Math.min(elapsed, MAX_FRAME_S);
   last = now;
   advance(elapsed);
-  recordPhysicsSample(getPhysicsDiagnostics());
-  if (document.visibilityState === "visible") recordRenderFrame(elapsed * 1000);
   easeZoom(dt);
   if (ornaments.parent && ornaments.visible) {
     const strike = swingBell(dt);
@@ -311,4 +328,11 @@ renderer.setAnimationLoop(now => {
   updateStageTheme(dt);
   renderer.render(scene, camera);
   countFrame();
+  // Draw first; a telemetry failure must not prevent the next animation frame from being presented.
+  try {
+    recordSafely(recordPhysicsSample, getPhysicsDiagnostics());
+    if (document.visibilityState === "visible") recordSafely(recordRenderFrame, elapsed * 1000);
+  } catch (error) {
+    console.warn("BoobLab frame analytics could not be sampled", error);
+  }
 });
