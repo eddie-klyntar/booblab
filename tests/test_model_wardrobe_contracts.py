@@ -395,7 +395,11 @@ class WardrobeCatalogueTests(unittest.TestCase):
         self.assertIn("config = normalizeWardrobeConfig(config, adultDetailsEnabled);", self.wardrobe)
         self.assertIn("config=normalizeWardrobeConfig(next,adultMode);", self.wardrobe)
         self.assertIn('style.adultOnly && (!adultDetailsEnabled || config.category !== "bras")', self.wardrobe)
-        self.assertIn('localStorage.getItem("booblab.savedLooks.v1")', self.wardrobe)
+        self.assertIn('const SAVED_LOOKS_KEY = "booblab.savedLooks.v1";', self.wardrobe)
+        self.assertIn("function getSavedLooksStorage()", self.wardrobe)
+        self.assertIn('["localStorage", "device"]', self.wardrobe)
+        self.assertIn('["sessionStorage", "tab"]', self.wardrobe)
+        self.assertIn("storage.getItem(SAVED_LOOKS_KEY)", self.wardrobe)
 
 
 if __name__ == "__main__":

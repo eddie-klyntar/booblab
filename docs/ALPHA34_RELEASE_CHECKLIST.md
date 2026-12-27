@@ -58,7 +58,7 @@ CI cannot prove that a particular GPU compiles every WebGL shader or that every 
 - [x] Preserve the upstream Booboink MIT copyright and licence notice in LICENSE.
 - [x] Preserve the bundled Three.js MIT notice in site/vendor/three/LICENSE.
 - [x] Retain the documented CC0 and CC BY 4.0 audio attributions in docs/AUDIO_CREDITS.md and the in-app credits page.
-- [ ] Before public or commercial redistribution, the project owner must confirm that every project-supplied voice clip listed in docs/AUDIO_CREDITS.md is original or otherwise authorised for redistribution and the intended commercial use. The repository documentation records the source but cannot establish ownership or permission.
+- [ ] Before public or commercial redistribution, the project owner must confirm that all project-supplied voice clips listed in docs/AUDIO_CREDITS.md is original or otherwise authorised for redistribution and the intended commercial use. The repository documentation records the source but cannot establish ownership or permission.
 - [ ] Review age-assurance, adult-content, privacy and distribution requirements for each intended jurisdiction/platform. The in-app gate is user self-attestation, not formal identity or age verification.
 
 ## Feature freeze
