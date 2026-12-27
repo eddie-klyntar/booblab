@@ -24,7 +24,8 @@ const SHAPE_PROFILES = [
 ];
 
 export async function loadModelCatalogue() {
-  const response = await fetch("./data/models.json", { cache: "no-store" });
+  const catalogueUrl = new URL("../data/models.json", import.meta.url);
+  const response = await fetch(catalogueUrl, { cache: "no-store" });
   if (!response.ok) throw new Error("Model catalogue could not be loaded (" + response.status + ").");
   const catalogue = await response.json();
   if (!Array.isArray(catalogue.models) || !catalogue.models.length
