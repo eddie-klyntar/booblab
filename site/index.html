@@ -808,6 +808,189 @@
     body[data-interface="signature"] #update {top:4.7rem;left:.55rem;}
   }
 
+
+  /* Alpha 31 Signature UI v2.1 — clear the model silhouette and make the HUD defer to content. */
+  body[data-interface="signature"] #status-controls {
+    box-sizing:border-box;position:fixed;top:.78rem;left:.82rem;right:auto;bottom:auto;
+    width:6.35rem;display:flex;flex-direction:column;align-items:stretch;gap:.25rem;
+    padding:.34rem;border:1px solid #35475d;border-radius:.92rem;background:#111a27b8;
+    box-shadow:0 .4rem 1.2rem #050a1344;opacity:.76;
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    transition:opacity .18s ease,background .18s ease,border-color .18s ease;
+  }
+  body[data-interface="signature"] #status-controls .chip {
+    box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.28rem;
+    width:100%;min-height:1.8rem;padding:.32rem .24rem;
+    border:1px solid #3a5068;border-radius:.58rem;background:#243448b8;
+    color:#e2eaf2;font-size:.53rem;font-weight:800;letter-spacing:0;
+    white-space:nowrap;
+  }
+  body[data-interface="signature"] #status-controls #adult-details[aria-pressed="true"] {
+    border-color:#bd8198;background:#57374dbb;color:#ffe8ef;
+  }
+  body[data-interface="signature"] #presentation-mode::before {
+    width:.34rem;height:.34rem;flex:none;
+  }
+
+  /* The two live counters become small, quiet status tiles in the clear right-side gutter. */
+  body[data-interface="signature"] #boinks,
+  body[data-interface="signature"] #jiggles {
+    box-sizing:border-box;right:.78rem;width:3.65rem;min-width:3.65rem;
+    padding:.38rem .3rem .34rem;border:1px solid #a9c4d22b;border-radius:.72rem;
+    background:#111a27a8;color:#b8c9d8;text-align:center;
+    font-size:.48rem;font-weight:800;letter-spacing:.11em;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:.64;transition:opacity .18s ease,background .18s ease;
+  }
+  body[data-interface="signature"] #boinks {top:5.05rem;}
+  body[data-interface="signature"] #jiggles {top:7.55rem;}
+  body[data-interface="signature"] #boinks b,
+  body[data-interface="signature"] #jiggles b {
+    margin-bottom:.08rem;color:#e5edf4;font-size:1.08rem;font-weight:850;
+    line-height:1.12;letter-spacing:0;
+  }
+
+  /* Compress the utility strip; the centre of the canvas belongs to the model. */
+  body[data-interface="signature"] #corner {
+    top:.62rem;right:.32rem;gap:.12rem;padding:.22rem;
+    border:1px solid #35475d99;border-radius:.82rem;background:#111a2780;
+    box-shadow:0 .35rem 1rem #050a1333;opacity:.72;
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    transition:opacity .18s ease,background .18s ease;
+  }
+  body[data-interface="signature"] #corner::before {
+    content:"";width:.36rem;height:.36rem;align-self:center;flex:none;
+    margin:0 .18rem;border:0;border-radius:50%;padding:0;
+    background:#91d9b8;box-shadow:0 0 .45rem #91d9b888;
+  }
+  body[data-interface="signature"] #corner #full {
+    box-sizing:border-box;width:1.9rem;min-width:1.9rem;min-height:1.78rem;
+    padding:.26rem;font-size:0;
+  }
+  body[data-interface="signature"] #corner #full::after {
+    content:"⛶";font-size:.88rem;line-height:1;
+  }
+  body[data-interface="signature"] #corner #rotate {display:none;}
+  body[data-interface="signature"] #corner #fps {
+    min-width:3.55rem;min-height:1.78rem;gap:.22rem;padding:.25rem .35rem;
+    font-size:.57rem;
+  }
+  body[data-interface="signature"] #corner #fps::before {width:.3rem;height:.3rem;}
+  body[data-interface="signature"] #corner #fps-value {font-size:.66rem;}
+  body[data-interface="signature"] #corner #fps small {font-size:.47rem;}
+  body[data-interface="signature"] #corner #ui-layout-switch {
+    box-sizing:border-box;width:2.45rem;min-width:2.45rem;min-height:1.78rem;
+    padding:.24rem;font-size:0;letter-spacing:.05em;
+  }
+  body[data-interface="signature"] #corner #ui-layout-switch::after {
+    content:"SIG";font-size:.53rem;font-weight:900;
+  }
+
+  /* Quiet floating controls let the figure remain the visual focus. */
+  body[data-interface="signature"] #app-header,
+  body[data-interface="signature"] #links,
+  body[data-interface="signature"] #zoom {
+    opacity:.70;transition:opacity .18s ease,filter .18s ease;
+  }
+  body[data-interface="signature"] #app-header:hover,
+  body[data-interface="signature"] #app-header:focus-within,
+  body[data-interface="signature"] #links:hover,
+  body[data-interface="signature"] #links:focus-within,
+  body[data-interface="signature"] #zoom:hover,
+  body[data-interface="signature"] #zoom:focus-within,
+  body[data-interface="signature"] #corner:hover,
+  body[data-interface="signature"] #corner:focus-within,
+  body[data-interface="signature"] #status-controls:hover,
+  body[data-interface="signature"] #status-controls:focus-within,
+  body[data-interface="signature"] #boinks:hover,
+  body[data-interface="signature"] #jiggles:hover {
+    opacity:.98;
+  }
+  body[data-interface="signature"].filtered #app-header,
+  body[data-interface="signature"].filtered #links,
+  body[data-interface="signature"].filtered #zoom,
+  body[data-interface="signature"].filtered #corner,
+  body[data-interface="signature"].filtered #status-controls,
+  body[data-interface="signature"].filtered #boinks,
+  body[data-interface="signature"].filtered #jiggles {
+    opacity:.48;
+  }
+  body[data-interface="signature"].filtered #app-header:hover,
+  body[data-interface="signature"].filtered #app-header:focus-within,
+  body[data-interface="signature"].filtered #links:hover,
+  body[data-interface="signature"].filtered #links:focus-within,
+  body[data-interface="signature"].filtered #zoom:hover,
+  body[data-interface="signature"].filtered #zoom:focus-within,
+  body[data-interface="signature"].filtered #corner:hover,
+  body[data-interface="signature"].filtered #corner:focus-within,
+  body[data-interface="signature"].filtered #status-controls:hover,
+  body[data-interface="signature"].filtered #status-controls:focus-within {
+    opacity:.94;
+  }
+
+  /* When a workspace panel is active, fade the persistent HUD out of its way. */
+  body[data-interface="signature"]:has(dialog[open]) #app-header,
+  body[data-interface="signature"]:has(dialog[open]) #corner,
+  body[data-interface="signature"]:has(dialog[open]) #status-controls,
+  body[data-interface="signature"]:has(dialog[open]) #boinks,
+  body[data-interface="signature"]:has(dialog[open]) #jiggles,
+  body[data-interface="signature"]:has(dialog[open]) #zoom,
+  body[data-interface="signature"]:has(dialog[open]) #links {
+    opacity:.10;filter:saturate(.55);pointer-events:none;
+  }
+  body[data-interface="signature"]:has(#models-card[open]) #models-sheet,
+  body[data-interface="signature"]:has(#wardrobe-card[open]) #wardrobe-sheet {
+    position:relative;z-index:1;
+  }
+
+  @media(max-width:54rem) {
+    body[data-interface="signature"] #status-controls {
+      top:3.15rem;left:.65rem;right:auto;bottom:auto;width:auto;max-width:calc(100vw - 1.3rem);
+      flex-direction:row;align-items:center;gap:.2rem;padding:.24rem;border-radius:.72rem;
+    }
+    body[data-interface="signature"] #status-controls .chip {
+      width:auto;min-height:1.58rem;padding:.27rem .44rem;font-size:.56rem;
+    }
+    body[data-interface="signature"] #corner {
+      top:.65rem;right:.32rem;gap:.09rem;padding:.18rem;
+    }
+    body[data-interface="signature"] #corner #full {width:1.75rem;min-width:1.75rem;}
+    body[data-interface="signature"] #corner #fps {min-width:3.15rem;}
+    body[data-interface="signature"] #corner #ui-layout-switch {width:2.2rem;min-width:2.2rem;}
+    body[data-interface="signature"] #boinks,
+    body[data-interface="signature"] #jiggles {right:.55rem;width:3.25rem;min-width:3.25rem;}
+    body[data-interface="signature"] #boinks {top:5.2rem;}
+    body[data-interface="signature"] #jiggles {top:7.45rem;}
+  }
+  @media(max-width:38rem) {
+    body[data-interface="signature"] #status-controls {
+      top:2.82rem;left:.55rem;right:auto;width:auto;max-width:calc(100vw - 1.1rem);
+    }
+    body[data-interface="signature"] #status-controls .chip {
+      min-height:1.48rem;padding:.24rem .34rem;font-size:.51rem;
+    }
+    body[data-interface="signature"] #corner {
+      top:.55rem;right:.28rem;gap:.06rem;padding:.15rem;
+    }
+    body[data-interface="signature"] #corner #full {width:1.58rem;min-width:1.58rem;}
+    body[data-interface="signature"] #corner #fps {min-width:2.85rem;padding:.2rem .24rem;}
+    body[data-interface="signature"] #corner #ui-layout-switch {width:1.92rem;min-width:1.92rem;}
+    body[data-interface="signature"] #corner #ui-layout-switch::after {font-size:.47rem;}
+    body[data-interface="signature"] #boinks,
+    body[data-interface="signature"] #jiggles {
+      right:.48rem;width:2.9rem;min-width:2.9rem;padding:.32rem .22rem;
+    }
+    body[data-interface="signature"] #boinks {top:4.8rem;}
+    body[data-interface="signature"] #jiggles {top:6.85rem;}
+  }
+  @media(hover:none) {
+    body[data-interface="signature"] #app-header,
+    body[data-interface="signature"] #links,
+    body[data-interface="signature"] #zoom {opacity:.82;}
+    body[data-interface="signature"] #corner,
+    body[data-interface="signature"] #status-controls {opacity:.78;}
+  }
+
 </style>
 <!-- The ?v=4 addresses: until 2026-11-13 Cloudflare told browsers to keep the scripts for 4 hours. A browser that
      still holds such copies would mix them with new ones; under a new address it fetches them all again. -->
