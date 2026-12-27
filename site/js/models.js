@@ -117,10 +117,7 @@ export async function loadModelCatalogue() {
       || !Array.isArray(catalogue.appearances) || !catalogue.appearances.length) {
     throw new Error("The model catalogue is empty or invalid.");
   }
-  for (const model of catalogue.models) {
-    if (!model.id || !model.name || !model.asset) throw new Error("A model entry is missing its id, name, or asset.");
-  }
-  return catalogue;
+  return validateModelCatalogue(catalogue);
 }
 
 export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance, onGeometryChange }) {
