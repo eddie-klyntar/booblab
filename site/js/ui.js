@@ -17,12 +17,13 @@ let activeLayout = readLayout();
 function applyLayout(layout, persist = true) {
   activeLayout = VALID.has(layout) ? layout : "signature";
   document.body.dataset.interface = activeLayout;
-  const nextName = activeLayout === "signature" ? "Classic UI" : "BoobLab UI";
+  const currentName = activeLayout === "signature" ? "Signature UI" : "Classic UI";
+  const nextName = activeLayout === "signature" ? "Classic UI" : "Signature UI";
   const button = document.getElementById("ui-layout-switch");
   const inline = document.getElementById("ui-layout-switch-inline");
   const status = document.getElementById("ui-layout-status");
   if (button) {
-    button.textContent = "↔";
+    button.textContent = currentName;
     button.title = "Switch to " + nextName;
     button.setAttribute("aria-label", "Switch to " + nextName);
   }
