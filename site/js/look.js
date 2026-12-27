@@ -309,6 +309,11 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     sheen: textile.sheen ?? LOOK.fabric.sheen,
     sheenColor: new THREE.Color(textile.sheenColor??0xece8e2),
     sheenRoughness: textile.sheenRoughness ?? 0.72,
+    ior: textile.ior ?? (textile.surface === "silk" ? 1.54 : textile.surface === "satin" ? 1.50 : 1.46),
+    specularIntensity: textile.specularIntensity ?? ((textile.metalness ?? 0) > 0.01 ? 1 :
+      THREE.MathUtils.clamp(0.28 + (1 - (textile.roughness ?? LOOK.fabric.roughness)) * 0.38
+        + (textile.sheen ?? LOOK.fabric.sheen) * 0.18, 0.24, 0.78)),
+    specularColor: new THREE.Color(textile.specularColor ?? 0xffffff),
     metalness: textile.metalness ?? 0,
     opacity,
     transparent,
