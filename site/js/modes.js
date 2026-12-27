@@ -5,7 +5,7 @@ import { enableHeat, heat, heatScale, updateHeat } from "./heat.js?v=2";
 import { film, warmth } from "./imaging.js?v=2";
 import { noiseMap, surface } from "./look.js?v=17";
 import { springs } from "./physics.js?v=7";
-import { fragmentShader, vertexShader } from "./shaders.js?v=8";
+import { fragmentShader, vertexShader } from "./shaders.js?v=9";
 import { fade, thermalCamera } from "./stage.js?v=6";
 import { recordModeChange } from "./stats.js?v=1";
 import { strainGeometry } from "./strain.js";
@@ -28,6 +28,14 @@ const LOOKS = [
   ["NEON", "Neon pulse", "#30134b"],
   ["PORCELAIN", "Porcelain", "#666d80"],
   ["CARBON", "Carbon weave", "#26313b"],
+  ["CLAY", "Clay", "#70483f"],
+  ["NORMALS", "Surface normals", "#24445e"],
+  ["DEPTH", "Depth map", "#28335c"],
+  ["CURVATURE", "Curvature", "#28454d"],
+  ["SILHOUETTE", "Silhouette", "#101925"],
+  ["MOTION", "Motion field", "#122e4c"],
+  ["CONTOUR", "Contours", "#263e5a"],
+  ["CINEMA", "Cinematic", "#48323d"],
 ];
 const MODE = Object.fromEntries(LOOKS.map(([name], i) => [name, i]));
 const HOT_SPEED = 0.45, WARM_RATE = 6, COOL_RATE = 1.2, FLASH_RATE = 5;
@@ -124,6 +132,14 @@ export function updateLook(dt) {
   if (mode === MODE.METAL) {
     const moving = Math.min(1, (springs[0].v.length() + springs[1].v.length()) / HOT_SPEED);
     uniforms.uMotion.value = THREE.MathUtils.damp(uniforms.uMotion.value, moving, WARM_RATE, dt);
+  }
+  if (mode === MODE.MOTION) {
+    const speed = uniforms.uSpeed.value;
+    for (let i = 0; i < springs.length; i++) {
+      const current = speed.getComponent(i);
+      const target = Math.min(1, springs[i].v.length() / HOT_SPEED);
+      speed.setComponent(i, THREE.MathUtils.damp(current, target, target > current ? WARM_RATE : COOL_RATE, dt));
+    }
   }
   if (mode === MODE.THERMAL) {
     uniforms.uFlash.value *= Math.exp(-FLASH_RATE * dt);
