@@ -7,7 +7,7 @@ export let CHRISTMAS = false;
 const TARGET = new THREE.Vector3(0, 0.012, 0.09), CAMERA_RAISE = 0.02, FIT_W = 0.35, FIT_H = 0.25, FOV = 18;
 export const FADE_W = 0.315, FADE_H = 0.143;
 const ZOOM_MAX = 3, ZOOM_EASE = 10;
-const SENSOR_WIDTH = 320;
+const SENSOR_WIDTH = 960;
 const KEY = { color: 0xfff2ea, intensity: 3.0, from: [-1.3, 1.15, 0.98] };
 const FILL = { color: 0xdee8ff, intensity: 0.38, from: [0.9, 0.28, 1.0] };
 const RIM = { color: 0xffded7, intensity: 2.05, from: [1.15, 0.5, -1.05] };
@@ -90,6 +90,8 @@ export function updateStageTheme(dt) {
   updateThemeEnvironment(dt);
 }
 
+// Thermal is a stylized sensor render, not a low-resolution preview. Keep a 960-pixel
+// model-width target while respecting the device's selected quality tier.
 let thermal = false;
 function applyQuality() {
   const sample = thermal ? SENSOR_WIDTH / Math.min(innerWidth, innerHeight * FIT_W / FIT_H) : Infinity;
