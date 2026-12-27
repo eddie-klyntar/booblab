@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 import bpy
 
-MODEL_IDS = ("classic", "petite", "fuller", "wide")
+MODEL_IDS = ("classic", "petite", "fuller", "wide", "narrow-frame", "broad-frame", "deep-frame", "tall-frame")
 GLB_MAGIC = b"glTF"
 JSON_CHUNK = 0x4E4F534A
 BIN_CHUNK = 0x004E4942
