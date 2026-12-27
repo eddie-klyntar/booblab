@@ -38,8 +38,95 @@ const LOOKS = [
   ["CINEMA", "Cinematic", "#48323d"],
 ];
 const MODE = Object.fromEntries(LOOKS.map(([name], i) => [name, i]));
+// Keep GLSL preprocessor symbols limited to the original, well-tested mode constants.
+// Alpha 31 additions use numeric enum branches in the fragment shader so they cannot
+// collide with platform/Three.js shader macros on stricter WebGL drivers.
+const BASE_DEFINES = Object.fromEntries(LOOKS.slice(0, 17).map(([name], i) => [name, i]));
 const HOT_SPEED = 0.45, WARM_RATE = 6, COOL_RATE = 1.2, FLASH_RATE = 5;
 const button = document.getElementById("look"), parts = [];
+const modeDialog = document.getElementById("modes-card");
+const modeList = document.getElementById("mode-groups");
+const modeCurrent = document.getElementById("mode-current");
+const MODE_INFO = {
+  STUDIO: ["Studio looks", "Original neutral stage lighting and authored materials."],
+  CLAY: ["Studio looks", "A soft, sculptural clay surface with restrained grain."],
+  CINEMA: ["Studio looks", "Warm cinematic shading with gentle highlights and depth."],
+  PORCELAIN: ["Studio looks", "Ivory ceramic finish with a cool edge reflection."],
+  PEARL: ["Studio looks", "Subtle iridescence that shifts with the viewing angle."],
+  JELLY: ["Studio looks", "Translucent-looking, softly coloured surface treatment."],
+  THERMAL: ["Analysis", "Infrared-style heat distribution and impact response."],
+  XRAY: ["Analysis", "A high-contrast radiographic density view."],
+  MESH: ["Analysis", "Triangle topology and mesh-edge inspection."],
+  STRESS: ["Analysis", "Compression and strain contours across the surface."],
+  TOUCH: ["Analysis", "Touch heat and contact-response visualization."],
+  NORMALS: ["Analysis", "Surface direction shown as RGB normal vectors."],
+  DEPTH: ["Analysis", "Near-to-far depth visualization."],
+  CURVATURE: ["Analysis", "Highlights areas of stronger surface curvature."],
+  MOTION: ["Analysis", "Live velocity field driven by the soft-body rig."],
+  CONTOUR: ["Analysis", "Topographic-style surface contour lines."],
+  SILHOUETTE: ["Analysis", "Dark presentation with a soft edge-light outline."],
+  METAL: ["Effects", "Reflective liquid-metal environment response."],
+  BUBBLE: ["Effects", "Thin-film soap-bubble colour and reflections."],
+  AURORA: ["Effects", "Slow-moving green, violet and cyan ribbons."],
+  LAVA: ["Effects", "Molten colour with glowing surface fissures."],
+  FROST: ["Effects", "Cool faceted ice and crystalline rim lighting."],
+  HOLO: ["Effects", "Iridescent hologram bands and scan lines."],
+  NEON: ["Effects", "Pulsing electric-blue and magenta highlights."],
+  CARBON: ["Effects", "Dark woven carbon-fibre pattern."],
+};
+let currentMode = MODE.STUDIO;
+function renderModeSelector() {
+  if (!modeList) return;
+  modeList.replaceChildren();
+  const groups = ["Studio looks", "Analysis", "Effects"];
+  for (const groupName of groups) {
+    const group = document.createElement("section");
+    group.className = "mode-group";
+    const heading = document.createElement("h2");
+    heading.textContent = groupName;
+    const grid = document.createElement("div");
+    grid.className = "mode-grid";
+    LOOKS.forEach(([key, name, glow], index) => {
+      const [category, description] = MODE_INFO[key];
+      if (category !== groupName) return;
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "mode-option";
+      option.setAttribute("aria-pressed", String(index === currentMode));
+      option.setAttribute("aria-label", `${name}. ${description}`);
+      const swatch = document.createElement("span");
+      swatch.className = "mode-swatch";
+      swatch.style.setProperty("--mode-glow", glow || "#d9c1d0");
+      const copy = document.createElement("span");
+      copy.className = "mode-copy";
+      const title = document.createElement("strong");
+      title.textContent = name;
+      const detail = document.createElement("small");
+      detail.textContent = description;
+      copy.append(title, detail);
+      const check = document.createElement("span");
+      check.className = "mode-check";
+      check.setAttribute("aria-hidden", "true");
+      check.textContent = "✓";
+      option.append(swatch, copy, check);
+      option.addEventListener("click", () => {
+        show(index);
+        modeDialog?.close();
+      });
+      grid.append(option);
+    });
+    if (grid.childElementCount) {
+      group.append(heading, grid);
+      modeList.append(group);
+    }
+  }
+  if (modeCurrent) modeCurrent.textContent = `Current mode · ${LOOKS[currentMode][1]}`;
+}
+modeDialog?.addEventListener("click", event => {
+  if (event.target === modeDialog) modeDialog.close();
+});
+document.getElementById("modes-close")?.addEventListener("click", () => modeDialog?.close());
+button.addEventListener("click", () => modeDialog?.showModal());
 let radiograph, temperature, studioLights;
 const uniforms = {
   uFade: fade, uMode: { value: MODE.STUDIO }, uTime: { value: 0 },
@@ -50,7 +137,7 @@ const uniforms = {
 
 function filter({ fabric, cup, lift }) {
   return new THREE.ShaderMaterial({
-    vertexShader, fragmentShader, defines: MODE, toneMapped: false,
+    vertexShader, fragmentShader, defines: BASE_DEFINES, toneMapped: false,
     transparent: false, opacity: 1, depthWrite: true, depthTest: true, blending: THREE.NormalBlending,
     uniforms: { ...uniforms, uCloth: { value: fabric }, uCup: { value: cup }, uLift: { value: lift } },
   });
@@ -81,6 +168,8 @@ export function enableLooks(model) {
 }
 
 function show(mode) {
+  currentMode = THREE.MathUtils.clamp(Math.round(mode), 0, LOOKS.length - 1);
+  mode = currentMode;
   const [, name, glow] = LOOKS[mode];
   recordModeChange(name);
   const studio = mode === MODE.STUDIO;
@@ -111,11 +200,41 @@ function show(mode) {
   document.body.style.setProperty("--glow", glow);
   document.body.classList.toggle("filtered", !studio);
   button.querySelector("span").textContent = name;
-  button.title = `Next visual mode (${LOOKS.length} total): ${LOOKS[(mode + 1) % LOOKS.length][1]}`;
-  button.setAttribute("aria-label", name + ". " + button.title);
+  button.title = `Choose a visual mode · ${LOOKS.length} available · Current: ${name}`;
+  button.setAttribute("aria-label", `Open visual mode library. Current mode: ${name}`);
+  renderModeSelector();
 }
 
-button.addEventListener("click", () => show((uniforms.uMode.value + 1) % LOOKS.length));
+// If a device driver rejects the custom visual shader, immediately restore the authored
+// materials rather than leaving a blank stage until another model/18+ reload.
+document.addEventListener("booblab:mode-shader-error", () => {
+  if (currentMode === MODE.STUDIO) return;
+  console.error("[BoobLab] Visual shader failed; restoring the original Studio materials.");
+  for (const part of parts) {
+    part.mesh.geometry = part.geometry;
+    part.mesh.material = part.studio;
+    part.mesh.castShadow = part.mesh.receiveShadow = true;
+  }
+  currentMode = MODE.STUDIO;
+  uniforms.uMode.value = MODE.STUDIO;
+  uniforms.uFlash.value = 0;
+  uniforms.uMotion.value = 0;
+  uniforms.uSpeed.value.set(0, 0);
+  ornaments.visible = true;
+  thermalCamera(false);
+  enableHeat(false, false);
+  document.body.style.removeProperty("--glow");
+  document.body.classList.remove("filtered");
+  button.querySelector("span").textContent = "Studio";
+  button.title = `Choose a visual mode · ${LOOKS.length} available · Current: Studio`;
+  button.setAttribute("aria-label", "Open visual mode library. Current mode: Studio");
+  const hint = document.getElementById("hint");
+  if (hint) {
+    hint.textContent = "That visual shader is unsupported by this graphics driver. Studio materials have been restored.";
+    hint.style.opacity = 1;
+  }
+  renderModeSelector();
+});
 
 export function getActiveMode() {
   return LOOKS[uniforms.uMode.value]?.[1] ?? "Studio";
