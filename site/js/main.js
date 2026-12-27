@@ -6,7 +6,7 @@ import { countFrame, loadFailed, showLoading } from "./hud.js";
 import { dragging, onDrag } from "./input.js?v=6";
 import { materialFor } from "./look.js?v=17";
 import { advance, attach, getPhysicsDiagnostics, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=7";
-import { OFF, camera, easeZoom, quality, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=6";
+import { OFF, camera, easeZoom, quality, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=7";
 import { mountStatsPanel, recordAdultModeChange, recordAppearanceChange, recordBoink, recordJiggle, recordModelChange, recordPhysicsSample, recordRenderFrame, recordShapeChange, recordThemeChange, recordWardrobeChange } from "./stats.js?v=1";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
@@ -14,7 +14,7 @@ import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultS
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
 import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=11";
 import { getTheme, mountThemeGallery } from "./themes.js?v=4";
-import { mountInterface } from "./ui.js?v=1";
+import { mountInterface } from "./ui.js?v=2";
 
 const MAX_FRAME_S = 0.05, HAPTIC_MS = 12;
 const loader = new GLTFLoader();
@@ -342,7 +342,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js?v=11").then(module => {
+          import("./modes.js?v=12").then(module => {
             modes = module;
             if (currentModel) modes.enableLooks(currentModel);
           }).catch(error => console.warn("Studio looks unavailable", error));
