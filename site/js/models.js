@@ -1,5 +1,90 @@
 const GEOMETRY_FIELDS = ["size", "width", "projection", "spacing", "fullness", "vertical", "asymmetry"];
 const GEOMETRY_DEFAULTS = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1, vertical: 1, asymmetry: 0 };
+const MODEL_GEOMETRY_FIELDS = ["size", "width", "projection", "vertical", "spacing", "fullness"];
+const MODEL_SHAPES = new Set(["teardrop", "compact", "round", "wide"]);
+const MODEL_PHYSICS_FIELDS = ["frequencyScale", "dampingScale", "contactRadiusScale"];
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+const MODEL_ASSET_PATH = /^models\/[a-z0-9][a-z0-9-]*\.glb$/i;
+
+function finiteNumber(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+export function normalizeGeometrySettings(values = {}) {
+  const source = values && typeof values === "object" && !Array.isArray(values) ? values : {};
+  const normalized = {};
+  for (const key of GEOMETRY_FIELDS) {
+    const fallback = GEOMETRY_DEFAULTS[key];
+    const number = finiteNumber(source[key] ?? fallback, fallback);
+    const min = key === "asymmetry" ? 0 : 0.65;
+    const max = key === "asymmetry" ? 0.08 : 1.35;
+    normalized[key] = Math.min(max, Math.max(min, number));
+  }
+  return normalized;
+}
+
+export function validateModelCatalogue(catalogue) {
+  if (!catalogue || typeof catalogue !== "object" || catalogue.schemaVersion !== 2) {
+    throw new Error("The model catalogue has an unsupported or missing schema version.");
+  }
+  if (!Array.isArray(catalogue.models) || catalogue.models.length !== 8
+      || !Array.isArray(catalogue.appearances) || !catalogue.appearances.length) {
+    throw new Error("The model catalogue must contain eight models and at least one appearance.");
+  }
+
+  const modelIds = new Set(), assetPaths = new Set();
+  for (const model of catalogue.models) {
+    if (!model || typeof model !== "object" || !model.id || !model.name
+        || !MODEL_ASSET_PATH.test(model.asset ?? "")
+        || !MODEL_ASSET_PATH.test(model.adultAsset ?? "")) {
+      throw new Error("A model entry is missing its identity or a valid base/adult GLB asset path.");
+    }
+    if (modelIds.has(model.id)) throw new Error("The model catalogue contains a duplicate model id: " + model.id);
+    modelIds.add(model.id);
+    for (const path of [model.asset, model.adultAsset]) {
+      if (assetPaths.has(path)) throw new Error("The model catalogue reuses a GLB asset path: " + path);
+      assetPaths.add(path);
+    }
+
+    const geometry = model.geometry;
+    if (!geometry || typeof geometry !== "object" || !MODEL_SHAPES.has(geometry.shape)) {
+      throw new Error("Model " + model.id + " has a missing or unsupported geometry profile.");
+    }
+    for (const key of MODEL_GEOMETRY_FIELDS) {
+      const value = Number(geometry[key]);
+      if (!Number.isFinite(value) || value < 0.65 || value > 1.4) {
+        throw new Error("Model " + model.id + " has an invalid geometry value for " + key + ".");
+      }
+    }
+
+    const physics = model.physics;
+    if (!physics || typeof physics !== "object") {
+      throw new Error("Model " + model.id + " has no physics profile.");
+    }
+    for (const key of MODEL_PHYSICS_FIELDS) {
+      const value = Number(physics[key]);
+      if (!Number.isFinite(value) || value <= 0 || value > 3) {
+        throw new Error("Model " + model.id + " has an invalid physics value for " + key + ".");
+      }
+    }
+    if (model.modelScale !== undefined && (!Array.isArray(model.modelScale) || model.modelScale.length !== 3
+        || model.modelScale.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0))) {
+      throw new Error("Model " + model.id + " has an invalid three-axis model scale.");
+    }
+  }
+
+  const appearanceIds = new Set();
+  for (const appearance of catalogue.appearances) {
+    if (!appearance || !appearance.id || !appearance.name || !HEX_COLOUR.test(appearance.skinColor ?? "")
+        || !appearance.undertone) {
+      throw new Error("An appearance entry is missing its identity, skin colour, or undertone.");
+    }
+    if (appearanceIds.has(appearance.id)) throw new Error("The appearance catalogue contains a duplicate id: " + appearance.id);
+    appearanceIds.add(appearance.id);
+  }
+  return catalogue;
+}
 
 // Live rig profiles layered over the selected GLB. They are not separate sculpted model assets.
 const SHAPE_PROFILES = [
@@ -32,10 +117,7 @@ export async function loadModelCatalogue() {
       || !Array.isArray(catalogue.appearances) || !catalogue.appearances.length) {
     throw new Error("The model catalogue is empty or invalid.");
   }
-  for (const model of catalogue.models) {
-    if (!model.id || !model.name || !model.asset) throw new Error("A model entry is missing its id, name, or asset.");
-  }
-  return catalogue;
+  return validateModelCatalogue(catalogue);
 }
 
 export function mountModelGallery(catalogue, { onSelectModel, onSelectAppearance, onGeometryChange }) {

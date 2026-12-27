@@ -39,7 +39,7 @@ export const FABRICS = [
   {id:"wool",name:"Wool knit",roughness:0.99,sheen:0.025,sheenRoughness:0.98,opacity:1,metalness:0,bumpScale:0.0012,textureRepeat:9,roughnessScale:1.12,surface:"wool",pattern:"wool"},
   {id:"organza",name:"Organza",roughness:0.54,sheen:0.62,sheenRoughness:0.34,opacity:0.82,metalness:0,bumpScale:0.00014,textureRepeat:22,roughnessScale:0.82,transparent:true,adjustableOpacity:true,surface:"organza",pattern:"organza"},
   {id:"suede",name:"Suede",roughness:0.99,sheen:0.02,sheenRoughness:0.98,opacity:1,metalness:0,bumpScale:0.0005,textureRepeat:12,roughnessScale:1.12,surface:"suede",pattern:"suede"},
-  {id:"embroidered",name:"Embroidery",roughness:0.82,sheen:0.24,sheenRoughness:0.72,opacity:1,metalness:0,bumpScale:0.00095,textureRepeat:9,roughnessScale:1.02,surface:"embroidered",pattern:"embroidery"},
+  {id:"embroidered",name:"Embroidery",roughness:0.82,sheen:0.24,sheenRoughness:0.72,opacity:1,metalness:0,bumpScale:0.00095,textureRepeat:9,roughnessScale:1.02,surface:"embroidered",pattern:"embroidered"},
 ];
 
 export const CLOTHING_STYLES = [
@@ -463,7 +463,39 @@ function ensureClothingMeshes(model,garmentId) {
   body.parent.add(garment);
 }
 
+function clampFinite(value, fallback, min, max) {
+  const number = Number(value);
+  return Math.min(max, Math.max(min, Number.isFinite(number) ? number : fallback));
+}
+
+// Normalize persisted or externally supplied wardrobe snapshots before they touch
+// mesh visibility, material construction, or geometry deformation.
+export function normalizeWardrobeConfig(source = {}, adultDetailsEnabled = false) {
+  const input = source && typeof source === "object" && !Array.isArray(source) ? source : {};
+  const config = { ...DEFAULT_WARDROBE, ...input };
+  config.category = config.category === "clothing" ? "clothing" : "bras";
+
+  let style = BRA_STYLES.find(item => item.id === config.style) ?? BRA_STYLES[0];
+  if (style.adultOnly && (!adultDetailsEnabled || config.category !== "bras")) style = BRA_STYLES[0];
+  config.style = style.id;
+  if (!CLOTHING_STYLES.some(item => item.id === config.garment)) config.garment = DEFAULT_WARDROBE.garment;
+  if (!FABRICS.some(item => item.id === config.fabric)) config.fabric = DEFAULT_WARDROBE.fabric;
+  if (!/^#[0-9a-f]{6}$/i.test(config.colour ?? "")) config.colour = DEFAULT_WARDROBE.colour;
+  if (!/^#[0-9a-f]{6}$/i.test(config.trim ?? "")) config.trim = DEFAULT_WARDROBE.trim;
+
+  const fitDefaults = { ...FIT_DEFAULTS, ...(style.fit ?? {}) };
+  config.opacity = clampFinite(config.opacity, DEFAULT_WARDROBE.opacity, 0.42, 0.92);
+  config.padding = clampFinite(input.padding ?? fitDefaults.padding, fitDefaults.padding, 0, 1);
+  config.lift = clampFinite(input.lift ?? fitDefaults.lift, fitDefaults.lift, 0, 1);
+  config.coverage = clampFinite(input.coverage ?? fitDefaults.coverage, fitDefaults.coverage, 0, 1);
+  config.strapWidth = clampFinite(input.strapWidth ?? fitDefaults.strapWidth, fitDefaults.strapWidth, 0.7, 1.7);
+  config.bandWidth = clampFinite(input.bandWidth ?? fitDefaults.bandWidth, fitDefaults.bandWidth, 0.7, 1.7);
+  config.underwire = Boolean(input.underwire ?? fitDefaults.underwire);
+  return config;
+}
+
 export function applyWardrobe(model, config, appearance, materialFor, adultDetailsEnabled=false) {
+  config = normalizeWardrobeConfig(config, adultDetailsEnabled);
   const category=config.category==="clothing"?"clothing":"bras";
   const garmentId=CLOTHING_STYLES.some(item=>item.id===config.garment)?config.garment:CLOTHING_STYLES[0].id;
   if(category==="clothing")ensureClothingMeshes(model,garmentId);
@@ -472,12 +504,12 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
   const bare=Boolean(category==="bras"&&style.bare&&adultDetailsEnabled);
   const fabric=FABRICS.find(item=>item.id===config.fabric)??FABRICS[0];
   const fit={
-    padding:THREE.MathUtils.clamp(Number(config.padding??style.fit?.padding??0),0,1),
-    lift:THREE.MathUtils.clamp(Number(config.lift??style.fit?.lift??0),0,1),
-    coverage:THREE.MathUtils.clamp(Number(config.coverage??style.fit?.coverage??0.5),0,1),
-    strapWidth:THREE.MathUtils.clamp(Number(config.strapWidth??style.fit?.strapWidth??1),0.7,1.7),
-    bandWidth:THREE.MathUtils.clamp(Number(config.bandWidth??style.fit?.bandWidth??1),0.7,1.7),
-    underwire:Boolean(config.underwire??style.fit?.underwire??false),
+    padding:config.padding,
+    lift:config.lift,
+    coverage:config.coverage,
+    strapWidth:config.strapWidth,
+    bandWidth:config.bandWidth,
+    underwire:config.underwire,
   };
   const garmentActive=category==="clothing"||!bare;
   const fabricMaps=garmentActive&&fabric.pattern?{
@@ -633,16 +665,7 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     getConfig:()=>({...config}),
     setAdultMode(enabled){adultMode=Boolean(enabled);let reset=false;if(!adultMode&&config.style==="no-bra"){config.style=DEFAULT_WARDROBE.style;reset=true;}renderStyles();if(reset)changed();},
     setConfig(next){
-      config={...DEFAULT_WARDROBE,...next};config.category=config.category==="clothing"?"clothing":"bras";
-      if(config.style==="no-bra"&&!adultMode)config.style=DEFAULT_WARDROBE.style;
-      if(!CLOTHING_STYLES.some(item=>item.id===config.garment))config.garment=DEFAULT_WARDROBE.garment;
-      const selectedStyle=BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0];
-      for(const [key,value] of Object.entries(fitForStyle(selectedStyle)))if(next[key]===undefined)config[key]=value;
-      config.opacity=THREE.MathUtils.clamp(Number(config.opacity??0.68),0.42,0.92);
-      config.padding=THREE.MathUtils.clamp(Number(config.padding),0,1);config.lift=THREE.MathUtils.clamp(Number(config.lift),0,1);
-      config.coverage=THREE.MathUtils.clamp(Number(config.coverage),0,1);config.strapWidth=THREE.MathUtils.clamp(Number(config.strapWidth),0.7,1.7);
-      config.bandWidth=THREE.MathUtils.clamp(Number(config.bandWidth),0.7,1.7);
-      config.trim=/^#[0-9a-f]{6}$/i.test(config.trim)?config.trim:DEFAULT_WARDROBE.trim;
+      config=normalizeWardrobeConfig(next,adultMode);
       colourInput.value=config.colour;renderStyles();renderColours();renderFabrics();syncFitControls();updateStatus();changed();
     },
   };

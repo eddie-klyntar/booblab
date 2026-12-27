@@ -1,0 +1,68 @@
+name: Model and Wardrobe Regression
+
+on:
+  push:
+    branches:
+      - main
+      - alpha33-regression-model-wardrobe-compatibility
+    paths:
+      - 'model/**'
+      - 'site/data/models.json'
+      - 'site/models/**'
+      - 'site/js/models.js'
+      - 'site/js/wardrobe.js'
+      - 'site/js/look.js'
+      - 'site/js/main.js'
+      - 'tests/**'
+      - '.github/workflows/model-wardrobe-regression.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'model/**'
+      - 'site/data/models.json'
+      - 'site/models/**'
+      - 'site/js/models.js'
+      - 'site/js/wardrobe.js'
+      - 'site/js/look.js'
+      - 'site/js/main.js'
+      - 'tests/**'
+      - '.github/workflows/model-wardrobe-regression.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Model, GLB and wardrobe contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and model assets
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate catalogue, all GLB variants and wardrobe contracts
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: Test runtime normalization and compatibility guards
+        run: node --test tests/*.test.mjs
+
+      - name: Check JavaScript module syntax
+        shell: bash
+        run: |
+          while IFS= read -r file; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done < <(find site/js -type f -name '*.js' -print | sort)

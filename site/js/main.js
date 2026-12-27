@@ -11,8 +11,8 @@ import { mountStatsPanel, recordAdultModeChange, recordAppearanceChange, recordB
 import { dress, ornaments, swingBell } from "./christmas.js?v=2";
 import { fall, shakeSnow, startSnow } from "./snow.js?v=2";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
-import { loadModelCatalogue, mountModelGallery } from "./models.js";
-import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=11";
+import { loadModelCatalogue, mountModelGallery, normalizeGeometrySettings } from "./models.js";
+import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=12";
 import { getTheme, mountThemeGallery } from "./themes.js?v=4";
 import { mountInterface } from "./ui.js?v=2";
 
@@ -27,7 +27,7 @@ let wardrobePanel = null;
 let themeGallery = null;
 let currentWardrobe = { ...DEFAULT_WARDROBE };
 let currentTheme = getTheme("studio");
-let currentGeometry = { size: 1, width: 1, projection: 1, spacing: 1, fullness: 1, vertical: 1, asymmetry: 0 };
+let currentGeometry = normalizeGeometrySettings();
 let modelCatalogue = null;
 let loadSequence = 0;
 let adultDetailsEnabled = false;
@@ -267,7 +267,7 @@ async function loadLookSnapshot(snapshot) {
   }
   if (snapshot.wardrobe) wardrobePanel?.setConfig(snapshot.wardrobe);
   if (snapshot.geometry) {
-    currentGeometry = { ...currentGeometry, ...snapshot.geometry };
+    currentGeometry = normalizeGeometrySettings({ ...currentGeometry, ...snapshot.geometry });
     setGeometrySettings(currentGeometry);
     gallery?.setGeometry(currentGeometry);
   }
@@ -459,7 +459,7 @@ async function start() {
     onSelectAppearance: applyAppearance,
     onGeometryChange: values => {
       recordSafely(recordShapeChange);
-      currentGeometry = { ...values };
+      currentGeometry = normalizeGeometrySettings(values);
       setGeometrySettings(currentGeometry);
     },
   });
