@@ -37,6 +37,12 @@ function recordSafely(callback, ...values) {
   catch (error) { console.warn("BoobLab analytics event could not be recorded", error); }
 }
 
+function resolveModelAsset(asset) {
+  const value = String(asset || "");
+  if (/^(?:https?:|blob:|data:)/i.test(value)) return value;
+  return new URL("../" + value.replace(/^\/+/, ""), import.meta.url).href;
+}
+
 function syncAdultDetailsButton() {
   adultDetailsButton.textContent = "18+ Details: " + (adultDetailsEnabled ? "On" : "Off");
   adultDetailsButton.setAttribute("aria-pressed", String(adultDetailsEnabled));
@@ -150,13 +156,36 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
     hint.style.opacity = 1;
     return Promise.resolve(false);
   }
+
+  const assetUrl = resolveModelAsset(asset);
   const ticket = ++loadSequence;
+  const hint = document.getElementById("hint");
   showLoading(0);
+  hint.textContent = "Loading " + entry.name + " model…";
+  hint.style.opacity = 1;
+
   return new Promise(resolve => {
-    loader.load(asset, gltf => {
-      if (ticket !== loadSequence) {
+    let settled = false;
+    const finish = value => {
+      if (settled) return false;
+      settled = true;
+      clearTimeout(timeout);
+      resolve(value);
+      return true;
+    };
+    const timeout = setTimeout(() => {
+      if (ticket !== loadSequence || settled) return;
+      const message = "Model loading timed out after 20 seconds: " + assetUrl;
+      console.error("[BoobLab] " + message);
+      showLoading(1);
+      loadFailed(message);
+      finish(false);
+    }, 20000);
+
+    loader.load(assetUrl, gltf => {
+      if (settled || ticket !== loadSequence) {
         disposeTree(gltf.scene);
-        resolve(false);
+        finish(false);
         return;
       }
 
@@ -165,13 +194,15 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
       const previousEntry = currentEntry;
       const previousAdultDetails = adultDetailsEnabled;
       try {
+        let meshCount = 0;
+        next.traverse(object => { if (object.isMesh) meshCount++; });
+        if (meshCount === 0) throw new Error("The GLB loaded, but contains no renderable meshes.");
         next.updateMatrixWorld(true);
         attach(next, entry);
         setGeometrySettings(currentGeometry);
         applyWardrobe(next, currentWardrobe, currentAppearance, materialFor, adultDetails);
 
         scene.add(next);
-        // The old model/outfit may have contributed cup shadows to the previous map.
         renderer.shadowMap.needsUpdate = true;
         currentModel = next;
         currentEntry = entry;
@@ -182,22 +213,26 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         wardrobePanel?.setAdultMode(adultDetailsEnabled);
         syncAdultDetailsButton();
         rebuildThemeEffects(next);
+
         if (modes) {
           modes.enableLooks(next);
         } else {
           import("./modes.js?v=10").then(module => {
             modes = module;
-            // A second model may have been selected while the module was loading.
             if (currentModel) modes.enableLooks(currentModel);
           }).catch(error => console.warn("Studio looks unavailable", error));
         }
+
         if (previous) {
           scene.remove(previous);
           disposeTree(previous);
         }
         gallery?.setSelectedModel(entry.id);
+        console.info("[BoobLab] Model rendered", { name: entry.name, asset: assetUrl, meshes: meshCount });
+        hint.textContent = "Shake the phone, or drag";
+        hint.style.opacity = 0.55;
         showLoading(1);
-        resolve(true);
+        finish(true);
       } catch (error) {
         console.error("Could not activate model", error);
         scene.remove(next);
@@ -213,30 +248,41 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
           scene.add(previous);
           rebuildThemeEffects(previous);
           if (modes) {
-            try { modes.enableLooks(previous); } catch (restoreError) { console.warn("Previous visual mode could not be restored", restoreError); }
+            try { modes.enableLooks(previous); } catch (restoreError) {
+              console.warn("Previous visual mode could not be restored", restoreError);
+            }
           }
-          const hint = document.getElementById("hint");
-          hint.textContent = `Could not activate ${entry.name}. The previous model has been restored.`;
+          hint.textContent = "Could not activate " + entry.name + ": " + (error?.message || "unknown activation error");
           hint.style.opacity = 1;
           showLoading(1);
         } else {
-          loadFailed();
+          loadFailed("Could not activate " + entry.name + ": " + (error?.message || "unknown activation error"));
         }
-        resolve(false);
+        finish(false);
       }
     }, progress => {
-      if (ticket === loadSequence && progress.total > 0) showLoading(progress.loaded / progress.total);
-    }, error => {
-      if (ticket !== loadSequence) return resolve(false);
-      console.error("Model asset failed to load", asset, error);
-      if (!currentModel) loadFailed();
-      else {
-        const hint = document.getElementById("hint");
-        hint.textContent = `Could not load ${entry.name}. The previous model is still available.`;
-        hint.style.opacity = 1;
-        showLoading(1);
+      if (settled || ticket !== loadSequence) return;
+      if (progress.total > 0) {
+        const percent = Math.round(progress.loaded / progress.total * 100);
+        showLoading(progress.loaded / progress.total);
+        hint.textContent = "Loading " + entry.name + "… " + percent + "%";
+      } else {
+        hint.textContent = "Downloading " + entry.name + " model… " +
+          (progress.loaded / (1024 * 1024)).toFixed(1) + " MB";
       }
-      resolve(false);
+      hint.style.opacity = 1;
+    }, error => {
+      if (settled) return;
+      if (ticket !== loadSequence) { finish(false); return; }
+      const reason = error?.message || error?.target?.statusText || "network or GLB decode error";
+      console.error("[BoobLab] Model asset failed", { name: entry.name, asset, resolvedUrl: assetUrl, error });
+      showLoading(1);
+      if (!currentModel) loadFailed("Could not load " + entry.name + ": " + reason + " · " + assetUrl);
+      else {
+        hint.textContent = "Could not load " + entry.name + ": " + reason;
+        hint.style.opacity = 1;
+      }
+      finish(false);
     });
   });
 }
@@ -275,6 +321,9 @@ adultDetailsButton.addEventListener("click", async () => {
 async function start() {
   recordSafely(mountStatsPanel, () => ({ model: currentEntry?.name ?? "Loading model", mode: modes?.getActiveMode?.() ?? "Studio",
     quality, width: renderer.domElement.width, height: renderer.domElement.height, pixelRatio: renderer.getPixelRatio() }));
+  const hint = document.getElementById("hint");
+  hint.textContent = "Loading model catalogue…";
+  hint.style.opacity = 1;
   const catalogue = await loadModelCatalogue();
   modelCatalogue = catalogue;
   currentAppearance = catalogue.appearances[0];
@@ -300,6 +349,8 @@ async function start() {
   themeGallery = mountThemeGallery(applyTheme);
   applyTheme(currentTheme);
   const first = catalogue.models[0];
+  hint.textContent = "Preparing " + first.name + " model…";
+  hint.style.opacity = 1;
   const loaded = await switchModel(first);
   if (!loaded) throw new Error(`The default model could not be loaded: ${first.asset}`);
   gallery.setSelectedModel(first.id);
