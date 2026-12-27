@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { camera, renderer } from "./stage.js?v=7";
+import { camera, renderer } from "./stage.js?v=8";
 
 const SIZE = 256, SPAN = 0.36, RADIUS = 13, COOL_SECONDS = 2.8;
 const SAMPLE_STEP = 14, PICK_RADIUS = 0.022;
