@@ -12,7 +12,7 @@ import { dress, ornaments, swingBell } from "./christmas.js?v=2";
 import { fall, shakeSnow, startSnow } from "./snow.js?v=2";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
 import { loadModelCatalogue, mountModelGallery, normalizeGeometrySettings } from "./models.js";
-import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=12";
+import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=13";
 import { getTheme, mountThemeGallery } from "./themes.js?v=4";
 import { mountInterface } from "./ui.js?v=2";
 
@@ -250,28 +250,48 @@ function getLookSnapshot() {
 }
 
 async function loadLookSnapshot(snapshot) {
-  if (!snapshot) return;
-  const entry = modelCatalogue.models.find(item => item.id === snapshot.modelId);
-  const wantedAdultDetails = typeof snapshot.adultDetails === "boolean"
-    ? snapshot.adultDetails : adultDetailsEnabled;
-  if (entry && (entry.id !== currentEntry?.id || wantedAdultDetails !== adultDetailsEnabled)) {
-    const loaded = await switchModel(entry, wantedAdultDetails);
-    if (!loaded) return;
+  if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return false;
+  try {
+    const entry = modelCatalogue?.models?.find(item => item.id === snapshot.modelId);
+    if (typeof snapshot.modelId === "string" && !entry) return false;
+    const wantedAdultDetails = typeof snapshot.adultDetails === "boolean"
+      ? snapshot.adultDetails : adultDetailsEnabled;
+    if (entry && (entry.id !== currentEntry?.id || wantedAdultDetails !== adultDetailsEnabled)) {
+      const loaded = await switchModel(entry, wantedAdultDetails);
+      if (!loaded) return false;
+    }
+
+    const candidate = snapshot.appearance;
+    const savedAppearance = candidate && typeof candidate === "object" && !Array.isArray(candidate)
+      && typeof candidate.skinColor === "string" && /^#[0-9a-f]{6}$/i.test(candidate.skinColor)
+      ? {
+          ...candidate,
+          id: typeof candidate.id === "string" && candidate.id ? candidate.id : "custom",
+          name: typeof candidate.name === "string" ? candidate.name : "Custom",
+          undertone: typeof candidate.undertone === "string" ? candidate.undertone : "neutral",
+          skinColor: candidate.skinColor.toLowerCase(),
+        }
+      : null;
+    const appearance = savedAppearance ?? modelCatalogue?.appearances?.find(item => item.id === snapshot.appearanceId);
+    if (appearance) {
+      applyAppearance(appearance);
+      gallery?.setSelectedAppearance(appearance);
+    }
+
+    if (snapshot.wardrobe && typeof snapshot.wardrobe === "object" && !Array.isArray(snapshot.wardrobe)) {
+      wardrobePanel?.setConfig(snapshot.wardrobe);
+    }
+    if (snapshot.geometry && typeof snapshot.geometry === "object" && !Array.isArray(snapshot.geometry)) {
+      currentGeometry = normalizeGeometrySettings({ ...currentGeometry, ...snapshot.geometry });
+      setGeometrySettings(currentGeometry);
+      gallery?.setGeometry(currentGeometry);
+    }
+    if (typeof snapshot.themeId === "string") applyTheme(getTheme(snapshot.themeId));
+    return true;
+  } catch (error) {
+    console.error("[BoobLab] Saved configuration restore failed", error);
+    return false;
   }
-  const savedAppearance = snapshot.appearance && /^#[0-9a-f]{6}$/i.test(snapshot.appearance.skinColor ?? "")
-    ? snapshot.appearance : null;
-  const appearance = savedAppearance ?? modelCatalogue.appearances.find(item => item.id === snapshot.appearanceId);
-  if (appearance) {
-    applyAppearance(appearance);
-    gallery?.setSelectedAppearance(appearance);
-  }
-  if (snapshot.wardrobe) wardrobePanel?.setConfig(snapshot.wardrobe);
-  if (snapshot.geometry) {
-    currentGeometry = normalizeGeometrySettings({ ...currentGeometry, ...snapshot.geometry });
-    setGeometrySettings(currentGeometry);
-    gallery?.setGeometry(currentGeometry);
-  }
-  applyTheme(getTheme(snapshot.themeId));
 }
 function switchModel(entry, adultDetails = adultDetailsEnabled) {
   const asset = adultDetails ? entry.adultAsset : entry.asset;

@@ -218,6 +218,8 @@
     border-radius:.6rem;background:#1a101a;color:#eee;font:inherit; }
   #saved-look-actions { display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem; }
   #saved-look-actions button:disabled { opacity:.4; }
+  #saved-look-status { min-height:1.4em;margin:.55rem 0 0;color:#c4b4c4;font-size:.72rem;line-height:1.45; }
+  #saved-look-file { display:none !important; }
   #wardrobe-close-row,#themes-close-row { display:flex;justify-content:flex-end;margin-top:1rem; }
   #theme-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem; }
   .theme-option { display:grid;grid-template-columns:3.75rem minmax(0,1fr);grid-template-rows:auto auto;
@@ -999,7 +1001,7 @@
                "three/addons/": "./vendor/three/examples/jsm/",
                "./js/counter.js": "./js/counter.js?v=3", "./js/hud.js": "./js/hud.js?v=6",
                "./js/input.js": "./js/input.js?v=8", "./js/look.js": "./js/look.js?v=19",
-               "./js/physics.js": "./js/physics.js?v=7", "./js/stage.js": "./js/stage.js?v=8", "./js/models.js": "./js/models.js?v=8", "./js/wardrobe.js": "./js/wardrobe.js?v=12", "./js/themes.js": "./js/themes.js?v=4",
+               "./js/physics.js": "./js/physics.js?v=7", "./js/stage.js": "./js/stage.js?v=8", "./js/models.js": "./js/models.js?v=8", "./js/wardrobe.js": "./js/wardrobe.js?v=13", "./js/themes.js": "./js/themes.js?v=4",
                "./js/stats.js": "./js/stats.js?v=1" } }
 </script>
 </head>
@@ -1038,7 +1040,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.33</span>
+  <span id="app-version" class="version-pill">v0.2.0-alpha.34</span>
   <nav id="toolbar" aria-label="Main controls">
     <button id="models" class="chip" aria-label="Open model library" title="Model library">Models · Classic</button>
     <button id="look" class="chip" disabled aria-label="Cycle visual modes"><span aria-live="polite">Studio</span></button>
@@ -1087,7 +1089,7 @@
 <p>An interactive 3D soft-body physics playground with fictional adult models, configurable wardrobe, materials, environments and proportions.</p>
 <p>BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original attribution is preserved in this repository.</p>
 <h2>Privacy</h2>
-<p>No accounts, cookies or ads. Saved looks, simulator preferences, Statistics and session history are stored locally in this browser. Statistics are never uploaded and can be exported or deleted from the Stats panel.</p>
+<p>No accounts, cookies or ads. Saved looks, simulator preferences, Statistics and session history stay in browser storage where available; saved looks can be exported as JSON for backup or transfer. Statistics are never uploaded and can be exported or deleted from the Stats panel.</p>
 <p>Age acknowledgement: stored locally on this device. <button id="reset-age-ack" class="chip" type="button">Reset 18+ acknowledgement</button></p>
 <p class="shared">Motion and touch stay on your device. The page sends only counts (your boinks, how many by finger
 or hard, and your jiggles), with no ID, and keeps one connection open for the live totals.</p>
@@ -1185,11 +1187,17 @@ in memory while the page is open and a minute or two after, never on disk.</p>
       <select id="saved-look-list"><option value="">Choose a saved look</option></select>
     </div>
     <div id="saved-look-actions">
-      <button id="save-look" class="chip">Save look</button>
-      <button id="load-look" class="chip" disabled>Load</button>
-      <button id="duplicate-look" class="chip" disabled>Duplicate</button>
-      <button id="delete-look" class="chip" disabled>Delete</button>
+      <button id="save-look" class="chip" type="button">Save as new</button>
+      <button id="update-saved-look" class="chip" type="button" disabled>Update selected</button>
+      <button id="load-look" class="chip" type="button" disabled>Load</button>
+      <button id="duplicate-look" class="chip" type="button" disabled>Duplicate</button>
+      <button id="rename-saved-look" class="chip" type="button" disabled>Rename</button>
+      <button id="delete-look" class="chip" type="button" disabled>Delete</button>
+      <button id="export-saved-looks" class="chip" type="button" disabled>Export JSON</button>
+      <button id="import-saved-looks" class="chip" type="button">Import JSON</button>
+      <input id="saved-look-file" type="file" accept=".json,application/json" aria-label="Import saved-look JSON file">
     </div>
+    <p id="saved-look-status" role="status" aria-live="polite">Saved configurations stay in this browser unless exported.</p>
     <div id="wardrobe-close-row"><button id="wardrobe-close" class="chip">Done</button></div>
   </div>
 </dialog>
@@ -1296,6 +1304,6 @@ in memory while the page is open and a minute or two after, never on disk.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=45"></script>
+<script type="module" src="js/age-gate.js?v=46"></script>
 </body>
 </html>

@@ -114,3 +114,68 @@ test("the adult-only no-bra selection is gated and cannot leak into Clothing", (
     "triangle",
   );
 });
+
+
+test("saved-look normalization keeps valid legacy snapshots and removes unsafe entries", () => {
+  const source = {
+    id: "look-legacy",
+    name: "  Studio look  ",
+    snapshot: { modelId: "classic", geometry: { size: 1.1 } },
+  };
+  const normalized = wardrobeModule.normalizeSavedLooks([
+    source,
+    null,
+    { id: "broken", name: "Missing snapshot" },
+    { id: "empty", name: " ", snapshot: { modelId: "classic" } },
+  ]);
+  assert.equal(normalized.length, 1);
+  assert.equal(normalized[0].id, "look-legacy");
+  assert.equal(normalized[0].name, "Studio look");
+  assert.deepEqual(normalized[0].snapshot, source.snapshot);
+  assert.notEqual(normalized[0].snapshot, source.snapshot);
+});
+
+test("saved-look IDs are unique and the library is bounded to forty items", () => {
+  const values = Array.from({ length: 45 }, (_, index) => ({
+    id: index < 2 ? "duplicate-id" : "look-" + index,
+    name: "Look " + index,
+    snapshot: { modelId: "classic" },
+  }));
+  const normalized = wardrobeModule.normalizeSavedLooks(values);
+  assert.equal(normalized.length, 40);
+  assert.equal(new Set(normalized.map(item => item.id)).size, 40);
+});
+
+test("saved-look JSON export round-trips through the versioned import format", () => {
+  const looks = [{
+    id: "look-portable",
+    name: "Portable",
+    snapshot: {
+      modelId: "classic",
+      appearanceId: "custom",
+      appearance: { id: "custom", skinColor: "#a56a55" },
+      wardrobe: { fabric: "cotton" },
+      themeId: "studio",
+      geometry: { size: 1 },
+      adultDetails: false,
+    },
+  }];
+  const exported = wardrobeModule.serializeSavedLooks(looks, "2026-12-27T00:00:00.000Z");
+  const payload = JSON.parse(exported);
+  assert.equal(payload.format, "booblab-saved-looks");
+  assert.equal(payload.version, 1);
+  assert.equal(payload.exportedAt, "2026-12-27T00:00:00.000Z");
+  assert.deepEqual(wardrobeModule.parseSavedLooksImport(exported), looks);
+});
+
+test("saved-look import accepts the original local-storage array format", () => {
+  const legacy = [{ id: "old-format", name: "Old format", snapshot: { modelId: "classic" } }];
+  assert.deepEqual(wardrobeModule.parseSavedLooksImport(JSON.stringify(legacy)), legacy);
+});
+
+test("saved-look import rejects malformed, unsupported and empty payloads", () => {
+  assert.throws(() => wardrobeModule.parseSavedLooksImport("{"), /valid JSON/i);
+  assert.throws(() => wardrobeModule.parseSavedLooksImport(JSON.stringify({ format: "booblab-saved-looks", version: 2, looks: [] })), /supported/i);
+  assert.throws(() => wardrobeModule.parseSavedLooksImport("[]"), /no valid saved looks/i);
+  assert.throws(() => wardrobeModule.parseSavedLooksImport("x".repeat(2 * 1024 * 1024 + 1)), /2 MB/i);
+});
