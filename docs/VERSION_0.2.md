@@ -1,6 +1,15 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.28 — Model Library Expansion
+**Current preview:** 0.2.0-alpha.29 — Frame Fit & Visual Fidelity
+
+## Implemented in alpha.29
+
+- Normalizes absolute cup shaping offsets against each cup's authored dimensions, keeping bra padding, lift, coverage and support details proportionate across the model library.
+- Corrects Deep Frame and Tall Frame root-axis assignments in standard and optional 18+ GLBs, catalogue metadata and Blender presets. Deep Frame scales forward depth (Z); Tall Frame scales vertical height (Y).
+- Raises the Thermal sensor width from 320 to 960 pixels and the thermal source map from 256 to 512 pixels.
+- Reduces excess grain/mottling in Thermal and X-ray while preserving their visual palettes and motion/contact response.
+- Expands the film source map to 1024 and touch-heat buffer to 256 pixels.
+- Aligns Heat, Look, Modes and the application to one cached Stage renderer instance.
 
 ## Implemented in alpha.28
 
