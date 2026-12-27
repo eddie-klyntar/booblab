@@ -53,3 +53,7 @@ The procedural Studio reflection canvas is marked as sRGB and uses explicit mip 
 8. Check reduced-motion preferences and ensure environment motion remains reduced as before.
 
 Browser/WebGL validation on the target device is still required before this PR is considered ready to merge.
+
+### Shared runtime module identity
+
+Christmas ornaments and snow effects now import the same versioned input, physics, skin-material, and stage modules as the main simulator. Their entry modules use explicit cache-busted URLs so a refreshed Alpha 32 build does not retain the older accessory module graph.
