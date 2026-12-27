@@ -524,6 +524,11 @@
   }
 
 
+  /* Shared status strip also stays legible when the Classic layout is selected. */
+  #status-controls {position:fixed;top:3.35rem;left:.75rem;z-index:11;display:flex;align-items:center;gap:.35rem;}
+  #status-controls .chip {min-height:1.8rem;padding:.34rem .68rem;border:1px solid #ffffff26;border-radius:999px;
+    background:#171620c7;color:#ded4e0;font:650 .67rem/1 system-ui,sans-serif;white-space:nowrap;}
+  @media(max-width:38rem){body[data-interface="classic"] #status-controls{top:6.65rem;left:.55rem;}}
   /* Alpha 31.1 — simplify the Signature HUD and make status/actions legible at a glance. */
   body[data-interface="signature"] #status-controls {
     position:fixed;top:3.35rem;left:.82rem;z-index:20;display:flex;align-items:center;gap:.35rem;
@@ -874,7 +879,6 @@ in memory while the page is open and a minute or two after, never on disk.</p>
       <button id="modes-close" class="chip" type="button">Done</button>
     </div>
     <div id="mode-groups" aria-label="Visual modes"></div>
-    <div id="modes-close-row"><button class="chip" type="button" onclick="document.getElementById('modes-card').close()">Close library</button></div>
   </div>
 </dialog>
 
@@ -916,6 +920,6 @@ in memory while the page is open and a minute or two after, never on disk.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=36"></script>
+<script type="module" src="js/age-gate.js?v=37"></script>
 </body>
 </html>
