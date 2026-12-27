@@ -13,6 +13,14 @@ const SHAPE_PROFILES = [
   { id: "wide-set", name: "Wide-set", description: "Increased spacing between sides.", values: { size: 1.0, width: 1.0, projection: 0.96, spacing: 1.18, fullness: 0.98, vertical: 1.0, asymmetry: 0 } },
   { id: "tall", name: "Taller profile", description: "More vertical distribution.", values: { size: 1.0, width: 0.98, projection: 1.0, spacing: 1.0, fullness: 1.02, vertical: 1.17, asymmetry: 0 } },
   { id: "soft-low", name: "Soft / low", description: "A lower, gently distributed profile.", values: { size: 1.0, width: 1.03, projection: 1.01, spacing: 1.0, fullness: 1.05, vertical: 0.88, asymmetry: 0.01 } },
+  { id: "petite-rounded", name: "Petite rounded", description: "Compact scale with a little more central fullness.", values: { size: 0.88, width: 0.96, projection: 0.98, spacing: 1.0, fullness: 1.05, vertical: 0.96, asymmetry: 0 } },
+  { id: "full-rounded", name: "Full rounded", description: "More overall volume with a balanced rounded profile.", values: { size: 1.20, width: 1.14, projection: 1.16, spacing: 1.0, fullness: 1.18, vertical: 1.04, asymmetry: 0.01 } },
+  { id: "wide-shallow", name: "Wide shallow", description: "Broader lateral distribution with reduced forward projection.", values: { size: 1.0, width: 1.24, projection: 0.78, spacing: 1.12, fullness: 1.02, vertical: 0.95, asymmetry: 0 } },
+  { id: "narrow-projected", name: "Narrow projected", description: "A closer-set profile with more forward projection.", values: { size: 1.02, width: 0.92, projection: 1.22, spacing: 0.90, fullness: 1.02, vertical: 1.0, asymmetry: 0 } },
+  { id: "tall-tapered", name: "Tall tapered", description: "More vertical distribution with a narrower upper profile.", values: { size: 1.0, width: 0.98, projection: 1.0, spacing: 1.0, fullness: 0.98, vertical: 1.26, asymmetry: 0 } },
+  { id: "low-full", name: "Low-set full", description: "A lower vertical profile with a fuller overall volume.", values: { size: 1.08, width: 1.08, projection: 1.08, spacing: 1.04, fullness: 1.14, vertical: 0.84, asymmetry: 0.02 } },
+  { id: "wide-rounded", name: "Wide rounded", description: "More lateral spacing and a softly rounded profile.", values: { size: 1.04, width: 1.14, projection: 1.04, spacing: 1.22, fullness: 1.08, vertical: 1.0, asymmetry: 0.01 } },
+  { id: "natural-asymmetric", name: "Natural asymmetry", description: "A subtle left-to-right difference over balanced proportions.", values: { size: 1.0, width: 1.02, projection: 1.0, spacing: 1.0, fullness: 1.02, vertical: 1.0, asymmetry: 0.06 } },
 ];
 
 export async function loadModelCatalogue() {
