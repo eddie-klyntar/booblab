@@ -344,10 +344,10 @@ vec3 motionDiagnostic(float light, float hem) {
   float intensity = clamp(speed, 0.0, 1.0);
   float sweep = 0.5 + 0.5 * sin(vRest.y * 54.0 - uTime * 3.2);
   vec3 still = vec3(0.035, 0.075, 0.16);
-  vec3 active = mix(vec3(0.02, 0.78, 0.92), vec3(1.0, 0.36, 0.10),
+  vec3 motionColour = mix(vec3(0.02, 0.78, 0.92), vec3(1.0, 0.36, 0.10),
                     smoothstep(0.25, 0.88, intensity));
-  vec3 colour = mix(still, active, smoothstep(0.025, 0.48, intensity));
-  colour += active * sweep * intensity * 0.16;
+  vec3 colour = mix(still, motionColour, smoothstep(0.025, 0.48, intensity));
+  colour += motionColour * sweep * intensity * 0.16;
   return colour * (0.56 + 0.44 * light) - vec3(0.07 * hem);
 }
 vec3 contourDiagnostic(float light, float hem) {
