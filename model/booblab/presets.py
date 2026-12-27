@@ -1,6 +1,6 @@
 """BoobLab Blender model-generation helpers."""
 
-CATALOGUE_VERSION = "0.2.0-alpha.28"
+CATALOGUE_VERSION = "0.2.0-alpha.29"
 
 APPEARANCES = [
     {"id": "light", "name": "Light", "skinColor": "#d0a087", "undertone": "neutral"},
@@ -113,7 +113,7 @@ PRESETS = [
         "asset": "models/deep-frame.glb",
         "adultAsset": "models/deep-frame-18plus.glb",
         "geometry": {"size": 1.0, "width": 1.0, "projection": 1.08, "vertical": 1.02, "spacing": 1.0, "fullness": 1.08, "shape": "round"},
-        "modelScale": [1.0, 1.10, 1.0],
+        "modelScale": [1.0, 1.0, 1.10],
         "physics": {"frequencyScale": 0.98, "dampingScale": 1.02, "contactRadiusScale": 1.09},
         "fabricColor": "#8c314a",
     },
@@ -125,7 +125,7 @@ PRESETS = [
         "asset": "models/tall-frame.glb",
         "adultAsset": "models/tall-frame-18plus.glb",
         "geometry": {"size": 1.0, "width": 0.98, "projection": 0.99, "vertical": 1.08, "spacing": 1.0, "fullness": 1.0, "shape": "teardrop"},
-        "modelScale": [0.98, 1.0, 1.08],
+        "modelScale": [0.98, 1.08, 1.0],
         "physics": {"frequencyScale": 1.0, "dampingScale": 1.0, "contactRadiusScale": 1.05},
         "fabricColor": "#a13c59",
     },
