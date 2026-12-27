@@ -12,9 +12,10 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
-- Ten animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, fixed neutral portrait lighting, and adaptive-quality rendering
+- Fifteen animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, fixed neutral portrait lighting, and adaptive-quality rendering
 - Wardrobe Studio with 17 bra profiles plus a separate Clothing category that generates skinned sports-bra, crop-top and tank-top coverage meshes at runtime; 18 fabric finishes and persistent saved-look settings; the Clothing catalogue is intentionally limited to these three original styles
-- Studio rendering modes, procedural audio, zoom, snow effects, and adaptive quality
+- Twenty-five shader-backed Studio visual modes, procedural audio, zoom, snow effects, and adaptive quality
+- BoobLab Signature as the default compact liquid-glass interface, with the original toolbar preserved as a selectable Classic layout
 - Runtime controls for additional geometry adjustments
 - Twenty-five complexion/undertone presets plus a custom skin-colour picker, independent of geometry
 
@@ -59,6 +60,16 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - A single Windows helper creates and opens the authoring workspace, then resumes the build after Blender is saved and closed.
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
+
+## Version 0.2.0-alpha.31 — BoobLab Signature & Experience
+
+- Introduces BoobLab Signature as the default interface: a compact floating liquid-glass control dock, small status chips and restrained panel transitions keep the model as the visual focus.
+- Preserves the previous toolbar as a selectable Classic interface. The layout preference is saved locally under a stable version-independent key and survives reloads and app updates.
+- Keeps the existing controls and application systems shared by both layouts; switching layouts does not duplicate the scene, model, physics, wardrobe, themes or statistics state.
+- Expands Studio visual modes from 17 to 25 with Clay, Surface Normals, Depth Map, Curvature, Silhouette, Motion Field, Contours and Cinematic shader-backed modes.
+- Expands portrait-first environments from 10 to 15 with Rainy Window, Midnight Gallery, Golden Hour Loft, Autumn Conservatory and Deep Ocean.
+- Gives each new environment its own procedural background composition, lighting profile and restrained motion language, with details concentrated around the edges to protect the model's visual priority.
+- Refines the new environment's particle loops, backdrop transitions, responsive dock behaviour and reduced-motion handling. Existing models, wardrobe, 18+ assets, audio, physics and persistent Stats storage remain in place.
 
 ## Version 0.2.0-alpha.30 — Persistent Statistics & Simulation Analytics
 
