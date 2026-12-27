@@ -60,6 +60,15 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
+## Version 0.2.0-alpha.29 — Frame Fit & Visual Fidelity
+
+- Normalizes cup padding, lift, coverage and support offsets against each cup's authored width, height and depth, helping the existing bra profiles stay proportionate across petite, fuller, wide-set and Alpha 28 frame models.
+- Corrects the Deep Frame / Tall Frame axis assignment: local Y is vertical height and Z is forward depth. Deep Frame now adds Z depth; Tall Frame adds Y height. Standard and optional 18+ GLBs, catalogue metadata and Blender presets stay aligned.
+- Raises the Thermal sensor render target from 320 to 960 pixels across the model width and expands the thermal source map from 256 to 512 pixels.
+- Reduces excessive random mottling in Thermal and X-ray while preserving their visual palettes and motion/contact response.
+- Expands the film source map to 1024 pixels and the touch-heat buffer to 256 pixels.
+- Aligns Heat, Look, Modes and the main application to one cached Stage renderer instance, fixing heat-pointer input attaching to a detached renderer.
+
 ## Version 0.2.0-alpha.28 — Model Library Expansion
 
 - Expands the selectable rigged GLB library from four to eight models with Narrow Frame, Broad Frame, Deep Frame and Tall Frame variants.
