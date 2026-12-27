@@ -6,7 +6,7 @@ import { film, warmth } from "./imaging.js?v=2";
 import { noiseMap, surface } from "./look.js?v=17";
 import { springs } from "./physics.js?v=7";
 import { fragmentShader, vertexShader } from "./shaders.js?v=10";
-import { fade, thermalCamera } from "./stage.js?v=6";
+import { fade, thermalCamera } from "./stage.js?v=7";
 import { recordModeChange } from "./stats.js?v=1";
 import { strainGeometry } from "./strain.js";
 
