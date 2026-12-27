@@ -1,7 +1,7 @@
 import { finishes } from "./finishes.js";
 import { FADE } from "./look.js?v=18";
 import { SPAN } from "./imaging.js";
-import { FADE_W } from "./stage.js?v=7";
+import { FADE_W } from "./stage.js?v=6";
 import { areaChange } from "./strain.js";
 
 const VARYINGS = `
@@ -241,6 +241,64 @@ vec3 carbonWeave(float light, float hem) {
   return col * (0.42 + 0.64 * light) + vec3(0.04 * hem);
 }
 
+void main() {
+  vec3 n = normalize(vNormal), view = normalize(vEye), r = reflect(-view, n);
+  float face = clamp(dot(n, view), 0.0, 1.0);
+  float light = 0.5 + 0.5 * dot(n, normalize(vec3(-0.65, 0.82, 0.68)));
+  float hem = uCup ? 1.0 - smoothstep(0.17, 0.28, vMask) : (uCloth ? 1.0 : 0.0);
+  vec3 col;
+  if (uMode == THERMAL) col = thermal(hem);
+  else if (uMode == MESH) col = wire(face, light, hem);
+  else if (uMode == XRAY) col = radiograph(hem);
+  else if (uMode == METAL) col = metal(n, view, face, hem);
+  else if (uMode == BUBBLE) col = soap(r, face, hem);
+  else if (uMode == JELLY) col = jelly(n, view, r, face, hem);
+  else if (uMode == STRESS) col = stress(face, light, hem);
+  else if (uMode == PEARL) col = pearlescent(n, view, face, hem);
+  else if (uMode == AURORA) col = aurora(light, hem);
+  else if (uMode == LAVA) col = molten(light, hem);
+  else if (uMode == FROST) col = frost(light, hem);
+  else if (uMode == HOLO) col = hologram(light, hem);
+  else if (uMode == NEON) col = neonPulse(light, hem);
+  else if (uMode == PORCELAIN) col = porcelain(light, hem);
+  else if (uMode == CARBON) col = carbonWeave(light, hem);
+  else col = touchHeat(r, face, light, hem);
+  float contact = uCloth || uMode == THERMAL || uMode == XRAY ? 1.0 : mix(0.48, 1.0, vMask);
+  gl_FragColor = vec4(clamp(col * contact, 0.0, 1.0), 1.0);
+  ${FADE}
+}`;
+
+
+export const diagnosticVertexShader = `
+varying vec3 vNormal, vEye, vRest;
+varying float vDepth;
+uniform float uLift;
+#include <skinning_pars_vertex>
+void main() {
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  #include <project_vertex>
+  vRest = position;
+  vDepth = transformed.z;
+  vNormal = normalMatrix * objectNormal;
+  vEye = -mvPosition.xyz;
+  vec4 nearer = projectionMatrix * (mvPosition + vec4(0.0, 0.0, uLift, 0.0));
+  gl_Position.z = nearer.z / nearer.w * gl_Position.w;
+}
+`;
+
+export const diagnosticFragmentShader = `
+varying vec3 vNormal, vEye, vRest;
+varying float vDepth;
+uniform int uMode;
+uniform bool uCloth, uCup;
+uniform float uTime;
+uniform vec2 uSpeed;
+uniform vec4 uFade;
+uniform sampler2D uNoise;
 
 vec3 claySurface(float light, float hem) {
   vec2 p = vRest.xy * 84.0;
@@ -313,36 +371,20 @@ vec3 cinematicDiagnostic(float face, float light, float hem) {
 }
 
 void main() {
-  vec3 n = normalize(vNormal), view = normalize(vEye), r = reflect(-view, n);
+  vec3 n = normalize(vNormal), view = normalize(vEye);
   float face = clamp(dot(n, view), 0.0, 1.0);
   float light = 0.5 + 0.5 * dot(n, normalize(vec3(-0.65, 0.82, 0.68)));
-  float hem = uCup ? 1.0 - smoothstep(0.17, 0.28, vMask) : (uCloth ? 1.0 : 0.0);
+  float hem = uCloth ? 1.0 : 0.0;
   vec3 col;
-  if (uMode == THERMAL) col = thermal(hem);
-  else if (uMode == MESH) col = wire(face, light, hem);
-  else if (uMode == XRAY) col = radiograph(hem);
-  else if (uMode == METAL) col = metal(n, view, face, hem);
-  else if (uMode == BUBBLE) col = soap(r, face, hem);
-  else if (uMode == JELLY) col = jelly(n, view, r, face, hem);
-  else if (uMode == STRESS) col = stress(face, light, hem);
-  else if (uMode == PEARL) col = pearlescent(n, view, face, hem);
-  else if (uMode == AURORA) col = aurora(light, hem);
-  else if (uMode == LAVA) col = molten(light, hem);
-  else if (uMode == FROST) col = frost(light, hem);
-  else if (uMode == HOLO) col = hologram(light, hem);
-  else if (uMode == NEON) col = neonPulse(light, hem);
-  else if (uMode == PORCELAIN) col = porcelain(light, hem);
-  else if (uMode == CARBON) col = carbonWeave(light, hem);
-  else if (uMode == 17) col = claySurface(light, hem);
+  if (uMode == 17) col = claySurface(light, hem);
   else if (uMode == 18) col = normalDiagnostic(n);
   else if (uMode == 19) col = depthDiagnostic(hem);
   else if (uMode == 20) col = curvatureDiagnostic(face, light, hem);
   else if (uMode == 21) col = silhouetteDiagnostic(face, light, hem);
   else if (uMode == 22) col = motionDiagnostic(light, hem);
   else if (uMode == 23) col = contourDiagnostic(light, hem);
-  else if (uMode == 24) col = cinematicDiagnostic(face, light, hem);
-  else col = touchHeat(r, face, light, hem);
-  float contact = uCloth || uMode == THERMAL || uMode == XRAY ? 1.0 : mix(0.48, 1.0, vMask);
-  gl_FragColor = vec4(clamp(col * contact, 0.0, 1.0), 1.0);
+  else col = cinematicDiagnostic(face, light, hem);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   ${FADE}
-}`;
+}
+`;
