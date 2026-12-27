@@ -1021,7 +1021,16 @@ export function updateThemeEnvironment(dt) {
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.rotation += p.spin * dt;
-    if (p.y < -.57) { p.y = .50 + Math.random() * .08; p.x = Math.random() < .5 ? -.84 - Math.random() * .18 : .84 + Math.random() * .18; }
+    if (id === "rainy-window" && p.y > .57) {
+      p.y = -.52;
+      p.x = p.x < 0 ? -.82 - Math.random() * .16 : .82 + Math.random() * .16;
+    } else if (id === "autumn-conservatory" && p.y > .57) {
+      p.y = -.52;
+      p.x = p.x < 0 ? -.82 - Math.random() * .16 : .82 + Math.random() * .16;
+    } else if (p.y < -.57) {
+      p.y = .50 + Math.random() * .08;
+      p.x = Math.random() < .5 ? -.84 - Math.random() * .18 : .84 + Math.random() * .18;
+    }
     if (p.x < -1.08) p.x = 1.08;
     if (p.x > 1.08) p.x = -1.08;
     dummy.position.set(p.x, p.y, p.z);
