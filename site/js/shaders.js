@@ -241,6 +241,77 @@ vec3 carbonWeave(float light, float hem) {
   return col * (0.42 + 0.64 * light) + vec3(0.04 * hem);
 }
 
+
+vec3 claySurface(float light, float hem) {
+  vec2 p = vRest.xy * 84.0;
+  float grain = texture2D(uNoise, p * 0.035).r - 0.5;
+  float fine = texture2D(uNoise, p * 0.14).g - 0.5;
+  vec3 base = uCloth ? vec3(0.49, 0.22, 0.20) : vec3(0.66, 0.39, 0.30);
+  float softShade = 0.38 + 0.70 * light;
+  vec3 colour = base * softShade + vec3(grain * 0.055 + fine * 0.018);
+  float edge = pow(1.0 - max(0.0, dot(normalize(vNormal), normalize(vEye))), 2.4);
+  return colour + vec3(0.12, 0.055, 0.035) * edge - vec3(0.075 * hem);
+}
+vec3 normalDiagnostic(vec3 n) {
+  return clamp(normalize(n) * 0.5 + 0.5, 0.0, 1.0);
+}
+vec3 depthDiagnostic(float hem) {
+  float depth = clamp((vDepth + 0.24) * 2.15, 0.0, 1.0);
+  vec3 nearColour = vec3(0.08, 0.68, 0.83);
+  vec3 midColour = vec3(0.36, 0.25, 0.78);
+  vec3 farColour = vec3(0.96, 0.47, 0.19);
+  vec3 colour = mix(nearColour, midColour, smoothstep(0.08, 0.58, depth));
+  colour = mix(colour, farColour, smoothstep(0.48, 0.94, depth));
+  return colour * (0.78 + 0.22 * (1.0 - hem));
+}
+vec3 curvatureDiagnostic(float face, float light, float hem) {
+  vec3 n = normalize(vNormal);
+  float curvature = clamp((length(dFdx(n)) + length(dFdy(n))) * 1.45, 0.0, 1.0);
+  float ridge = smoothstep(0.12, 0.56, curvature);
+  vec3 cool = vec3(0.035, 0.17, 0.29);
+  vec3 colour = mix(cool, vec3(0.12, 0.72, 0.83), smoothstep(0.03, 0.25, curvature));
+  colour = mix(colour, vec3(0.98, 0.56, 0.19), ridge * 0.78);
+  return colour * (0.58 + light * 0.42) - vec3(0.12 * hem);
+}
+vec3 silhouetteDiagnostic(float face, float light, float hem) {
+  float rim = pow(1.0 - face, 2.35);
+  vec3 deep = uCloth ? vec3(0.025, 0.014, 0.042) : vec3(0.018, 0.025, 0.045);
+  vec3 edge = mix(vec3(0.10, 0.68, 0.86), vec3(0.91, 0.38, 0.68),
+                  0.5 + 0.5 * sin(vRest.y * 8.0 + uTime * 0.3));
+  return deep * (0.72 + light * 0.18) + edge * smoothstep(0.18, 0.92, rim) * 0.96
+    + vec3(0.08 * hem);
+}
+vec3 motionDiagnostic(float light, float hem) {
+  float speed = mix(uSpeed.y, uSpeed.x, smoothstep(-0.03, 0.03, vRest.x));
+  float intensity = clamp(speed, 0.0, 1.0);
+  float sweep = 0.5 + 0.5 * sin(vRest.y * 54.0 - uTime * 3.2);
+  vec3 still = vec3(0.035, 0.075, 0.16);
+  vec3 active = mix(vec3(0.02, 0.78, 0.92), vec3(1.0, 0.36, 0.10),
+                    smoothstep(0.25, 0.88, intensity));
+  vec3 colour = mix(still, active, smoothstep(0.025, 0.48, intensity));
+  colour += active * sweep * intensity * 0.16;
+  return colour * (0.56 + 0.44 * light) - vec3(0.07 * hem);
+}
+vec3 contourDiagnostic(float light, float hem) {
+  float bands = (vRest.y + 0.48) * 27.0 + 0.15 * sin(vRest.x * 8.0);
+  float line = 1.0 - smoothstep(0.025, 0.10, abs(fract(bands) - 0.5));
+  float region = 0.5 + 0.5 * sin(vRest.x * 7.0 + vRest.y * 2.6);
+  vec3 base = mix(vec3(0.055, 0.12, 0.23), vec3(0.18, 0.31, 0.48), region);
+  vec3 ink = uCloth ? vec3(1.0, 0.64, 0.36) : vec3(0.55, 0.91, 0.98);
+  return mix(base, ink, line * 0.88) * (0.62 + 0.38 * light) - vec3(0.12 * hem);
+}
+vec3 cinematicDiagnostic(float face, float light, float hem) {
+  float diffuse = clamp(light, 0.0, 1.0);
+  vec3 shadow = uCloth ? vec3(0.12, 0.045, 0.075) : vec3(0.20, 0.10, 0.10);
+  vec3 midtone = uCloth ? vec3(0.58, 0.12, 0.20) : vec3(0.72, 0.43, 0.34);
+  vec3 highlight = uCloth ? vec3(0.98, 0.39, 0.32) : vec3(1.0, 0.78, 0.63);
+  vec3 colour = mix(shadow, midtone, smoothstep(0.10, 0.76, diffuse));
+  colour = mix(colour, highlight, pow(max(0.0, face), 5.0) * 0.23);
+  float rim = pow(1.0 - face, 3.0);
+  colour += vec3(0.11, 0.17, 0.24) * rim * 0.32;
+  return colour - vec3(0.07 * hem);
+}
+
 void main() {
   vec3 n = normalize(vNormal), view = normalize(vEye), r = reflect(-view, n);
   float face = clamp(dot(n, view), 0.0, 1.0);
@@ -262,6 +333,14 @@ void main() {
   else if (uMode == NEON) col = neonPulse(light, hem);
   else if (uMode == PORCELAIN) col = porcelain(light, hem);
   else if (uMode == CARBON) col = carbonWeave(light, hem);
+  else if (uMode == CLAY) col = claySurface(light, hem);
+  else if (uMode == NORMALS) col = normalDiagnostic(n);
+  else if (uMode == DEPTH) col = depthDiagnostic(hem);
+  else if (uMode == CURVATURE) col = curvatureDiagnostic(face, light, hem);
+  else if (uMode == SILHOUETTE) col = silhouetteDiagnostic(face, light, hem);
+  else if (uMode == MOTION) col = motionDiagnostic(light, hem);
+  else if (uMode == CONTOUR) col = contourDiagnostic(light, hem);
+  else if (uMode == CINEMA) col = cinematicDiagnostic(face, light, hem);
   else col = touchHeat(r, face, light, hem);
   float contact = uCloth || uMode == THERMAL || uMode == XRAY ? 1.0 : mix(0.48, 1.0, vMask);
   gl_FragColor = vec4(clamp(col * contact, 0.0, 1.0), 1.0);
