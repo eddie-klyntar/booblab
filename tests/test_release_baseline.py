@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+JS = SITE / "js"
+
+EXPECTED_SHARED_VERSIONS = {
+    "stage.js": "8",
+    "look.js": "19",
+    "input.js": "8",
+    "physics.js": "7",
+}
+
+EXPECTED_IMPORT_MAP = {
+    "./js/input.js": "./js/input.js?v=8",
+    "./js/look.js": "./js/look.js?v=19",
+    "./js/physics.js": "./js/physics.js?v=7",
+    "./js/stage.js": "./js/stage.js?v=8",
+    "./js/models.js": "./js/models.js?v=8",
+    "./js/wardrobe.js": "./js/wardrobe.js?v=12",
+    "./js/themes.js": "./js/themes.js?v=4",
+}
+
+
+def read_import_map():
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    match = re.search(
+        r'<script\s+type="importmap">\s*(\{[\s\S]*?\})\s*</script>',
+        html,
+    )
+    if not match:
+        raise AssertionError("site/index.html has no valid import map block.")
+    return json.loads(match.group(1)), html
+
+
+class ReleaseBaselineTests(unittest.TestCase):
+    def test_release_label_is_consistent_across_app_readme_and_version_history(self):
+        _, html = read_import_map()
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        version_doc = (ROOT / "docs" / "VERSION_0.2.md").read_text(encoding="utf-8")
+
+        self.assertIn("v0.2.0-alpha.33", html)
+        self.assertIn("0.2.0-alpha.33", readme)
+        self.assertIn("**Current preview:** 0.2.0-alpha.33", version_doc)
+        self.assertIn("Version 0.2.0-alpha.33", readme)
+        self.assertIn("Implemented in alpha.33", version_doc)
+
+    def test_signature_documentation_matches_the_current_control_deck_layout(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        version_doc = (ROOT / "docs" / "VERSION_0.2.md").read_text(encoding="utf-8")
+        self.assertIn("left-side Workspace rail", readme)
+        self.assertIn("distinct studio control-deck layout", readme)
+        self.assertIn("left Workspace rail", version_doc)
+        self.assertNotIn("compact floating liquid-glass control dock", readme)
+        self.assertNotIn("default compact liquid-glass layout", version_doc)
+
+    def test_import_map_targets_are_present_and_current(self):
+        imports, _ = read_import_map()
+        for specifier, expected_target in EXPECTED_IMPORT_MAP.items():
+            self.assertEqual(imports.get(specifier), expected_target, specifier)
+
+        for target in imports.values():
+            local = target.split("?", 1)[0]
+            path = (SITE / local.removeprefix("./")).resolve()
+            if local.endswith("/"):
+                self.assertTrue(path.is_dir(), target)
+            else:
+                self.assertTrue(path.is_file(), target)
+
+    def test_stateful_module_versions_are_consistent_across_runtime_sources(self):
+        references = {name: set() for name in EXPECTED_SHARED_VERSIONS}
+        for path in sorted(JS.glob("*.js")):
+            source = path.read_text(encoding="utf-8")
+            for name in EXPECTED_SHARED_VERSIONS:
+                pattern = rf'["\'](?:\./)?{re.escape(name)}\?v=(\d+)["\']'
+                references[name].update(re.findall(pattern, source))
+
+        for name, expected in EXPECTED_SHARED_VERSIONS.items():
+            self.assertTrue(references[name], f"No versioned runtime references found for {name}.")
+            self.assertEqual(references[name], {expected}, f"Conflicting module copies for {name}.")
+
+    def test_main_entrypoint_chain_resolves_to_real_modules(self):
+        html = (SITE / "index.html").read_text(encoding="utf-8")
+        age_gate = (JS / "age-gate.js").read_text(encoding="utf-8")
+        main_import = re.search(r'import\("\./main\.js\?v=(\d+)"\)', age_gate)
+        age_script = re.search(r'<script\s+type="module"\s+src="js/age-gate\.js\?v=(\d+)"', html)
+
+        self.assertIsNotNone(main_import)
+        self.assertIsNotNone(age_script)
+        self.assertTrue((JS / "main.js").is_file())
+        self.assertTrue((JS / "age-gate.js").is_file())
+
+    def test_alpha34_handoff_is_documented_without_marking_it_complete(self):
+        handoff = (ROOT / "docs" / "PRE_ALPHA34_BASELINE.md").read_text(encoding="utf-8")
+        self.assertIn("Alpha 34", handoff)
+        self.assertIn("Workspace Profiles", handoff)
+        self.assertIn("Toolbar Customization", handoff)
+        self.assertIn("Recovery Management", handoff)
+        self.assertIn("feature freeze", handoff.lower())
+        self.assertIn("not started", handoff.lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
