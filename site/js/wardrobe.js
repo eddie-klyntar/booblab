@@ -557,11 +557,153 @@ export function applyWardrobe(model, config, appearance, materialFor, adultDetai
   });
 }
 
-function readSaved(){
-  try{return JSON.parse(localStorage.getItem("booblab.savedLooks.v1")??"[]");}
-  catch{return [];}
+const SAVED_LOOKS_KEY = "booblab.savedLooks.v1";
+const SAVED_LOOKS_LIMIT = 40;
+const SAVED_LOOKS_IMPORT_LIMIT = 2 * 1024 * 1024;
+const SAVED_LOOK_SNAPSHOT_FIELDS = ["modelId", "appearanceId", "appearance", "wardrobe", "themeId", "geometry", "adultDetails"];
+
+function createSavedLookId() {
+  try {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  } catch { /* Secure-context crypto may be unavailable. */ }
+  return "look-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
 }
-function writeSaved(items){localStorage.setItem("booblab.savedLooks.v1",JSON.stringify(items));}
+
+function cloneSavedLookValue(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+export function normalizeSavedLooks(value) {
+  if (!Array.isArray(value)) return [];
+  const result = [];
+  const ids = new Set();
+  for (const candidate of value) {
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) continue;
+    if (!candidate.snapshot || typeof candidate.snapshot !== "object" || Array.isArray(candidate.snapshot)) continue;
+    if (!SAVED_LOOK_SNAPSHOT_FIELDS.some(key => Object.prototype.hasOwnProperty.call(candidate.snapshot, key))) continue;
+    let snapshot;
+    try { snapshot = cloneSavedLookValue(candidate.snapshot); }
+    catch { continue; }
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) continue;
+    const name = String(candidate.name ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 32);
+    if (!name) continue;
+    let id = String(candidate.id ?? "").trim();
+    if (!/^[a-zA-Z0-9._:-]{1,96}$/.test(id) || ids.has(id)) id = createSavedLookId();
+    while (ids.has(id)) id = createSavedLookId();
+    ids.add(id);
+    result.push({ id, name, snapshot });
+    if (result.length >= SAVED_LOOKS_LIMIT) break;
+  }
+  return result;
+}
+
+export function serializeSavedLooks(value, exportedAt = new Date().toISOString()) {
+  return JSON.stringify({
+    format: "booblab-saved-looks",
+    version: 1,
+    exportedAt,
+    looks: normalizeSavedLooks(value),
+  }, null, 2);
+}
+
+export function parseSavedLooksImport(contents) {
+  if (typeof contents !== "string" || contents.length > SAVED_LOOKS_IMPORT_LIMIT) {
+    throw new Error("The saved-look file is empty or larger than 2 MB.");
+  }
+  let payload;
+  try { payload = JSON.parse(contents); }
+  catch { throw new Error("The selected file is not valid JSON."); }
+  let items;
+  if (Array.isArray(payload)) {
+    items = payload;
+  } else if (payload && payload.format === "booblab-saved-looks" && payload.version === 1 && Array.isArray(payload.looks)) {
+    items = payload.looks;
+  } else {
+    throw new Error("This is not a supported BoobLab saved-look export (version 1).");
+  }
+  const looks = normalizeSavedLooks(items);
+  if (!looks.length) throw new Error("The file contains no valid saved looks.");
+  return looks;
+}
+
+let savedLooksStorage = null;
+let savedLooksStorageChecked = false;
+let savedLooksMemory = [];
+
+function getSavedLooksStorage() {
+  if (savedLooksStorageChecked) return savedLooksStorage;
+  savedLooksStorageChecked = true;
+  for (const [key, mode] of [["localStorage", "device"], ["sessionStorage", "tab"]]) {
+    try {
+      const storage = window[key];
+      const probe = SAVED_LOOKS_KEY + ".probe";
+      storage.setItem(probe, "ok");
+      storage.removeItem(probe);
+      savedLooksStorage = { storage, mode };
+      return savedLooksStorage;
+    } catch { /* Try the next browser storage layer. */ }
+  }
+  savedLooksStorage = { storage: null, mode: "memory" };
+  return savedLooksStorage;
+}
+
+function readSaved() {
+  const backend = getSavedLooksStorage();
+  if (!backend.storage) return [...savedLooksMemory];
+  try {
+    const raw = backend.storage.getItem(SAVED_LOOKS_KEY);
+    savedLooksMemory = normalizeSavedLooks(raw ? JSON.parse(raw) : []);
+    return [...savedLooksMemory];
+  } catch {
+    savedLooksStorage = { storage: null, mode: "memory" };
+    savedLooksStorageChecked = true;
+    return [...savedLooksMemory];
+  }
+}
+
+function writeSaved(items) {
+  savedLooksMemory = normalizeSavedLooks(items);
+  const serialized = JSON.stringify(savedLooksMemory);
+  const backend = getSavedLooksStorage();
+  if (backend.storage) {
+    try {
+      backend.storage.setItem(SAVED_LOOKS_KEY, serialized);
+      return backend.mode;
+    } catch {
+      if (backend.mode === "device") {
+        try {
+          const storage = window.sessionStorage;
+          storage.setItem(SAVED_LOOKS_KEY, serialized);
+          savedLooksStorage = { storage, mode: "tab" };
+          savedLooksStorageChecked = true;
+          return "tab";
+        } catch { /* Use memory storage as the final fallback. */ }
+      }
+    }
+  }
+  savedLooksStorage = { storage: null, mode: "memory" };
+  savedLooksStorageChecked = true;
+  return "memory";
+}
+
+function savedStorageDescription(mode) {
+  if (mode === "device") return "Saved in this browser on this device.";
+  if (mode === "tab") return "Saved for this tab only because persistent storage is unavailable.";
+  return "Saved in memory for this page only. Export a JSON backup before closing the tab.";
+}
+
+function downloadSavedLooksFile(filename, contents) {
+  const blob = new Blob([contents], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.hidden = true;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
 
 export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=()=>false}){
   const dialog=document.getElementById("wardrobe-card"),open=document.getElementById("wardrobe-open"),close=document.getElementById("wardrobe-close");
@@ -569,10 +711,26 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
   const categoryList=document.getElementById("wardrobe-category-list"),colourList=document.getElementById("colour-list"),fabricList=document.getElementById("fabric-list");
   const colourInput=document.getElementById("custom-colour"),opacityInput=document.getElementById("sheer-opacity"),opacityRow=document.getElementById("sheer-opacity-row");
   const fitControls=document.getElementById("fit-controls"),trimInput=document.getElementById("trim-colour"),savedSelect=document.getElementById("saved-look-list");
-  const savedName=document.getElementById("saved-look-name"),saveButton=document.getElementById("save-look"),duplicateButton=document.getElementById("duplicate-look");
-  const loadButton=document.getElementById("load-look"),deleteButton=document.getElementById("delete-look");
+  const savedName=document.getElementById("saved-look-name"),saveButton=document.getElementById("save-look");
+  const loadButton=document.getElementById("load-look"),duplicateButton=document.getElementById("duplicate-look");
+  const updateButton=document.getElementById("update-saved-look"),renameButton=document.getElementById("rename-saved-look");
+  const deleteButton=document.getElementById("delete-look"),exportButton=document.getElementById("export-saved-looks");
+  const importButton=document.getElementById("import-saved-looks"),importInput=document.getElementById("saved-look-file");
+  const savedStatus=document.getElementById("saved-look-status");
   let config={...DEFAULT_WARDROBE},adultMode=Boolean(isAdultMode()),saved=readSaved();
   const changed=()=>onChange({...config});
+  const setSavedStatus=message=>{if(savedStatus)savedStatus.textContent=message;};
+  const getCurrentSnapshot=()=>{
+    const snapshot=getSnapshot?.();
+    if(!snapshot||typeof snapshot!=="object"||Array.isArray(snapshot))throw new Error("There is no complete Studio configuration to save yet.");
+    return cloneSavedLookValue(snapshot);
+  };
+  const commitSaved=(items,selectedId,message)=>{
+    const mode=writeSaved(items);
+    refreshSaved(selectedId);
+    setSavedStatus(message+" "+savedStorageDescription(mode));
+    return mode;
+  };
   function fitForStyle(style){return {...FIT_DEFAULTS,...(style.fit??{})};}
   function selectedFabricName(){return (FABRICS.find(item=>item.id===config.fabric)??FABRICS[0]).name;}
   function selectedItemName(){return config.category==="clothing"?(CLOTHING_STYLES.find(item=>item.id===config.garment)??CLOTHING_STYLES[0]).name:(BRA_STYLES.find(item=>item.id===config.style)??BRA_STYLES[0]).name;}
@@ -635,11 +793,97 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
     opacityRow.hidden=(config.category==="bras"&&config.style==="no-bra")||!selected.adjustableOpacity;
     opacityInput.value=String(config.opacity);document.getElementById("sheer-opacity-value").textContent=Math.round(config.opacity*100)+"%";
   }
-  function updateSavedActions(){const has=saved.some(item=>item.id===savedSelect.value);deleteButton.disabled=!has;loadButton.disabled=!has;duplicateButton.disabled=!has;}
+  function updateSavedActions(){
+    const has=saved.some(item=>item.id===savedSelect.value);
+    deleteButton.disabled=!has;loadButton.disabled=!has;duplicateButton.disabled=!has;
+    updateButton.disabled=!has;renameButton.disabled=!has;exportButton.disabled=!saved.length;
+  }
   function refreshSaved(selectedId=""){
-    saved=readSaved();savedSelect.replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a saved look";savedSelect.append(placeholder);
+    saved=readSaved();savedSelect.replaceChildren();
+    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a saved look";savedSelect.append(placeholder);
     for(const item of saved){const option=document.createElement("option");option.value=item.id;option.textContent=item.name;savedSelect.append(option);}
     savedSelect.value=selectedId;updateSavedActions();
+  }
+  function selectedSavedLook(){return saved.find(item=>item.id===savedSelect.value)??null;}
+  function saveNewLook(){
+    const name=savedName.value.trim();
+    if(!name){setSavedStatus("Enter a name before saving a look.");savedName.focus();return;}
+    try{
+      const item={id:createSavedLookId(),name:name.slice(0,32),snapshot:getCurrentSnapshot()};
+      const trimmed=saved.length>=SAVED_LOOKS_LIMIT;
+      saved=[item,...saved].slice(0,SAVED_LOOKS_LIMIT);
+      commitSaved(saved,item.id,'Saved "'+item.name+'".'+(trimmed?" The oldest saved look was removed to stay within the 40-look limit.":""));
+      savedName.value=item.name;
+    }catch(error){setSavedStatus("Could not save this look: "+(error?.message||"unknown error"));}
+  }
+  function updateSelectedLook(){
+    const item=selectedSavedLook();
+    if(!item)return;
+    try{
+      item.snapshot=getCurrentSnapshot();
+      commitSaved(saved,item.id,'Updated "'+item.name+'".');
+    }catch(error){setSavedStatus("Could not update this look: "+(error?.message||"unknown error"));}
+  }
+  function renameSelectedLook(){
+    const item=selectedSavedLook();
+    if(!item)return;
+    const name=savedName.value.replace(/[ -]/g,"").trim().slice(0,32);
+    if(!name){setSavedStatus("Enter a name before renaming this look.");savedName.focus();return;}
+    item.name=name;
+    commitSaved(saved,item.id,'Renamed saved look to "'+name+'".');
+  }
+  function duplicateSelectedLook(){
+    const item=selectedSavedLook();
+    if(!item)return;
+    const entered=savedName.value.trim();
+    const name=(entered&&entered!==item.name?entered:item.name+" copy").slice(0,32);
+    try{
+      const copy={id:createSavedLookId(),name,snapshot:cloneSavedLookValue(item.snapshot)};
+      saved=[copy,...saved].slice(0,SAVED_LOOKS_LIMIT);
+      commitSaved(saved,copy.id,'Duplicated "'+item.name+'".');
+      savedName.value=copy.name;
+    }catch(error){setSavedStatus("Could not duplicate this look: "+(error?.message||"unknown error"));}
+  }
+  async function loadSelectedLook(){
+    const item=selectedSavedLook();
+    if(!item)return;
+    loadButton.disabled=true;
+    try{
+      const restored=await onLoadSnapshot(item.snapshot);
+      if(restored===false){setSavedStatus('Could not restore "'+item.name+'". The Studio panel is still open.');return;}
+      dialog.close();
+      setSavedStatus('Restored "'+item.name+'".');
+    }catch(error){setSavedStatus("Could not restore this look: "+(error?.message||"unknown error"));}
+    finally{updateSavedActions();}
+  }
+  function deleteSelectedLook(){
+    const item=selectedSavedLook();
+    if(!item)return;
+    saved=saved.filter(value=>value.id!==item.id);
+    commitSaved(saved,"",'Deleted "'+item.name+'".');
+    savedName.value="";
+  }
+  function exportSavedLooks(){
+    if(!saved.length)return;
+    try{
+      const date=new Date().toISOString().slice(0,10);
+      downloadSavedLooksFile("booblab-saved-looks-"+date+".json",serializeSavedLooks(saved));
+      setSavedStatus("Exported "+saved.length+" saved look"+(saved.length===1?"":"s")+". Keep the JSON file somewhere safe.");
+    }catch(error){setSavedStatus("Could not export saved looks: "+(error?.message||"unknown error"));}
+  }
+  async function importSavedLooks(file){
+    if(!file)return;
+    try{
+      if(file.size>SAVED_LOOKS_IMPORT_LIMIT)throw new Error("The saved-look file is larger than 2 MB.");
+      const imported=parseSavedLooksImport(await file.text());
+      const beforeCount=saved.length;
+      const merged=normalizeSavedLooks([...imported,...saved]);
+      const trimmed=Math.max(0,beforeCount+imported.length-merged.length);
+      saved=merged;
+      commitSaved(saved,saved[0]?.id||"","Imported "+imported.length+" saved look"+(imported.length===1?"":"s")+(trimmed?" ("+trimmed+" older entr"+(trimmed===1?"y":"ies")+" trimmed to keep the 40-look limit)":"")+".");
+      savedName.value=saved[0]?.name||"";
+    }catch(error){setSavedStatus("Import failed: "+(error?.message||"unknown file error"));}
+    finally{importInput.value="";}
   }
   for(const button of categoryList.querySelectorAll("button"))button.addEventListener("click",()=>{
     const category=button.dataset.category;if(category!=="bras"&&category!=="clothing")return;
@@ -655,12 +899,26 @@ export function mountWardrobe({onChange,getSnapshot,onLoadSnapshot,isAdultMode=(
   document.getElementById("bra-underwire").addEventListener("change",event=>{config.underwire=event.currentTarget.checked;changed();});
   colourInput.addEventListener("input",()=>{config.colour=colourInput.value;renderColours();changed();});
   opacityInput.addEventListener("input",()=>{config.opacity=Number(opacityInput.value);document.getElementById("sheer-opacity-value").textContent=Math.round(config.opacity*100)+"%";changed();});
-  saveButton.addEventListener("click",()=>{const name=savedName.value.trim();if(!name){savedName.focus();return;}saved.unshift({id:crypto.randomUUID(),name,snapshot:getSnapshot()});saved=saved.slice(0,40);writeSaved(saved);refreshSaved(saved[0].id);});
-  duplicateButton.addEventListener("click",()=>{const item=saved.find(x=>x.id===savedSelect.value);if(!item)return;const name=savedName.value.trim()||item.name+" copy";saved.unshift({id:crypto.randomUUID(),name,snapshot:structuredClone(item.snapshot)});writeSaved(saved);refreshSaved(saved[0].id);});
-  loadButton.addEventListener("click",async()=>{const item=saved.find(x=>x.id===savedSelect.value);if(!item)return;await onLoadSnapshot(item.snapshot);dialog.close();});
-  deleteButton.addEventListener("click",()=>{saved=saved.filter(x=>x.id!==savedSelect.value);writeSaved(saved);refreshSaved();});
-  savedSelect.addEventListener("change",updateSavedActions);
+  saveButton.addEventListener("click",saveNewLook);
+  updateButton.addEventListener("click",updateSelectedLook);
+  renameButton.addEventListener("click",renameSelectedLook);
+  duplicateButton.addEventListener("click",duplicateSelectedLook);
+  loadButton.addEventListener("click",loadSelectedLook);
+  deleteButton.addEventListener("click",deleteSelectedLook);
+  exportButton.addEventListener("click",exportSavedLooks);
+  importButton.addEventListener("click",()=>importInput.click());
+  importInput.addEventListener("change",event=>importSavedLooks(event.currentTarget.files?.[0]));
+  savedSelect.addEventListener("change",()=>{
+    const item=selectedSavedLook();
+    savedName.value=item?.name||"";
+    updateSavedActions();
+    setSavedStatus(item?'Selected "'+item.name+'". Update it from the current Studio state or rename it.':"");
+  });
   renderStyles();renderColours();renderFabrics();syncFitControls();refreshSaved();updateStatus();
+  const storage=getSavedLooksStorage();
+  setSavedStatus(saved.length
+    ? saved.length+" saved look"+(saved.length===1?"":"s")+" available. "+savedStorageDescription(storage.mode)
+    : "Save a look to capture the model, appearance, shape, wardrobe, theme and 18+ detail setting.");
   return {
     getConfig:()=>({...config}),
     setAdultMode(enabled){adultMode=Boolean(enabled);let reset=false;if(!adultMode&&config.style==="no-bra"){config.style=DEFAULT_WARDROBE.style;reset=true;}renderStyles();if(reset)changed();},
