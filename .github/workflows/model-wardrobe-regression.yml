@@ -13,6 +13,9 @@ on:
       - 'site/js/wardrobe.js'
       - 'site/js/look.js'
       - 'site/js/main.js'
+      - 'site/index.html'
+      - 'README.md'
+      - 'docs/VERSION_0.2.md'
       - 'tests/**'
       - '.github/workflows/model-wardrobe-regression.yml'
   pull_request:
@@ -26,6 +29,9 @@ on:
       - 'site/js/wardrobe.js'
       - 'site/js/look.js'
       - 'site/js/main.js'
+      - 'site/index.html'
+      - 'README.md'
+      - 'docs/VERSION_0.2.md'
       - 'tests/**'
       - '.github/workflows/model-wardrobe-regression.yml'
   workflow_dispatch:
