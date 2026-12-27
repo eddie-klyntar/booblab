@@ -39,6 +39,18 @@ export const renderer = new THREE.WebGLRenderer({ antialias: !LITE && !OFF.has("
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.setClearColor(0x000000, 0);
+renderer.debug.checkShaderErrors = true;
+renderer.debug.onShaderError = (gl, program, vertexShader, fragmentShader) => {
+  const fragment = gl.getShaderSource(fragmentShader) || "";
+  const vertex = gl.getShaderSource(vertexShader) || "";
+  const modeProgram = fragment.includes("uniform bool uCloth") && fragment.includes("uniform int uMode");
+  console.error("[BoobLab] Shader program failed to compile/link", {
+    programLog: gl.getProgramInfoLog(program),
+    vertexLog: gl.getShaderInfoLog(vertexShader),
+    fragmentLog: gl.getShaderInfoLog(fragmentShader),
+  });
+  if (modeProgram) document.dispatchEvent(new Event("booblab:mode-shader-error"));
+};
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.prepend(renderer.domElement);
