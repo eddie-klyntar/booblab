@@ -20,7 +20,7 @@ Alpha 34 is the final Studio workflow and release-preparation pass. Its agreed s
 1. Finish the remaining Studio workflows and make their create/edit/save/restore paths coherent.
 2. Complete and validate the intended presets and saved-configuration workflows.
 3. Finish release preparation: version/documentation consistency, attribution and licensing review, deployment/build checks, and a clear release checklist.
-4. Run the complete regression and manual browser/WebGL matrix, resolve release-blocking defects, then freeze features.
+4. Run the complete regression and manual browser/WebGL matrix, resolve release-blocking defects, then enter the feature freeze (no new features after acceptance).
 
 ## Freeze boundaries
 
