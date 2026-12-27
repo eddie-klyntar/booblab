@@ -158,20 +158,23 @@ export function resetModel() {
 }
 
 export function enableLooks(model) {
-  resetModel();
+  // Rebind the currently selected look to the new GLB without forcing a detour through
+  // Studio. Model switches and 18+ detail toggles therefore preserve the user's mode.
+  clearParts();
   model.traverse((mesh) => {
     if (!mesh.isMesh) return;
     parts.push({ mesh, surface: surface(mesh), geometry: mesh.geometry, studio: mesh.material });
   });
-  show(MODE.STUDIO);
   button.disabled = false;
+  show(currentMode);
 }
 
 function show(mode) {
+  const previousMode = currentMode;
   currentMode = THREE.MathUtils.clamp(Math.round(mode), 0, LOOKS.length - 1);
   mode = currentMode;
   const [, name, glow] = LOOKS[mode];
-  recordModeChange(name);
+  if (previousMode !== currentMode) recordModeChange(name);
   const studio = mode === MODE.STUDIO;
   ornaments.visible = studio;
   if (studio && ornaments.parent) swingBell(0);
