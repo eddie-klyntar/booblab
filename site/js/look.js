@@ -1,6 +1,6 @@
 // Skin and fabric materials: standard three.js materials with detail code added to their shaders.
 import * as THREE from "three";
-import { OFF, fade } from "./stage.js?v=7";
+import { OFF, fade } from "./stage.js?v=8";
 
 const LOOK = {
   skin: { color: 0xa56a55, roughness: 0.47, sheen: 0.16, sheenColor: 0xf4c9b4, sheenRoughness: 0.72,
