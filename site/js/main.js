@@ -13,7 +13,8 @@ import { fall, shakeSnow, startSnow } from "./snow.js";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
 import { loadModelCatalogue, mountModelGallery } from "./models.js";
 import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=11";
-import { getTheme, mountThemeGallery } from "./themes.js?v=3";
+import { getTheme, mountThemeGallery } from "./themes.js?v=4";
+import { mountInterface } from "./ui.js?v=1";
 
 const MAX_FRAME_S = 0.05, HAPTIC_MS = 12;
 const loader = new GLTFLoader();
@@ -341,7 +342,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js?v=10").then(module => {
+          import("./modes.js?v=11").then(module => {
             modes = module;
             if (currentModel) modes.enableLooks(currentModel);
           }).catch(error => console.warn("Studio looks unavailable", error));
@@ -444,6 +445,7 @@ adultDetailsButton.addEventListener("click", async () => {
 });
 
 async function start() {
+  mountInterface();
   recordSafely(mountStatsPanel, () => ({ model: currentEntry?.name ?? "Loading model", mode: modes?.getActiveMode?.() ?? "Studio",
     quality, width: renderer.domElement.width, height: renderer.domElement.height, pixelRatio: renderer.getPixelRatio() }));
   const hint = document.getElementById("hint");
