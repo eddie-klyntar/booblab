@@ -22,7 +22,7 @@ EXPECTED_IMPORT_MAP = {
     "./js/physics.js": "./js/physics.js?v=7",
     "./js/stage.js": "./js/stage.js?v=8",
     "./js/models.js": "./js/models.js?v=8",
-    "./js/wardrobe.js": "./js/wardrobe.js?v=12",
+    "./js/wardrobe.js": "./js/wardrobe.js?v=13",
     "./js/themes.js": "./js/themes.js?v=4",
 }
 
@@ -44,11 +44,11 @@ class ReleaseBaselineTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         version_doc = (ROOT / "docs" / "VERSION_0.2.md").read_text(encoding="utf-8")
 
-        self.assertIn("v0.2.0-alpha.33", html)
-        self.assertIn("0.2.0-alpha.33", readme)
-        self.assertIn("**Current preview:** 0.2.0-alpha.33", version_doc)
-        self.assertIn("Version 0.2.0-alpha.33", readme)
-        self.assertIn("Implemented in alpha.33", version_doc)
+        self.assertIn("v0.2.0-alpha.34", html)
+        self.assertIn("0.2.0-alpha.34", readme)
+        self.assertIn("**Current preview:** 0.2.0-alpha.34", version_doc)
+        self.assertIn("Version 0.2.0-alpha.34", readme)
+        self.assertIn("Implemented in alpha.34", version_doc)
 
     def test_signature_documentation_matches_the_current_control_deck_layout(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -95,14 +95,33 @@ class ReleaseBaselineTests(unittest.TestCase):
         self.assertTrue((JS / "main.js").is_file())
         self.assertTrue((JS / "age-gate.js").is_file())
 
-    def test_alpha34_handoff_is_documented_without_marking_it_complete(self):
-        handoff = (ROOT / "docs" / "PRE_ALPHA34_BASELINE.md").read_text(encoding="utf-8")
-        self.assertIn("Alpha 34", handoff)
-        self.assertIn("Studio workflows", handoff)
-        self.assertIn("presets", handoff.lower())
-        self.assertIn("release preparation", handoff.lower())
-        self.assertRegex(handoff.lower(), r"feature freeze|freeze features")
-        self.assertIn("not started", handoff.lower())
+    def test_alpha34_release_workflows_and_manual_gates_are_documented(self):
+        checklist = (ROOT / "docs" / "ALPHA34_RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
+        self.assertIn("0.2.0-alpha.34", checklist)
+        self.assertIn("manual", checklist.lower())
+        self.assertIn("project-supplied voice clips", checklist.lower())
+        self.assertIn("feature freeze", checklist.lower())
+
+    def test_saved_look_management_controls_are_connected(self):
+        html = (SITE / "index.html").read_text(encoding="utf-8")
+        wardrobe = (JS / "wardrobe.js").read_text(encoding="utf-8")
+        main = (JS / "main.js").read_text(encoding="utf-8")
+        for control_id in (
+            "update-saved-look", "rename-saved-look", "export-saved-looks",
+            "import-saved-looks", "saved-look-file", "saved-look-status",
+        ):
+            self.assertIn('id="' + control_id + '"', html)
+        self.assertIn("parseSavedLooksImport", wardrobe)
+        self.assertIn("serializeSavedLooks", wardrobe)
+        self.assertIn("onLoadSnapshot(item.snapshot)", wardrobe)
+        self.assertIn("if (!loaded) return false;", main)
+        self.assertIn("return true;", main)
+
+    def test_release_bundle_workflow_is_configured(self):
+        workflow = (ROOT / ".github" / "workflows" / "model-wardrobe-regression.yml").read_text(encoding="utf-8")
+        self.assertIn("tools/package_release.py", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertTrue((ROOT / "tools" / "package_release.py").is_file())
 
 
 if __name__ == "__main__":

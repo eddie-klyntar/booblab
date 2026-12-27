@@ -194,3 +194,10 @@ The UI supports save, load, duplicate and delete. There are no accounts or cloud
 ## Validation notes
 
 The browser-side modules and catalogue/interface wiring are updated in the repository. Alpha 20 includes static syntax, geometry-repeatability and endpoint-preservation smoke checks; actual browser/WebGL appearance still needs to be checked on the target models. The user should visually test all ten environments, theme switching while a model is loaded, particle layering, reduced-motion behaviour, and the existing wardrobe/save workflows. Hardware-specific colour response and rendering performance still require browser testing.
+
+
+## Alpha 34 — Saved-look portability and recovery
+
+Saved looks now have explicit create, load, update, rename, duplicate and delete actions. Use Export JSON to back up or move the complete local library to another browser, and Import JSON to merge a previously exported library. The importer also accepts the original booblab.savedLooks.v1 array format.
+
+Each snapshot preserves the selected model, complexion/custom skin colour, geometry, wardrobe, environment theme and optional detail state. On restore, geometry and wardrobe still pass through the runtime normalizers. The app reports when data is stored only for the current tab or page because persistent browser storage is blocked; export a JSON backup in those cases.
