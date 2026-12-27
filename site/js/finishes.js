@@ -37,7 +37,12 @@ export function studioMap() {
   card(821, 92, 127, 289, 0.09, ["#191a20", "#060a11", "#d2dffa"]);
   card(277, 290, 263, 68, 0.19, ["#2a2b2e00", "#080910", "#222328"]);
   const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
   return texture;
 }
 

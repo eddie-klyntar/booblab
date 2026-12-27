@@ -81,19 +81,25 @@ scene.add(hemisphere);
 
 export function setStageTheme(theme) {
   CHRISTMAS = theme.id === "christmas";
-  key.color.set(KEY.color);
-  key.intensity = KEY.intensity;
-  fill.color.set(FILL.color);
-  fill.intensity = FILL.intensity;
-  rim.color.set(RIM.color);
-  rim.intensity = RIM.intensity;
-  hemisphere.color.set(AMBIENT.sky);
-  hemisphere.groundColor.set(AMBIENT.ground);
-  hemisphere.intensity = AMBIENT.intensity;
+  const profile = theme.lighting ?? {};
+  const accent = new THREE.Color(theme.accent ?? "#d7c3c6");
+
+  // Theme presets already carry a complete lighting profile. Apply it to the actual
+  // stage lights instead of silently resetting every environment to the same rig.
+  key.color.set(profile.keyColor ?? KEY.color);
+  key.intensity = profile.keyIntensity ?? KEY.intensity;
+  fill.color.set(profile.fillColor ?? FILL.color).lerp(accent, theme.id === "studio" ? 0.025 : 0.10);
+  fill.intensity = profile.fillIntensity ?? FILL.intensity;
+  rim.color.set(profile.rimColor ?? RIM.color).lerp(accent, theme.id === "studio" ? 0.035 : 0.14);
+  rim.intensity = profile.rimIntensity ?? RIM.intensity;
+  hemisphere.color.set(profile.skyColor ?? AMBIENT.sky);
+  hemisphere.groundColor.set(profile.groundColor ?? AMBIENT.ground);
+  hemisphere.intensity = profile.ambientIntensity ?? AMBIENT.intensity;
+
   document.documentElement.style.setProperty("--backdrop", theme.background);
-  document.documentElement.style.setProperty("--theme-accent", theme.accent);
+  document.documentElement.style.setProperty("--theme-accent", theme.accent ?? "#d7c3c6");
   document.body.dataset.theme = theme.id;
-  scene.environmentIntensity = 0.24;
+  scene.environmentIntensity = profile.environmentIntensity ?? 0.24;
   applyThemeEnvironment(theme, camera, scene);
   document.getElementById("update").hidden = !CHRISTMAS;
 }

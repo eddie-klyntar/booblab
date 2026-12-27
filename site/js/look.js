@@ -1,9 +1,10 @@
 // Skin and fabric materials: standard three.js materials with detail code added to their shaders.
 import * as THREE from "three";
-import { OFF, fade } from "./stage.js?v=7";
+import { OFF, fade } from "./stage.js?v=8";
 
 const LOOK = {
-  skin: { color: 0xa56a55, roughness: 0.5, sheen: 0.22, sheenColor: 0xffc6a7, sheenRoughness: 0.62 },
+  skin: { color: 0xa56a55, roughness: 0.47, sheen: 0.16, sheenColor: 0xf4c9b4, sheenRoughness: 0.72,
+    ior: 1.38, specularIntensity: 0.42, specularColor: 0xffd8c8 },
   fabric: { name: "fabric", color: 0xa00821, roughness: 0.72, sheen: 0.24, sheenColor: 0xece8e2, sheenRoughness: 0.72 },
   velvet: { name: "fabric", color: 0x8c0019, roughness: 0.76, sheen: 1, sheenColor: 0xff7986, sheenRoughness: 0.47 },
 };
@@ -157,18 +158,24 @@ const FABRIC_SURFACE = {
 };
 
 const SKIN_COLOR = `
-float tone = 0.58 * lattice(vRest * 34.0).r + 0.42 * lattice(vRest.yzx * 96.0 + 5.0).g;
-float grain = 0.55 * lattice(vRest.yzx * 280.0 + 11.0).r + 0.45 * lattice(vRest.zxy * 640.0 + 23.0).g;
-float freckles = 0.34 * spots(vRest * 135.0, 0.68, 0.21) + 0.63 * spots(vRest * 54.0, 0.84, 0.12);
-diffuseColor.rgb *= mix(vec3(1.05, 0.88, 0.85), vec3(0.96, 1.08, 1.09), tone) * (0.93 + 0.14 * grain);
+float tone = 0.62 * lattice(vRest * 28.0).r + 0.38 * lattice(vRest.yzx * 82.0 + 5.0).g;
+float grain = 0.55 * lattice(vRest.yzx * 250.0 + 11.0).r + 0.45 * lattice(vRest.zxy * 560.0 + 23.0).g;
+float mottling = lattice(vRest * 74.0 + 13.0).b - 0.5;
+float freckles = 0.30 * spots(vRest * 135.0, 0.68, 0.21) + 0.58 * spots(vRest * 54.0, 0.84, 0.12);
+vec3 warmUndertone = vec3(1.035, 0.925, 0.895);
+vec3 coolUndertone = vec3(0.965, 0.995, 1.015);
+vec3 undertone = mix(warmUndertone, coolUndertone, smoothstep(0.24, 0.78, tone));
+diffuseColor.rgb *= undertone * (0.965 + 0.075 * grain + 0.035 * mottling);
+diffuseColor.rgb += vec3(0.010, 0.0035, 0.0025) * (1.0 - tone);
 diffuseColor.rgb *= 1.0 - vec3(0.58, 0.75, 0.82) * freckles;
 #ifdef USE_COLOR
   diffuseColor.rgb *= pow(vec3(vColor.r), vec3(0.82, 1.13, 1.25)) / max(vColor.r, 0.001);
 #endif`;
-const SKIN_ROUGHNESS = "roughnessFactor += 0.15 * (grain - 0.5) + 0.06 * (tone - 0.5);";
+const SKIN_ROUGHNESS = "roughnessFactor = clamp(roughnessFactor + 0.085 * (grain - 0.5) + 0.035 * (tone - 0.5), 0.28, 0.88);";
 const SKIN_PORES = `
-vec3 pores = lattice(vRest * 1850.0).rgb - 0.5;
-normal = normalize(normal + 0.085 * pores);`;
+vec3 poreNoise = lattice(vRest * 1480.0 + 19.0).rgb - 0.5;
+float poreHeight = 0.0000022 * poreNoise.r + 0.00000075 * poreNoise.g;
+normal = bumped(normal, poreHeight, 0.42);`;
 // Approximate light scattering in skin by softening the transition into shade more for red than blue.
 const SKIN_LIGHT = THREE.ShaderChunk.lights_physical_pars_fragment.replace(
   "reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",
@@ -221,7 +228,7 @@ function finished(material, detail) {
 // The material before it is finished: without its sheen layer under ?off=sheen.
 function base(look, more) {
   if (!OFF.has("sheen")) return new THREE.MeshPhysicalMaterial({ ...look, ...more });
-  const { sheen, sheenColor, sheenRoughness, clearcoat, clearcoatRoughness, ...rest } = look;
+  const { sheen, sheenColor, sheenRoughness, clearcoat, clearcoatRoughness, ior, specularIntensity, specularColor, ...rest } = look;
   return new THREE.MeshStandardMaterial({ ...rest, ...more });
 }
 
@@ -302,6 +309,11 @@ export function materialFor(mesh, appearance = {}, wardrobe = {}) {
     sheen: textile.sheen ?? LOOK.fabric.sheen,
     sheenColor: new THREE.Color(textile.sheenColor??0xece8e2),
     sheenRoughness: textile.sheenRoughness ?? 0.72,
+    ior: textile.ior ?? (textile.surface === "silk" ? 1.54 : textile.surface === "satin" ? 1.50 : 1.46),
+    specularIntensity: textile.specularIntensity ?? ((textile.metalness ?? 0) > 0.01 ? 1 :
+      THREE.MathUtils.clamp(0.28 + (1 - (textile.roughness ?? LOOK.fabric.roughness)) * 0.38
+        + (textile.sheen ?? LOOK.fabric.sheen) * 0.18, 0.24, 0.78)),
+    specularColor: new THREE.Color(textile.specularColor ?? 0xffffff),
     metalness: textile.metalness ?? 0,
     opacity,
     transparent,
