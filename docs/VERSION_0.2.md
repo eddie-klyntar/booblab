@@ -1,6 +1,16 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.30 — Persistent Statistics & Simulation Analytics
+**Current preview:** 0.2.0-alpha.31 — BoobLab Signature & Experience
+
+## Implemented in alpha.31
+
+- Adds BoobLab Signature as the default compact liquid-glass layout and preserves the original interface as a selectable Classic layout.
+- Stores the interface preference locally using a stable key so layout choice survives refreshes and release updates.
+- Shares the same existing controls, model scene, simulation, wardrobe, environment and analytics systems across both layouts.
+- Expands the visual-mode library from 17 to 25 with eight distinct shader-backed rendering modes: Clay, Surface Normals, Depth Map, Curvature, Silhouette, Motion Field, Contours and Cinematic.
+- Expands the environment library from 10 to 15 with Rainy Window, Midnight Gallery, Golden Hour Loft, Autumn Conservatory and Deep Ocean.
+- Adds dedicated procedural scenery, lighting and animated atmosphere for the five new environments while keeping the centre low-contrast and the portrait unobstructed.
+- Refines interface, panel and backdrop transitions, small-screen layout and reduced-motion behaviour.
 
 ## Implemented in alpha.30
 
