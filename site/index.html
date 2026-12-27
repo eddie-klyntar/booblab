@@ -314,7 +314,7 @@
   .stats-actions .chip { font-size:.72rem; } #stats-close { flex:none; }
   @media(max-width:36rem) { #stats-sheet { padding:.95rem; } #stats-usage { grid-template-columns:1fr; } .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats-history-row { align-items:flex-start; } }
 
-  #age-gate {  #age-gate { position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;
+  #age-gate { position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;
     padding:1.25rem;background:#0d0a11f5;color:#f6edf5;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px); }
   #age-gate[hidden] { display:none !important; }
   #age-gate-card { box-sizing:border-box;width:min(100%,36rem);padding:clamp(1.25rem,4vw,2rem);
@@ -633,7 +633,6 @@ in memory while the page is open and a minute or two after, never on disk.</p>
   </div>
 </dialog>
 <script>
-  // A phone or tablet shows no console.<script>
   // A phone or tablet shows no console. If one of the page's own files fails before the figure is there, the
   // reason goes in the hint line. A file from elsewhere that a blocker stops is not the page failing.
   addEventListener("error", (event) => {
@@ -646,6 +645,6 @@ in memory while the page is open and a minute or two after, never on disk.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
-<script type="module" src="js/age-gate.js?v=32"></script>
+<script type="module" src="js/age-gate.js?v=33"></script>
 </body>
 </html>
