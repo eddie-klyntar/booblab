@@ -22,7 +22,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from booboink import bikini, body, look, rig  # noqa: E402
-from booblab.presets import APPEARANCES, PRESETS, get_preset  # noqa: E402
+from booblab.presets import APPEARANCES, CATALOGUE_VERSION, PRESETS, get_preset  # noqa: E402
 
 OUT, WEB = ROOT / "out", ROOT / "site"
 CORD_BEVEL_RESOLUTION = 3
@@ -147,6 +147,7 @@ def assemble(voxel):
         rig.bind(ob, armature)
     rig.bind(tie_cords, armature, ties, free=bikini.CENTRE_TIE)
     rig.bind(band_cords, armature, bands)
+    return armature
 
 
 def export(path):
@@ -162,7 +163,7 @@ def write_catalogue():
     data_dir.mkdir(parents=True, exist_ok=True)
     payload = {
         "schemaVersion": 2,
-        "version": "0.2.0-alpha.9",
+        "version": CATALOGUE_VERSION,
         "note": "Each model is a distinct rigged GLB generated from an independent Blender geometry profile. Runtime fine-tuning controls apply additional proportional adjustments.",
         "models": PRESETS,
         "appearances": APPEARANCES,
@@ -189,7 +190,9 @@ def build_one(args, preset=None):
 
     web_path.parent.mkdir(parents=True, exist_ok=True)
     blend_path.parent.mkdir(parents=True, exist_ok=True)
-    assemble(args.voxel)
+    rig_object = assemble(args.voxel)
+    if preset and preset.get('modelScale'):
+        rig_object.scale = tuple(float(value) for value in preset['modelScale'])
     export(web_path)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     if not args.no_render:
