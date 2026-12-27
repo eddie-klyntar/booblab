@@ -35,7 +35,7 @@ def read_import_map():
     )
     if not match:
         raise AssertionError("site/index.html has no valid import map block.")
-    return json.loads(match.group(1)), html
+    return json.loads(match.group(1))["imports"], html
 
 
 class ReleaseBaselineTests(unittest.TestCase):
