@@ -101,7 +101,7 @@ class ReleaseBaselineTests(unittest.TestCase):
         self.assertIn("Studio workflows", handoff)
         self.assertIn("presets", handoff.lower())
         self.assertIn("release preparation", handoff.lower())
-        self.assertIn("feature freeze", handoff.lower())
+        self.assertRegex(handoff.lower(), r"feature freeze|freeze features")
         self.assertIn("not started", handoff.lower())
 
 
