@@ -70,6 +70,9 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Expands portrait-first environments from 10 to 15 with Rainy Window, Midnight Gallery, Golden Hour Loft, Autumn Conservatory and Deep Ocean.
 - Gives each new environment its own procedural background composition, lighting profile and restrained motion language, with details concentrated around the edges to protect the model's visual priority.
 - Refines the new environment's particle loops, backdrop transitions, responsive dock behaviour and reduced-motion handling. Existing models, wardrobe, 18+ assets, audio, physics and persistent Stats storage remain in place.
+- Adds a dedicated 25-mode selector grouped into Studio looks, Analysis and Effects; each mode is selected directly instead of cycling one-by-one.
+- Preserves the active visual mode across model switches and 18+ detail reloads, and restores the original Studio materials immediately if a graphics driver rejects a visual shader.
+- Refines the FPS indicator, moves presentation/18+ status into a separate status strip, and labels the Signature / Classic layout switch explicitly.
 
 ## Version 0.2.0-alpha.30 — Persistent Statistics & Simulation Analytics
 
