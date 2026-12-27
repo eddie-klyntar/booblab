@@ -244,8 +244,9 @@ class ModelCatalogueTests(unittest.TestCase):
 
     def test_model_geometry_and_physics_profiles_are_compatible_with_generator(self):
         body_source = BODY_PY.read_text(encoding="utf-8")
-        shape_block = extract_object_block(body_source, "_SHAPES = {")
-        supported_shapes = set(re.findall(r'^\s*"([^"]+)":\s*\{', shape_block, re.MULTILINE))
+        shape_match = re.search(r"_SHAPES\s*=\s*\{(.*?)\n\}", body_source, re.DOTALL)
+        self.assertIsNotNone(shape_match, "The Blender body generator must declare its supported shape families.")
+        supported_shapes = set(re.findall(r'^\s*"([^"]+)":\s*\{', shape_match.group(1), re.MULTILINE))
         expected_geometry = {"size", "width", "projection", "vertical", "spacing", "fullness", "shape"}
         expected_physics = {"frequencyScale", "dampingScale", "contactRadiusScale"}
         for model in self.catalogue["models"]:
