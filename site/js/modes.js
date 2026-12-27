@@ -5,7 +5,7 @@ import { enableHeat, heat, heatScale, updateHeat } from "./heat.js?v=3";
 import { film, warmth } from "./imaging.js?v=2";
 import { noiseMap, surface } from "./look.js?v=18";
 import { springs } from "./physics.js?v=7";
-import { diagnosticFragmentShader, diagnosticVertexShader, fragmentShader, vertexShader } from "./shaders.js?v=13";
+import { diagnosticFragmentShader, diagnosticVertexShader, fragmentShader, vertexShader } from "./shaders.js?v=14";
 import { fade, thermalCamera } from "./stage.js?v=7";
 import { recordModeChange } from "./stats.js?v=1";
 import { strainGeometry } from "./strain.js";
@@ -34,7 +34,7 @@ const LOOKS = [
   ["CURVATURE", "Curvature", "#28454d"],
   ["SILHOUETTE", "Silhouette", "#101925"],
   ["MOTION", "Motion field", "#122e4c"],
-  ["CONTOUR", "Contours", "#263e5a"],
+  ["CONTOUR", "Topographic Contours", "#263e5a"],
   ["CINEMA", "Cinematic", "#48323d"],
 ];
 const MODE = Object.fromEntries(LOOKS.map(([name], i) => [name, i]));
@@ -49,8 +49,8 @@ const modeList = document.getElementById("mode-groups");
 const modeCurrent = document.getElementById("mode-current");
 const MODE_INFO = {
   STUDIO: ["Studio looks", "Original neutral stage lighting and authored materials."],
-  CLAY: ["Studio looks", "A soft, sculptural clay surface with restrained grain."],
-  CINEMA: ["Studio looks", "Warm cinematic shading with gentle highlights and depth."],
+  CLAY: ["Studio looks", "Matte terracotta clay with sculptural shading and fine surface grain."],
+  CINEMA: ["Studio looks", "Warm filmic grade, soft specular highlights and cool rim separation."],
   PORCELAIN: ["Studio looks", "Ivory ceramic finish with a cool edge reflection."],
   PEARL: ["Studio looks", "Subtle iridescence that shifts with the viewing angle."],
   JELLY: ["Studio looks", "Translucent-looking, softly coloured surface treatment."],
@@ -59,12 +59,12 @@ const MODE_INFO = {
   MESH: ["Analysis", "Triangle topology and mesh-edge inspection."],
   STRESS: ["Analysis", "Compression and strain contours across the surface."],
   TOUCH: ["Analysis", "Touch heat and contact-response visualization."],
-  NORMALS: ["Analysis", "Surface direction shown as RGB normal vectors."],
-  DEPTH: ["Analysis", "Near-to-far depth visualization."],
-  CURVATURE: ["Analysis", "Highlights areas of stronger surface curvature."],
-  MOTION: ["Analysis", "Live velocity field driven by the soft-body rig."],
-  CONTOUR: ["Analysis", "Topographic-style surface contour lines."],
-  SILHOUETTE: ["Analysis", "Dark presentation with a soft edge-light outline."],
+  NORMALS: ["Analysis", "View-space normal vectors with a subtle grazing-angle accent."],
+  DEPTH: ["Analysis", "Perceptual depth ramp with fine distance isolines."],
+  CURVATURE: ["Analysis", "Curvature heatmap with ridge bands and high-curvature accents."],
+  MOTION: ["Analysis", "Animated, warped flow ribbons driven by live rig velocity."],
+  CONTOUR: ["Analysis", "Warped elevation field with minor and major terrain-style isolines."],
+  SILHOUETTE: ["Analysis", "Deep silhouette shading with a controlled cyan rim light."],
   METAL: ["Effects", "Reflective liquid-metal environment response."],
   BUBBLE: ["Effects", "Thin-film soap-bubble colour and reflections."],
   AURORA: ["Effects", "Slow-moving green, violet and cyan ribbons."],
