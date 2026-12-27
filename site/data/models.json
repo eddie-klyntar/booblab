@@ -154,7 +154,7 @@
     {
       "id": "deep-frame",
       "name": "Deep Frame",
-      "description": "A deeper upper-torso frame with a fuller front-to-back silhouette.",
+      "description": "A deeper torso frame with a fuller front-to-back silhouette.",
       "detail": "Deep frame · rounded profile",
       "asset": "models/deep-frame.glb",
       "adultAsset": "models/deep-frame-18plus.glb",
