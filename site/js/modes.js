@@ -5,7 +5,7 @@ import { enableHeat, heat, heatScale, updateHeat } from "./heat.js?v=3";
 import { film, warmth } from "./imaging.js?v=2";
 import { noiseMap, surface } from "./look.js?v=18";
 import { springs } from "./physics.js?v=7";
-import { diagnosticFragmentShader, diagnosticVertexShader, fragmentShader, vertexShader } from "./shaders.js?v=13";
+import { diagnosticFragmentShader, diagnosticVertexShader, fragmentShader, vertexShader } from "./shaders.js?v=14";
 import { fade, thermalCamera } from "./stage.js?v=7";
 import { recordModeChange } from "./stats.js?v=1";
 import { strainGeometry } from "./strain.js";
