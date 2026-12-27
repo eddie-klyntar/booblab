@@ -12,7 +12,7 @@ import { dress, ornaments, swingBell } from "./christmas.js?v=2";
 import { fall, shakeSnow, startSnow } from "./snow.js?v=2";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
 import { loadModelCatalogue, mountModelGallery, normalizeGeometrySettings } from "./models.js";
-import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=11";
+import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=12";
 import { getTheme, mountThemeGallery } from "./themes.js?v=4";
 import { mountInterface } from "./ui.js?v=2";
 
