@@ -212,6 +212,10 @@ function patternTexture(kind, channel="alpha", repeatOverride=null) {
 const originalGeometry = new WeakMap();
 const originalCordGeometry = new WeakMap();
 
+// Classic authored cup dimensions in local GLB space (metres). Normalize absolute fit
+// offsets against these dimensions so the same bra profile stays proportionate across frames.
+const CUP_REFERENCE = { width:0.117757, height:0.131787, depth:0.070562 };
+
 function smoothRange(value, start, end) {
   const t=THREE.MathUtils.clamp((value-start)/Math.max(1e-6,end-start),0,1);
   return t*t*(3-2*t);
@@ -233,6 +237,13 @@ function deformCup(mesh, profile, fit) {
   }
   const box=new THREE.Box3().setFromBufferAttribute(source.getAttribute("position"));
   const center=box.getCenter(new THREE.Vector3());
+  const dimensions=box.getSize(new THREE.Vector3());
+  const fitScale={
+    width:THREE.MathUtils.clamp(dimensions.x/CUP_REFERENCE.width,0.72,1.35),
+    height:THREE.MathUtils.clamp(dimensions.y/CUP_REFERENCE.height,0.72,1.35),
+    depth:THREE.MathUtils.clamp(dimensions.z/CUP_REFERENCE.depth,0.72,1.35),
+  };
+  const surfaceScale=Math.cbrt(fitScale.width*fitScale.height*fitScale.depth);
   const width=Number(profile.width??1), depth=Number(profile.depth??1), height=Number(profile.height??1);
   for(let i=0;i<pos.count;i++){
     const u=THREE.MathUtils.clamp((uv.getX(i)-minU)/Math.max(1e-6,maxU-minU),0,1);
@@ -252,18 +263,18 @@ function deformCup(mesh, profile, fit) {
     let nx=center.x+(x-center.x)*(1+(width-1)*hemSafe);
     let ny=center.y+(y-center.y)*(1+(height-1)*hemSafe);
     let nz=center.z+(z-center.z)*(1+(depth-1)*hemSafe);
-    ny += Number(profile.topLift??0)*upperCup;
-    ny -= Number(profile.centerDip??0)*upperCup*centreLine;
-    ny -= Number(profile.lowerDrop??0)*lowerCup;
-    ny += Number(profile.supportLift??0)*lowerCup;
-    ny += fit.lift*.026*lowerCup;
-    ny += (fit.coverage-.5)*.052*upperCup;
-    const normalBulge =
+    ny += Number(profile.topLift??0)*upperCup*fitScale.height;
+    ny -= Number(profile.centerDip??0)*upperCup*centreLine*fitScale.height;
+    ny -= Number(profile.lowerDrop??0)*lowerCup*fitScale.height;
+    ny += Number(profile.supportLift??0)*lowerCup*fitScale.height;
+    ny += fit.lift*.026*lowerCup*fitScale.height;
+    ny += (fit.coverage-.5)*.052*upperCup*fitScale.height;
+    const normalBulge = surfaceScale*(
       Number(profile.lowerBulge??0)*lowerCup +
       Number(profile.innerPush??0)*innerLower +
       Number(profile.outerSupport??0)*outerLower +
-      Number(profile.upperFullness??0)*upperCup +
-      fit.padding*.014*paddingMask;
+      Number(profile.upperFullness??0)*upperCup
+    ) + fit.padding*.014*paddingMask*fitScale.depth;
     if(normal && normal.count===pos.count){
       nx += normal.getX(i)*normalBulge;
       ny += normal.getY(i)*normalBulge;
@@ -277,6 +288,7 @@ function deformCup(mesh, profile, fit) {
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
+  geometry.userData={...geometry.userData,braFitScale:{...fitScale,surface:surfaceScale}};
   const previous=mesh.geometry;
   mesh.geometry=geometry;
   if(previous!==source) previous.dispose();
