@@ -11,6 +11,10 @@
 - Expands the environment library from 10 to 15 with Rainy Window, Midnight Gallery, Golden Hour Loft, Autumn Conservatory and Deep Ocean.
 - Adds dedicated procedural scenery, lighting and animated atmosphere for the five new environments while keeping the centre low-contrast and the portrait unobstructed.
 - Refines interface, panel and backdrop transitions, small-screen layout and reduced-motion behaviour.
+- Replaces one-at-a-time visual-mode cycling with a grouped 25-mode library for direct selection.
+- Preserves the selected rendering mode when switching models or toggling optional details; adds a WebGL shader-error recovery route that restores the authored Studio materials instead of leaving the model invisible.
+- Separates the eight newly added mode branches from the original GLSL preprocessor defines to reduce driver macro conflicts.
+- Refines the FPS counter, top status strip and explicit Signature UI / Classic UI switch.
 
 ## Implemented in alpha.30
 
