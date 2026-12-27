@@ -51,7 +51,7 @@ if (-not (Test-Path $AuthoringBlend)) {
 }
 if (-not (Test-Path $AuthoringBlend)) { throw "The authoring file is missing: $AuthoringBlend" }
 
-Write-Host "Applying the authored surface to all four model variants..." -ForegroundColor Cyan
+Write-Host "Applying the authored surface to all eight model variants..." -ForegroundColor Cyan
 & $BlenderExe -b --python $Builder -- --repo-root $RepoRoot --authoring-blend $AuthoringBlend
 if ($LASTEXITCODE -ne 0) { throw "Surface generation failed. The authoring file is preserved; read the Blender error above." }
 
@@ -59,7 +59,11 @@ $Assets = @(
     "site/models/classic-18plus.glb",
     "site/models/petite-18plus.glb",
     "site/models/fuller-18plus.glb",
-    "site/models/wide-18plus.glb"
+    "site/models/wide-18plus.glb",
+    "site/models/narrow-frame-18plus.glb",
+    "site/models/broad-frame-18plus.glb",
+    "site/models/deep-frame-18plus.glb",
+    "site/models/tall-frame-18plus.glb"
 )
 foreach ($Asset in $Assets) {
     if (-not (Test-Path (Join-Path $RepoRoot $Asset))) { throw "Expected generated asset is missing: $Asset" }
