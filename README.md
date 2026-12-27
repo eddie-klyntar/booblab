@@ -12,12 +12,26 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Blender signed-distance-field model generator with size, width, projection, vertical, spacing, fullness, and shape-family parameters
 - Fixed-step 240 Hz, mass-aware reduced-order soft-body solver with progressive stiffness, damped tip masses, unilateral contact and bounded constraints
 - Mouse, touch, and device-motion input
-- Fifteen animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, fixed neutral portrait lighting, and adaptive-quality rendering
+- Fifteen animated portrait-first environment themes with layered procedural scenery, theme-specific weather and light motion, per-theme key/fill/rim/ambient lighting, a neutral key-light anchor for skin tones, and adaptive-quality rendering
 - Wardrobe Studio with 17 bra profiles plus a separate Clothing category that generates skinned sports-bra, crop-top and tank-top coverage meshes at runtime; 18 fabric finishes and persistent saved-look settings; the Clothing catalogue is intentionally limited to these three original styles
 - Twenty-five shader-backed Studio visual modes, procedural audio, zoom, snow effects, and adaptive quality
-- BoobLab Signature as the default compact liquid-glass interface, with the original toolbar preserved as a selectable Classic layout
+- BoobLab Signature as the default distinct navy/slate studio control-deck interface, with the original toolbar preserved as a selectable Classic layout
 - Runtime controls for additional geometry adjustments
 - Twenty-five complexion/undertone presets plus a custom skin-colour picker, independent of geometry
+
+
+## Alpha 33 — Regression and model/wardrobe compatibility
+
+The regression suite checks catalogue parity with the Blender preset source, all sixteen standard and 18+ GLB assets, the five-bone rig and skinned mesh attributes, adult-variant accessory topology, the eight model entries, eighteen live shape profiles, and the wardrobe's bra/fabric/clothing/colour catalogues.
+
+Runtime guards validate the model catalogue before the gallery is built and normalize saved geometry and wardrobe snapshots before applying them. GitHub Actions runs the Python asset/contracts tests, Node runtime-normalization tests, and JavaScript module syntax checks on pull requests to `main`.
+
+Run the checks locally from the repository root:
+
+```powershell
+py -m unittest discover -s tests -p "test_*.py" -v
+node --test tests/*.test.mjs
+```
 
 ## Run locally
 
