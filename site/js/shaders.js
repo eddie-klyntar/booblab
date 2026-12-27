@@ -1,7 +1,7 @@
 import { finishes } from "./finishes.js";
-import { FADE } from "./look.js?v=16";
+import { FADE } from "./look.js?v=17";
 import { SPAN } from "./imaging.js";
-import { FADE_W } from "./stage.js?v=5";
+import { FADE_W } from "./stage.js?v=6";
 import { areaChange } from "./strain.js";
 
 const VARYINGS = `
@@ -52,10 +52,10 @@ float sensorNoise() {
 }
 
 vec3 variation(vec2 p) {
-  vec3 broad = texture2D(uNoise, p * 0.14).rgb;
-  vec3 fine = texture2D(uNoise, p * 0.53 + broad.rg * 0.012).gbr;
-  vec3 small = texture2D(uNoise, p * 1.6).brg;
-  return 0.54 * broad + 0.31 * fine + 0.15 * small - 0.5;
+  vec3 broad = texture2D(uNoise, p * 0.10).rgb;
+  vec3 fine = texture2D(uNoise, p * 0.32 + broad.rg * 0.006).gbr;
+  vec3 small = texture2D(uNoise, p * 0.92).brg;
+  return 0.70 * broad + 0.24 * fine + 0.06 * small - 0.5;
 }
 
 vec3 infrared(float t) {
@@ -74,21 +74,21 @@ float touch() {
 vec3 thermal(float hem) {
   vec2 p = vRest.xy;
   vec3 noise = variation(p + vRest.z * vec2(0.47, 0.29));
-  float warm = texture2D(uMap, 0.5 + (p + noise.gb * 0.012) * mapScale, 0.85).r;
+  float warm = texture2D(uMap, 0.5 + (p + noise.gb * 0.0035) * mapScale, 0.65).r;
   float outer = smoothstep(0.095, 0.16, abs(p.x));
   float depth = smoothstep(0.04, 0.15, vRest.z);
-  float t = 0.7 + 0.61 * warm - 0.18 * outer - 0.29 * depth + 0.34 * noise.r;
+  float t = 0.7 + 0.61 * warm - 0.18 * outer - 0.29 * depth + 0.10 * noise.r;
   t += 0.25 * (1.0 - vMask);
   if (uCloth) {
-    float contact = smoothstep(0.085, 0.17, vRest.z + noise.g * 0.024);
+    float contact = smoothstep(0.085, 0.17, vRest.z + noise.g * 0.008);
     float edge = uCup ? 1.0 - smoothstep(0.08, 0.6, vMask) : 1.0;
-    t = 0.18 + 0.23 * warm + 0.32 * contact - 0.14 * outer - 0.07 * edge - 0.05 * hem + 0.23 * noise.g;
+    t = 0.18 + 0.23 * warm + 0.32 * contact - 0.14 * outer - 0.07 * edge - 0.05 * hem + 0.07 * noise.g;
   }
   float speed = mix(uSpeed.y, uSpeed.x, smoothstep(-0.03, 0.03, vRest.x));
   float impact = uFlash * (1.0 - smoothstep(0.0, 0.095, length(p * vec2(0.88, 1.5))));
-  t += (0.23 + 0.15 * noise.b) * speed * depth + 0.27 * impact;
+  t += (0.23 + 0.04 * noise.b) * speed * depth + 0.27 * impact;
   t += (1.0 - t) * touch() * 0.93;
-  return infrared(t + sensorNoise() * 0.027);
+  return infrared(t + sensorNoise() * 0.008);
 }
 
 vec3 wire(float face, float light, float hem) {
@@ -106,15 +106,15 @@ vec3 wire(float face, float light, float hem) {
 vec3 radiograph(float hem) {
   vec2 p = (gl_FragCoord.xy - uFade.xy) * (${FADE_W} / uFade.z);
   vec3 noise = variation(p);
-  vec2 uv = 0.5 + (p + noise.gb * 0.0019) * mapScale;
-  vec2 fine = texture2D(uMap, uv, 0.22).rg;
-  vec2 broad = texture2D(uMap, uv, 2.7).rg;
+  vec2 uv = 0.5 + (p + noise.gb * 0.00065) * mapScale;
+  vec2 fine = texture2D(uMap, uv, 0.12).rg;
+  vec2 broad = texture2D(uMap, uv, 2.2).rg;
   float organs = mix(fine.r, broad.r, 0.4);
   float tissue = smoothstep(0.0, 0.16, vDepth);
-  float bone = mix(fine.g, broad.g, 0.13) * (1.0 + 0.66 * noise.g + 0.18 * sensorNoise());
+  float bone = mix(fine.g, broad.g, 0.13) * (1.0 + 0.24 * noise.g + 0.05 * sensorNoise());
   float density = organs * 1.06 + bone * (0.64 - 0.63 * organs) + 0.145 * tissue;
   if (uCloth) density += 0.032 + 0.059 * hem;
-  density += 0.112 * noise.r + 0.044 * sensorNoise();
+  density += 0.035 * noise.r + 0.012 * sensorNoise();
   return vec3(0.91, 0.97, 1.0) * density;
 }
 
