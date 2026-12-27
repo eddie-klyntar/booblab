@@ -1,6 +1,16 @@
 # BoobLab 0.2 — Multi-model foundation
 
-**Current preview:** 0.2.0-alpha.29 — Frame Fit & Visual Fidelity
+**Current preview:** 0.2.0-alpha.30 — Persistent Statistics & Simulation Analytics
+
+## Implemented in alpha.30
+
+- Adds local-only persistent session analytics under a release-independent storage key/schema; the active tab session resumes after hard refreshes and app updates.
+- Tracks session duration, interaction and drag counts, pointer travel, boinks by impact class/source, jiggles, sensor events and model/visual/appearance/wardrobe/shape/theme changes.
+- Adds fixed-step physics diagnostics: solver steps, dropped simulation time, active motion time, oscillation events, peak displacement, velocity, compression and motion energy.
+- Adds render diagnostics: average/minimum/peak FPS, frame times, slow/stutter frames, draw calls, triangle counts, WebGL resource counts, canvas resolution, pixel ratio, quality transitions and context losses.
+- Adds a Stats dashboard, activity/performance graphs, model/mode usage, a 60-session local history, JSON/CSV export, session reset, history deletion and complete local-data reset.
+- Keeps analytics on-device; no session or motion telemetry is sent to the site server.
+- Aligns HUD, input, physics and mode imports so telemetry and quality controls use the same simulator instances.
 
 ## Implemented in alpha.29
 

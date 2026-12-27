@@ -4,9 +4,10 @@ import { studioMap } from "./finishes.js";
 import { enableHeat, heat, heatScale, updateHeat } from "./heat.js?v=2";
 import { film, warmth } from "./imaging.js?v=2";
 import { noiseMap, surface } from "./look.js?v=17";
-import { springs } from "./physics.js?v=6";
+import { springs } from "./physics.js?v=7";
 import { fragmentShader, vertexShader } from "./shaders.js?v=8";
 import { fade, thermalCamera } from "./stage.js?v=6";
+import { recordModeChange } from "./stats.js?v=1";
 import { strainGeometry } from "./strain.js";
 
 const LOOKS = [
@@ -73,6 +74,7 @@ export function enableLooks(model) {
 
 function show(mode) {
   const [, name, glow] = LOOKS[mode];
+  recordModeChange(name);
   const studio = mode === MODE.STUDIO;
   ornaments.visible = studio;
   if (studio && ornaments.parent) swingBell(0);
@@ -106,6 +108,10 @@ function show(mode) {
 }
 
 button.addEventListener("click", () => show((uniforms.uMode.value + 1) % LOOKS.length));
+
+export function getActiveMode() {
+  return LOOKS[uniforms.uMode.value]?.[1] ?? "Studio";
+}
 
 export function flash(hard) {
   if (uniforms.uMode.value === MODE.THERMAL) uniforms.uFlash.value = hard ? 1 : 0.76;

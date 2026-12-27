@@ -1,7 +1,8 @@
 // What moves the springs: the motion sensor (shake and tilt) and fingers dragging.
 import * as THREE from "three";
-import { drive, nudge, springs } from "./physics.js?v=6";
-import { camera, metresPerPixel } from "./stage.js?v=5";
+import { drive, nudge, springs } from "./physics.js?v=7";
+import { camera, metresPerPixel } from "./stage.js?v=6";
+import { recordDragEnd, recordDragMove, recordDragStart, recordSensorSample } from "./stats.js?v=1";
 
 const SHAKE_GAIN = 1.5, TILT_GAIN = 0.35, GRAVITY_BLEND = 0.04, GRAVITY = 9.81;
 const DRAG_GAIN = 6.0, GRAB_RADIUS = 0.085, DRAG_MEMORY_MS = 1000;
@@ -20,7 +21,9 @@ if (pull) drive.fromArray(pull.split(",").map(Number));
 addEventListener("devicemotion", (e) => {
   const g = e.accelerationIncludingGravity;
   sensor.raw++;
-  if (!g || g.x === null) return;
+  const valid = Boolean(g && g.x !== null);
+  recordSensorSample(valid);
+  if (!valid) return;
   sensor.good++;
   const sign = IOS ? -1 : 1, a = THREE.MathUtils.degToRad(screen.orientation?.angle ?? 0);
   const c = Math.cos(a), sn = Math.sin(a), ax = g.x * sign, ay = g.y * sign;
@@ -68,18 +71,31 @@ function springAt(x, y) {
 
 addEventListener("pointerdown", (e) => {
   if (e.target.closest?.("button, a, dialog")) return;
-  held.set(e.pointerId, { spring: springAt(e.clientX, e.clientY), x: e.clientX, y: e.clientY });
+  held.set(e.pointerId, { spring: springAt(e.clientX, e.clientY), x: e.clientX, y: e.clientY,
+    travel: 0, moved: false, startedAt: 0 });
 });
-for (const type of ["pointerup", "pointercancel"]) addEventListener(type, (e) => held.delete(e.pointerId));
+for (const type of ["pointerup", "pointercancel"]) addEventListener(type, (e) => {
+  const grip = held.get(e.pointerId);
+  if (grip?.moved) recordDragEnd(performance.now() - grip.startedAt, grip.travel);
+  held.delete(e.pointerId);
+});
 addEventListener("pointermove", (e) => {
   const grip = held.get(e.pointerId);
   if (!grip) return;
+  const dx = e.clientX - grip.x, dy = e.clientY - grip.y, distance = Math.hypot(dx, dy);
   if (grip.spring) {
     draggedAt = performance.now();
+    grip.travel += distance;
+    if (!grip.moved && grip.travel >= 3) {
+      grip.moved = true;
+      grip.startedAt = performance.now();
+      recordDragStart();
+      recordDragMove(grip.travel);
+    } else if (grip.moved) recordDragMove(distance);
     const gain = metresPerPixel * DRAG_GAIN;
-    nudge(grip.spring, (e.clientX - grip.x) * gain, (grip.y - e.clientY) * gain);
+    nudge(grip.spring, dx * gain, -dy * gain);
+    sweep?.(e.pointerId, grip.x, grip.y, e.clientX, e.clientY);
   }
-  if (grip.spring) sweep?.(e.pointerId, grip.x, grip.y, e.clientX, e.clientY);
   grip.x = e.clientX;
   grip.y = e.clientY;
 });

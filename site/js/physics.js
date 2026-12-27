@@ -51,6 +51,8 @@ let restGap = 0, press = 0, parted = true, heard = () => {};
 let sinceJiggle = JIGGLE_GAP, pushed = false, felt = () => {};
 let geometrySettings = { ...DEFAULT_GEOMETRY };
 let accumulator = 0, stepsLastAdvance = 0, totalSteps = 0, droppedTime = 0;
+let peakTravel = 0, peakSpeed = 0, activeMotionSeconds = 0, motionEnergy = 0;
+let oscillationCycles = 0, peakCompression = 0;
 const driveAtJiggle = new THREE.Vector3(), shift = new THREE.Vector3();
 
 const clamp = THREE.MathUtils.clamp;
@@ -205,14 +207,17 @@ export function advance(frameDelta) {
 }
 
 export function getPhysicsDiagnostics() {
+  let currentTravel = 0, currentSpeed = 0;
+  for (const spring of springs) {
+    currentTravel = Math.max(currentTravel, spring.x.length());
+    currentSpeed = Math.max(currentSpeed, spring.v.length());
+  }
   return {
-    fixedStepHz: 1 / FIXED_STEP,
-    stepsLastAdvance,
-    totalSteps,
-    accumulator,
-    droppedTime,
-    springCount: springs.length,
-    maximumTravel: MAX_TRAVEL * OVERTRAVEL
+    fixedStepHz: 1 / FIXED_STEP, stepsLastAdvance, totalSteps, accumulator, droppedTime,
+    springCount: springs.length, maximumTravel: MAX_TRAVEL * OVERTRAVEL,
+    currentTravel, currentSpeed, peakTravel, peakSpeed, activeMotionSeconds, motionEnergy,
+    oscillationCycles, peakCompression, currentCompression: press / CONTACT_MAX,
+    driveMagnitude: drive.length()
   };
 }
 
@@ -263,6 +268,16 @@ function step(dt) {
 
   settleContact();
   jiggle(dt);
+  let travel = 0, speed = 0;
+  for (const spring of springs) {
+    travel = Math.max(travel, spring.x.length());
+    speed = Math.max(speed, spring.v.length());
+  }
+  peakTravel = Math.max(peakTravel, travel);
+  peakSpeed = Math.max(peakSpeed, speed);
+  peakCompression = Math.max(peakCompression, press / CONTACT_MAX);
+  if (speed > 0.04) activeMotionSeconds += dt;
+  motionEnergy += speed * speed * dt;
 }
 
 function constrainLength(position, velocity, maximum, maximumSpeed) {
@@ -342,6 +357,7 @@ function jiggle(dt) {
   sinceJiggle = 0;
   pushed = false;
   driveAtJiggle.copy(drive);
+  oscillationCycles++;
   felt(turnSpeed);
 }
 

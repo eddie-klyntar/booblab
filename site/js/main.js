@@ -2,10 +2,11 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { addBoink, addJiggle } from "./counter.js";
 import { countFrame, loadFailed, showLoading } from "./hud.js";
-import { dragging, onDrag } from "./input.js?v=5";
+import { dragging, onDrag } from "./input.js?v=6";
 import { materialFor } from "./look.js?v=17";
-import { advance, attach, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=6";
-import { OFF, camera, easeZoom, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=6";
+import { advance, attach, getPhysicsDiagnostics, onBoink, onJiggle, setGeometrySettings } from "./physics.js?v=7";
+import { OFF, camera, easeZoom, quality, renderer, scene, setStageTheme, updateStageTheme } from "./stage.js?v=6";
+import { mountStatsPanel, recordAdultModeChange, recordAppearanceChange, recordBoink, recordJiggle, recordModelChange, recordPhysicsSample, recordRenderFrame, recordShapeChange, recordThemeChange, recordWardrobeChange } from "./stats.js?v=1";
 import { dress, ornaments, swingBell } from "./christmas.js";
 import { fall, shakeSnow, startSnow } from "./snow.js";
 import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
@@ -84,12 +85,14 @@ function refreshModelMaterials(model = currentModel) {
 }
 
 function applyAppearance(appearance) {
+  if (currentAppearance?.id !== appearance?.id || currentAppearance?.skinColor !== appearance?.skinColor) recordAppearanceChange();
   currentAppearance = appearance;
   refreshModelMaterials();
   return true;
 }
 
 function applyTheme(theme) {
+  if (currentTheme?.id !== theme?.id) recordThemeChange();
   currentTheme = theme;
   setStageTheme(theme);
   themeGallery?.setSelected(theme.id);
@@ -163,7 +166,10 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         renderer.shadowMap.needsUpdate = true;
         const previous = currentModel;
         currentModel = next;
+        const previousEntry = currentEntry;
         currentEntry = entry;
+        if (previousEntry?.id !== entry.id) recordModelChange(entry.id, entry.name);
+        if (adultDetailsEnabled !== adultDetails) recordAdultModeChange();
         adultDetailsEnabled = adultDetails;
         setAdultSoundAccess(adultDetailsEnabled);
         wardrobePanel?.setAdultMode(adultDetailsEnabled);
@@ -172,7 +178,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js?v=9").then(module => {
+          import("./modes.js?v=10").then(module => {
             modes = module;
             // A second model may have been selected while the module was loading.
             if (currentModel) modes.enableLooks(currentModel);
@@ -221,6 +227,7 @@ onDrag((pointerId, x, y, nextX, nextY) => {
 });
 
 onBoink((hard, speed) => {
+  recordBoink(hard, dragging(), speed);
   modes?.flash(hard);
   addBoink(hard, dragging());
   playContact(speed, hard);
@@ -228,6 +235,7 @@ onBoink((hard, speed) => {
 });
 
 onJiggle(speed => {
+  recordJiggle(speed);
   addJiggle();
   shakeSnow();
   playBodyMovement(speed);
@@ -246,6 +254,8 @@ adultDetailsButton.addEventListener("click", async () => {
 });
 
 async function start() {
+  mountStatsPanel(() => ({ model: currentEntry?.name ?? "Loading model", mode: modes?.getActiveMode?.() ?? "Studio",
+    quality, width: renderer.domElement.width, height: renderer.domElement.height, pixelRatio: renderer.getPixelRatio() }));
   const catalogue = await loadModelCatalogue();
   modelCatalogue = catalogue;
   currentAppearance = catalogue.appearances[0];
@@ -253,12 +263,14 @@ async function start() {
     onSelectModel: switchModel,
     onSelectAppearance: applyAppearance,
     onGeometryChange: values => {
+      recordShapeChange();
       currentGeometry = { ...values };
       setGeometrySettings(currentGeometry);
     },
   });
   wardrobePanel = mountWardrobe({
     onChange: config => {
+      recordWardrobeChange();
       currentWardrobe = { ...config };
       refreshModelMaterials();
     },
@@ -287,6 +299,8 @@ renderer.setAnimationLoop(now => {
   const elapsed = Math.max(0, (now - last) / 1000), dt = Math.min(elapsed, MAX_FRAME_S);
   last = now;
   advance(elapsed);
+  recordPhysicsSample(getPhysicsDiagnostics());
+  if (document.visibilityState === "visible") recordRenderFrame(elapsed * 1000);
   easeZoom(dt);
   if (ornaments.parent && ornaments.visible) {
     const strike = swingBell(dt);

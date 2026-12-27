@@ -1,7 +1,8 @@
 // The chips, the hint line and the loading bar: frame counter, zoom and full screen buttons, privacy card,
 // ?debug sensor readout.
-import { sensor } from "./input.js?v=2";
-import { CHRISTMAS, LITE, OFF, lowerQuality, quality, qualityPinned, renderer, zoomBy } from "./stage.js?v=3";
+import { sensor } from "./input.js?v=6";
+import { recordContextLoss, recordPerformanceSample, recordZoomAdjustment } from "./stats.js?v=1";
+import { CHRISTMAS, LITE, OFF, lowerQuality, quality, qualityPinned, renderer, zoomBy } from "./stage.js?v=6";
 
 const ZOOM_STEP = 1.3, WHEEL_GAIN = 0.001, NO_SENSOR_AFTER_MS = 4000;
 // Under SLOW_FPS for SLOW_SECONDS in a row, the quality drops a level; under CRAWL_FPS, to the lowest at once.
@@ -33,9 +34,9 @@ export function loadFailed() {
 }
 
 // Zoom is on buttons and the mouse wheel; a pinch would fight with two fingers holding the two sides.
-document.getElementById("in").addEventListener("click", () => zoomBy(ZOOM_STEP));
-document.getElementById("out").addEventListener("click", () => zoomBy(1 / ZOOM_STEP));
-addEventListener("wheel", (e) => zoomBy(Math.exp(-e.deltaY * WHEEL_GAIN)), { passive: true });
+document.getElementById("in").addEventListener("click", () => { zoomBy(ZOOM_STEP); recordZoomAdjustment(); });
+document.getElementById("out").addEventListener("click", () => { zoomBy(1 / ZOOM_STEP); recordZoomAdjustment(); });
+addEventListener("wheel", (e) => { zoomBy(Math.exp(-e.deltaY * WHEEL_GAIN)); recordZoomAdjustment(); }, { passive: true });
 document.getElementById("full").addEventListener("click", () => document.documentElement.requestFullscreen?.());
 
 // Turns the page on its side, or back, whatever the phone's own rotation setting says. Only Android browsers do
@@ -71,6 +72,7 @@ function goLite(why) {
 // rest of the page carries on. Starting again as ?lite brings it back.
 renderer.domElement.addEventListener("webglcontextlost", () => {
   lost++;
+  recordContextLoss();
   if (goLite("The graphics stopped. Starting again with a lighter picture.")) return;
   hint.style.opacity = 1;
   hint.textContent = "The graphics stopped. Reload the page.";
@@ -81,6 +83,7 @@ const gpu = named ? gl.getParameter(named.UNMASKED_RENDERER_WEBGL) : "unnamed gp
 // A browser that has lost its graphics too often hands out a dead one: nothing will ever be drawn.
 if (gl.isContextLost()) {
   lost++;
+  recordContextLoss();
   loading.hidden = true;
   hint.style.opacity = 1;
   hint.textContent = "The graphics did not start. Close the browser fully, then open the page again.";
@@ -90,6 +93,12 @@ setInterval(() => {
   const rate = sensor.good - seenEvents, felt = sensor.felt, shown = frames;
   seenEvents = sensor.good;
   fps.textContent = `${shown} fps`;
+  if (document.visibilityState === "visible") {
+    const drawn = renderer.info.render, canvas = renderer.domElement, memory = renderer.info.memory;
+    recordPerformanceSample({ fps: shown, drawCalls: drawn.calls, triangles: drawn.triangles,
+      width: canvas.width, height: canvas.height, pixelRatio: renderer.getPixelRatio(), quality,
+      geometries: memory.geometries, textures: memory.textures, programs: renderer.info.programs?.length ?? 0 });
+  }
   frames = 0;
   if (performance.now() > judgeFrom && document.visibilityState === "visible") {
     slowFor = shown < SLOW_FPS ? slowFor + 1 : 0;

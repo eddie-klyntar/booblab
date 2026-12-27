@@ -60,6 +60,16 @@ Alpha.5 replaces the separate overlay geometry with a user-authored sculpt integ
 - Standard Mode remains the default; the 18+ Details switch starts Off and saved looks remember its state.
 - Generation instructions are in docs/18PLUS_DETAILS.md.
 
+## Version 0.2.0-alpha.30 — Persistent Statistics & Simulation Analytics
+
+- Adds a local-only analytics subsystem with a stable storage key and schema independent of release versions. A hard refresh or new deployment in the same browser tab resumes the current session.
+- Tracks session duration, interactions, drag gestures and pointer distance, boinks by impact class/source, jiggles, sensor events, model/mode/wardrobe/shape/appearance/theme changes, and adult-detail/zoom toggles.
+- Adds physics telemetry from the fixed-step solver: solver steps, dropped simulation time, active motion, oscillation events, peak displacement, spring speed, compression and motion energy.
+- Adds renderer telemetry: average/minimum/peak FPS, frame-time average and spikes, draw calls, triangles, WebGL geometries/textures/programs, canvas resolution, pixel ratio, quality changes and context losses.
+- Adds a Stats dashboard with session and lifetime summaries, model/mode usage, minute-bucket activity/performance charts, and up to 60 saved sessions.
+- Supports JSON and CSV export, per-session deletion, new-session reset, history clearing and complete local analytics deletion. Data stays in local browser storage; no session telemetry is uploaded.
+- Aligns HUD and input imports with the current Stage/Physics modules so stats and quality controls observe the same renderer, camera and sensor instances.
+
 ## Version 0.2.0-alpha.29 — Frame Fit & Visual Fidelity
 
 - Normalizes cup padding, lift, coverage and support offsets against each cup's authored width, height and depth, helping the existing bra profiles stay proportionate across petite, fuller, wide-set and Alpha 28 frame models.
