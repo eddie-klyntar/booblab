@@ -342,7 +342,7 @@ function switchModel(entry, adultDetails = adultDetailsEnabled) {
         if (modes) {
           modes.enableLooks(next);
         } else {
-          import("./modes.js?v=15").then(module => {
+          import("./modes.js?v=16").then(module => {
             modes = module;
             if (currentModel) modes.enableLooks(currentModel);
           }).catch(error => console.warn("Studio looks unavailable", error));
