@@ -273,7 +273,7 @@ adultDetailsButton.addEventListener("click", async () => {
 });
 
 async function start() {
-  mountStatsPanel(() => ({ model: currentEntry?.name ?? "Loading model", mode: modes?.getActiveMode?.() ?? "Studio",
+  recordSafely(mountStatsPanel, () => ({ model: currentEntry?.name ?? "Loading model", mode: modes?.getActiveMode?.() ?? "Studio",
     quality, width: renderer.domElement.width, height: renderer.domElement.height, pixelRatio: renderer.getPixelRatio() }));
   const catalogue = await loadModelCatalogue();
   modelCatalogue = catalogue;
