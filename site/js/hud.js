@@ -27,10 +27,10 @@ export function showLoading(fraction) {
   if (fraction >= 1 && judgeFrom === Infinity) judgeFrom = performance.now() + SETTLE_MS;
 }
 
-export function loadFailed() {
+export function loadFailed(reason = "The model did not load. Reload the page.") {
   loading.classList.add("done");
   hint.style.opacity = 1;
-  hint.textContent = "The model did not load. Reload the page.";
+  hint.textContent = String(reason).slice(0, 420);
 }
 
 // Zoom is on buttons and the mouse wheel; a pinch would fight with two fingers holding the two sides.
