@@ -39,7 +39,7 @@ export const FABRICS = [
   {id:"wool",name:"Wool knit",roughness:0.99,sheen:0.025,sheenRoughness:0.98,opacity:1,metalness:0,bumpScale:0.0012,textureRepeat:9,roughnessScale:1.12,surface:"wool",pattern:"wool"},
   {id:"organza",name:"Organza",roughness:0.54,sheen:0.62,sheenRoughness:0.34,opacity:0.82,metalness:0,bumpScale:0.00014,textureRepeat:22,roughnessScale:0.82,transparent:true,adjustableOpacity:true,surface:"organza",pattern:"organza"},
   {id:"suede",name:"Suede",roughness:0.99,sheen:0.02,sheenRoughness:0.98,opacity:1,metalness:0,bumpScale:0.0005,textureRepeat:12,roughnessScale:1.12,surface:"suede",pattern:"suede"},
-  {id:"embroidered",name:"Embroidery",roughness:0.82,sheen:0.24,sheenRoughness:0.72,opacity:1,metalness:0,bumpScale:0.00095,textureRepeat:9,roughnessScale:1.02,surface:"embroidered",pattern:"embroidery"},
+  {id:"embroidered",name:"Embroidery",roughness:0.82,sheen:0.24,sheenRoughness:0.72,opacity:1,metalness:0,bumpScale:0.00095,textureRepeat:9,roughnessScale:1.02,surface:"embroidered",pattern:"embroidered"},
 ];
 
 export const CLOTHING_STYLES = [
