@@ -3,7 +3,7 @@ import { projectBones } from "./bones.js";
 
 // Front projection, in mm from the centre of the frame. Only the surface moves over the ribs.
 export const SPAN = 320;
-const FILM_SIZE = 896, THERMAL_SIZE = 256, SEED = 187;
+const FILM_SIZE = 1024, THERMAL_SIZE = 512, SEED = 187;
 
 function sheet(size) {
   const canvas = document.createElement("canvas");
