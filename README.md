@@ -1,14 +1,16 @@
 # BoobLab
 
-**Current development baseline:** 0.2.0-alpha.34  
-**Release status:** Alpha 34 implementation candidate — manual device/WebGL and rights sign-off remain before stable public release.
+**Current product release:** Release 1  
+**Release identifier:** 1  
+**Final development baseline:** `0.2.0-alpha.34` (Alpha 34)  
+**Release status:** The planned Alpha 31–34 feature roadmap is complete. Target-device/WebGL checks and voice-clip rights confirmation remain distribution checks.
 
 
 An interactive, browser-based 3D soft-body physics simulator featuring a multi-model library of fictional adult forms.
 
 BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original source attribution and required license notices are retained.
 
-## Current baseline
+## Release 1 at a glance
 
 - Three.js 0.170.0 renderer and bundled modules
 - Eight distinct, rig-compatible GLB model assets: Classic, Petite, Fuller, Wide-set, Narrow Frame, Broad Frame, Deep Frame, and Tall Frame
@@ -24,7 +26,11 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Twenty-five complexion/undertone presets plus a custom skin-colour picker, independent of geometry
 
 
-## Version 0.2.0-alpha.34 — Studio Workflows and Release Preparation
+## Release 1 — First numbered release
+
+Release 1 is the first numbered BoobLab product release and packages the completed feature roadmap delivered through Alpha 31–34. The final pre-release development identifier remains `0.2.0-alpha.34`; it is preserved in the in-app About page and the historical version record rather than being erased or reused as the current product label.
+
+
 
 - Completes the saved-look lifecycle: create, load, update, rename, duplicate and delete.
 - Adds versioned JSON import/export for backup and transfer, with support for legacy saved-look arrays.
@@ -32,7 +38,7 @@ BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original sour
 - Makes failed restores visible and keeps the Studio panel open rather than treating a failed model load as a successful restore.
 - Adds runtime contracts for saved-look handling and a reproducible static web package with import-map, model-asset, version and ZIP-integrity checks.
 - GitHub Actions attaches a versioned web ZIP as a workflow artifact; it does not publish or deploy the app automatically.
-- Records the final manual browser/WebGL matrix and outstanding voice-clip rights confirmation in docs/ALPHA34_RELEASE_CHECKLIST.md.
+- Carries forward the manual browser/WebGL matrix and outstanding voice-clip rights confirmation in docs/RELEASE_1.md and docs/ALPHA34_RELEASE_CHECKLIST.md.
 
 ## Version 0.2.0-alpha.33 — Regression and model/wardrobe compatibility
 
@@ -63,7 +69,7 @@ Create the validated static web release ZIP with:
 py tools/package_release.py
 ```
 
-The versioned ZIP is written to dist/ and can be used as the static-site deployment payload.
+The Release 1 ZIP is written to `dist/booblab-release-1-web.zip` by default and can be used as the static-site deployment payload.
 
 For device-motion testing over a trusted local network, use the HTTPS helper:
 

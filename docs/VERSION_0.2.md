@@ -1,8 +1,18 @@
-# BoobLab 0.2 — Multi-model foundation
+# BoobLab — Development & Release History
 
-**Current preview:** 0.2.0-alpha.34 — Studio Workflows and Release Preparation
+**Current product release:** Release 1  
+**Final pre-release development build:** `0.2.0-alpha.34` — Alpha 34, Studio Workflows and Release Preparation  
+**Development lineage:** Alpha 31 → Alpha 32 → Alpha 33 → Alpha 34 → Release 1
 
-## Implemented in alpha.34
+## Release 1
+
+Release 1 is the first numbered product release. It brings the completed Alpha 31–34 roadmap together under one current product identity. The original `0.2.0-alpha.34` identifier remains the final pre-release development baseline and is preserved here, in the app's About page, and in the Alpha 34 checklist for provenance.
+
+- Establishes BoobLab Release 1 as the live application and web-bundle label.
+- Preserves the Alpha 31–34 milestone notes below as the development record.
+- Carries forward target-device browser/WebGL verification and audio-rights confirmation as owner-side distribution checks; the Release 1 label does not imply those checks were performed by CI.
+
+## Alpha 34 — Studio Workflows and Release Preparation
 
 - Completes saved-look management with create, load, update, rename, duplicate, delete, JSON export and import.
 - Adds a versioned interchange format while retaining compatibility with the original local-storage array format and preserving the existing storage key.

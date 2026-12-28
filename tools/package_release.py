@@ -8,12 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-REQUIRED_SITE_FILES = ("index.html", "js/age-gate.js", "js/main.js", "data/models.json")
+REQUIRED_SITE_FILES = ("index.html", "js/app-dialogs.js", "js/age-gate.js", "js/main.js", "data/models.json")
 REQUIRED_DOCUMENTS = (
     "docs/AGE_GATE.md",
     "docs/18PLUS_DETAILS.md",
     "docs/AUDIO_CREDITS.md",
     "docs/ALPHA34_RELEASE_CHECKLIST.md",
+    "docs/RELEASE_1.md",
+    "docs/VERSION_0.2.md",
 )
 
 
@@ -21,17 +23,30 @@ def fail(message: str) -> None:
     raise RuntimeError(message)
 
 
-def read_version() -> str:
+def read_release_number() -> str:
     html = (SITE / "index.html").read_text(encoding="utf-8")
-    match = re.search(r'<span\s+id="app-version"\s+class="version-pill">v([^<]+)</span>', html)
+    match = re.search(
+        r'<span\s+id="app-version"\s+class="version-pill"\s+data-release="(\d+)">([^<]+)</span>',
+        html,
+    )
     if not match:
-        fail("Could not read the application version from site/index.html.")
-    version = match.group(1).strip()
+        fail("Could not read the numbered release label from site/index.html.")
+    release_number, release_label = match.group(1), match.group(2).strip()
+    if release_label != "Release " + release_number:
+        fail("The application release label and data-release identifier do not agree.")
+
+    about_match = re.search(r'<dialog\s+id="about-card"[^>]*>([\s\S]*?)</dialog>', html)
+    if not about_match or "0.2.0-alpha.34" not in about_match.group(1):
+        fail("The in-app About page must preserve the final Alpha 34 development identifier.")
+
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     history = (ROOT / "docs" / "VERSION_0.2.md").read_text(encoding="utf-8")
-    if version not in readme or version not in history:
-        fail("The application, README and version history do not agree on the release version.")
-    return version
+    release_notes = (ROOT / "docs" / "RELEASE_1.md").read_text(encoding="utf-8")
+    if release_label not in readme or release_label not in history or release_label not in release_notes:
+        fail("The application, README, release notes and version history do not agree on the current release.")
+    if "0.2.0-alpha.34" not in history or "0.2.0-alpha.34" not in release_notes:
+        fail("The final Alpha 34 development baseline must remain in the release history.")
+    return release_number
 
 
 def verify_import_map() -> None:
@@ -101,7 +116,7 @@ def build_release_bundle(output_path: Path) -> tuple[str, int]:
     for relative in REQUIRED_SITE_FILES:
         if not (SITE / relative).is_file():
             fail("Missing required application file: " + relative)
-    version = read_version()
+    release_number = read_release_number()
     verify_import_map()
     verify_model_assets()
     output_path = Path(output_path)
@@ -116,20 +131,20 @@ def build_release_bundle(output_path: Path) -> tuple[str, int]:
         if damaged:
             fail("The generated web bundle failed its ZIP integrity check: " + damaged)
         names = set(archive.namelist())
-        for required in ("index.html", "js/age-gate.js", "js/main.js", "data/models.json", "LICENSE"):
+        for required in ("index.html", "js/app-dialogs.js", "js/age-gate.js", "js/main.js", "data/models.json", "LICENSE", "docs/RELEASE_1.md", "docs/VERSION_0.2.md"):
             if required not in names:
                 fail("The generated web bundle is missing " + required)
-    return version, output_path.stat().st_size
+    return release_number, output_path.stat().st_size
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validate and package the BoobLab static web application.")
-    parser.add_argument("--output", type=Path, help="Output ZIP path (defaults to dist/booblab-<version>-web.zip).")
+    parser.add_argument("--output", type=Path, help="Output ZIP path (defaults to dist/booblab-release-<number>-web.zip).")
     args = parser.parse_args()
-    version = read_version()
-    output = args.output or (ROOT / "dist" / ("booblab-" + version + "-web.zip"))
-    built_version, size = build_release_bundle(output)
-    print("Validated BoobLab " + built_version + " static web bundle: " + str(output))
+    release_number = read_release_number()
+    output = args.output or (ROOT / "dist" / ("booblab-release-" + release_number + "-web.zip"))
+    built_release, size = build_release_bundle(output)
+    print("Validated BoobLab Release " + built_release + " static web bundle: " + str(output))
     print("Archive size: " + str(size) + " bytes")
 
 
