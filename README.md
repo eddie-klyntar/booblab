@@ -79,6 +79,10 @@ py serve.py
 
 The helper creates a self-signed certificate in `out/` using OpenSSL.
 
+## Cloudflare deployment
+
+BoobLab Release 1 is a static site served directly from `site/`. The repository includes a Wrangler configuration and a pinned Wrangler CLI for Cloudflare Workers Static Assets. See [the Cloudflare deployment guide](docs/CLOUDFLARE_DEPLOYMENT.md) for the one-time Git connection and public-release checks. Cloudflare Workers Builds handles deployment; GitHub Actions remains responsible only for regression checks and packaging.
+
 ## Version 0.2.0-alpha.5 — Integrated 18+ Surface Workflow
 
 The age gate, introduced in Alpha.3.2, adds a first-run acknowledgement before the 3D runtime loads:
