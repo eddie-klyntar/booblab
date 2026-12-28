@@ -38,6 +38,7 @@ class ReleasePackageTests(unittest.TestCase):
                     "docs/ALPHA34_RELEASE_CHECKLIST.md",
                     "docs/RELEASE_1.md",
                     "docs/VERSION_0.2.md",
+                    "docs/CLOUDFLARE_DEPLOYMENT.md",
                 ):
                     self.assertIn(required, names)
 

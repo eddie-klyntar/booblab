@@ -16,6 +16,7 @@ REQUIRED_DOCUMENTS = (
     "docs/ALPHA34_RELEASE_CHECKLIST.md",
     "docs/RELEASE_1.md",
     "docs/VERSION_0.2.md",
+    "docs/CLOUDFLARE_DEPLOYMENT.md",
 )
 
 
@@ -131,7 +132,7 @@ def build_release_bundle(output_path: Path) -> tuple[str, int]:
         if damaged:
             fail("The generated web bundle failed its ZIP integrity check: " + damaged)
         names = set(archive.namelist())
-        for required in ("index.html", "js/app-dialogs.js", "js/age-gate.js", "js/main.js", "data/models.json", "LICENSE", "docs/RELEASE_1.md", "docs/VERSION_0.2.md"):
+        for required in ("index.html", "js/app-dialogs.js", "js/age-gate.js", "js/main.js", "data/models.json", "LICENSE", "docs/RELEASE_1.md", "docs/VERSION_0.2.md", "docs/CLOUDFLARE_DEPLOYMENT.md"):
             if required not in names:
                 fail("The generated web bundle is missing " + required)
     return release_number, output_path.stat().st_size

@@ -4,3 +4,6 @@ out/
 .DS_Store
 Thumbs.db
 model/work/
+node_modules/
+.wrangler/
+.dev.vars*
