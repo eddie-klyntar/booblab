@@ -1,11 +1,11 @@
+import { createVoiceClipSequencer } from "./voice-sequencer.js?v=1";
+
 const TAU = Math.PI * 2;
 const STORAGE_KEY = "booblab.sound.v1";
 const SOUND_GAP = {
   contact: 0.18,
   movement: 0.72,
   friction: 0.54,
-  voiceSustain: 5.2,
-  voiceAccent: 2.1,
   bell: 0.36
 };
 const VOICE_IDLE_RELEASE_MS = 620;
@@ -90,9 +90,13 @@ const sustainedVoiceBuffers = [];
 const accentVoiceBuffers = [];
 const foleyBuffers = { contact: [], movement: [], friction: [] };
 const activeVoiceSources = new Map();
+const voiceCueBuffers = [];
+const voiceSequencer = createVoiceClipSequencer({ resetAfterMs: 1400, buildSteps: 5 });
 let voiceIdleTimer = null;
+let voicePlaybackUntil = 0;
+let pendingVoiceCue = null;
 const lastChoice = { contact: -1, movement: -1, friction: -1, voiceSustain: -1, voiceAccent: -1 };
-let next = { contact: 0, movement: 0, friction: 0, voiceSustain: 0, voiceAccent: 0, bell: 0 };
+let next = { contact: 0, movement: 0, friction: 0, bell: 0 };
 let prepared = null;
 
 function readSettings() {
@@ -206,13 +210,22 @@ async function loadVoiceAssets() {
     if (!adultAccess || generation !== voiceLoadGeneration) return;
     sustainedVoiceBuffers.splice(0, sustainedVoiceBuffers.length, ...sustained.filter(Boolean));
     accentVoiceBuffers.splice(0, accentVoiceBuffers.length, ...accents.filter(Boolean));
-    voiceLoaded = sustainedVoiceBuffers.length > 0 || accentVoiceBuffers.length > 0;
-    if (sustainedStatus) sustainedStatus.textContent = sustainedVoiceBuffers.length
-      ? "Loaded " + sustainedVoiceBuffers.length + " longer voice clips. A varied excerpt is selected automatically."
-      : "No bundled longer clips were found. Check that the audio asset bundle is installed.";
+    voiceCueBuffers.splice(
+      0,
+      voiceCueBuffers.length,
+      ...sustainedVoiceBuffers,
+      ...accentVoiceBuffers
+    );
+    voiceCueBuffers.sort((a, b) => a.duration - b.duration);
+    voiceSequencer.reset();
+    pendingVoiceCue = null;
+    voiceLoaded = voiceCueBuffers.length > 0;
+    if (sustainedStatus) sustainedStatus.textContent = voiceCueBuffers.length
+      ? "Loaded " + voiceCueBuffers.length + " voice clips. Automatic cues begin with the shortest clip and progress to longer ones during a continuous jiggle sequence."
+      : "No bundled voice clips were found. Check that the audio asset bundle is installed.";
     if (accentStatus) accentStatus.textContent = accentVoiceBuffers.length
-      ? "Loaded " + accentVoiceBuffers.length + " short voice clips. Random rotation avoids immediate repeats."
-      : "No bundled short clips were found. Check that the audio asset bundle is installed.";
+      ? "Shorter source clips are available for preview. Automatic cues use the full duration-sorted voice bank."
+      : "No short preview clips were found. The automatic cue bank can still use longer clips.";
   } catch {
     if (sustainedStatus) sustainedStatus.textContent = "Voice clips could not be decoded in this browser.";
     if (accentStatus) accentStatus.textContent = "Voice clips could not be decoded in this browser.";
@@ -326,11 +339,20 @@ function play(buffer, gain, variation = 0, group = "physics", lowpassHz = 0, max
   level.gain.linearRampToValueAtTime(0.0001, now + duration);
   if (group === "voice") {
     activeVoiceSources.set(source, level);
+    voicePlaybackUntil = Math.max(voicePlaybackUntil, now + duration);
     updateAudioMix();
   }
   source.onended = () => {
     activeVoiceSources.delete(source);
-    if (group === "voice") updateAudioMix();
+    if (group === "voice") {
+      updateAudioMix();
+      if (!activeVoiceSources.size && pendingVoiceCue
+        && adultAccess && settings.voiceEnabled && isAudible()) {
+        const queuedCue = pendingVoiceCue;
+        pendingVoiceCue = null;
+        startVoiceCue(queuedCue);
+      }
+    }
     source.disconnect();
     level.disconnect();
   };
@@ -342,7 +364,22 @@ function clearVoiceIdleTimer() {
     voiceIdleTimer = null;
   }
 }
+function scheduleVoiceIdleRelease() {
+  if (!adultAccess || !settings.voiceEnabled) return;
+  clearVoiceIdleTimer();
+  const remainingPlaybackMs = context
+    ? Math.max(0, (voicePlaybackUntil - context.currentTime) * 1000)
+    : 0;
+  const releaseAfterMs = Math.max(VOICE_IDLE_RELEASE_MS, remainingPlaybackMs + 90);
+  voiceIdleTimer = window.setTimeout(() => {
+    voiceIdleTimer = null;
+    pendingVoiceCue = null;
+    fadeOutVoicePlayback();
+  }, releaseAfterMs);
+}
 function fadeOutVoicePlayback(seconds = VOICE_RELEASE_SECONDS) {
+  pendingVoiceCue = null;
+  voicePlaybackUntil = 0;
   const audio = context;
   if (!audio || !activeVoiceSources.size) return;
   const now = audio.currentTime;
@@ -362,14 +399,13 @@ function fadeOutVoicePlayback(seconds = VOICE_RELEASE_SECONDS) {
 }
 function noteVoiceActivity() {
   if (!adultAccess || !settings.voiceEnabled) return;
-  clearVoiceIdleTimer();
-  voiceIdleTimer = window.setTimeout(() => {
-    voiceIdleTimer = null;
-    fadeOutVoicePlayback();
-  }, VOICE_IDLE_RELEASE_MS);
+  scheduleVoiceIdleRelease();
 }
 function stopVoicePlayback() {
   clearVoiceIdleTimer();
+  pendingVoiceCue = null;
+  voicePlaybackUntil = 0;
+  voiceSequencer.reset();
   for (const source of activeVoiceSources.keys()) {
     try { source.stop(); } catch {}
   }
@@ -434,17 +470,41 @@ export function ringBell(spin = 1) {
   if (!canPlay("bell")) return;
   play(buffers().bell, 0.025 + 0.037 * Math.min(1, spin / 15), 0.014, "material");
 }
+function startVoiceCue(cue) {
+  if (!cue?.buffer) return;
+  const maxDuration = Math.min(cue.buffer.duration, 4.2);
+  play(
+    cue.buffer,
+    cue.gain,
+    0.012,
+    "voice",
+    9400,
+    maxDuration,
+    cue.buffer.duration > maxDuration,
+    100
+  );
+  scheduleVoiceIdleRelease();
+}
 function playVoiceCue(speed = 0.2) {
-  if (!adultAccess || !settings.voiceEnabled) return;
+  if (!adultAccess || !settings.voiceEnabled || !voiceCueBuffers.length) return;
+  const selection = voiceSequencer.next(voiceCueBuffers, performance.now());
+  if (!selection) return;
+
   const intensity = Math.min(1, Math.max(0, speed / 1.15));
-  const useAccent = intensity >= 0.62 && accentVoiceBuffers.length > 0;
-  const bank = useAccent ? accentVoiceBuffers : sustainedVoiceBuffers;
-  const cooldown = useAccent ? "voiceAccent" : "voiceSustain";
-  const key = useAccent ? "voiceAccent" : "voiceSustain";
-  if (!bank.length || !canPlay(cooldown)) return;
-  const buffer = chooseNonRepeating(bank, key);
-  const gain = useAccent ? 0.25 + intensity * 0.035 : 0.22 + intensity * 0.045;
-  play(buffer, gain, 0.016, "voice", 9400, useAccent ? 1.2 : 4.2, true, 100);
+  const cue = {
+    buffer: selection.buffer,
+    gain: 0.22 + intensity * 0.045
+  };
+
+  // Keep one voice line at a time. While it plays, retain only the latest (longer)
+  // cue from the current jiggle burst instead of layering several recordings.
+  if (activeVoiceSources.size) {
+    pendingVoiceCue = cue;
+    return;
+  }
+
+  pendingVoiceCue = null;
+  startVoiceCue(cue);
 }
 function previewVoiceClip(kind) {
   if (!adultAccess) return;
@@ -456,7 +516,7 @@ function previewVoiceClip(kind) {
     kind === "accent" ? 1.2 : 4.2, true, 100, true);
 }
 function updateVoiceControls() {
-  const ready = sustainedVoiceBuffers.length > 0 || accentVoiceBuffers.length > 0;
+  const ready = voiceCueBuffers.length > 0;
   if (voiceToggle) {
     voiceToggle.checked = adultAccess && settings.voiceEnabled;
     voiceToggle.disabled = !adultAccess || !ready;
@@ -480,6 +540,7 @@ export function setAdultSoundAccess(allowed) {
     persist();
     sustainedVoiceBuffers.length = 0;
     accentVoiceBuffers.length = 0;
+    voiceCueBuffers.length = 0;
     stopVoicePlayback();
     updateAudioMix();
     if (sustainedStatus) sustainedStatus.textContent = "Locked while 18+ Details is off.";

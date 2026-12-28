@@ -10,7 +10,7 @@ import { OFF, camera, easeZoom, quality, renderer, scene, setStageTheme, updateS
 import { mountStatsPanel, recordAdultModeChange, recordAppearanceChange, recordBoink, recordJiggle, recordModelChange, recordPhysicsSample, recordRenderFrame, recordShapeChange, recordThemeChange, recordWardrobeChange } from "./stats.js?v=1";
 import { dress, ornaments, swingBell } from "./christmas.js?v=2";
 import { fall, shakeSnow, startSnow } from "./snow.js?v=2";
-import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=8";
+import { playContact, playBodyMovement, playSurfaceFriction, ringBell, setAdultSoundAccess } from "./sound.js?v=9";
 import { loadModelCatalogue, mountModelGallery, normalizeGeometrySettings } from "./models.js";
 import { applyWardrobe, DEFAULT_WARDROBE, mountWardrobe } from "./wardrobe.js?v=13";
 import { getTheme, mountThemeGallery } from "./themes.js?v=4";
