@@ -1,7 +1,7 @@
-# Alpha 34 — Studio workflow and release checklist
+# Alpha 34 — Studio workflow and release checklist (historical)
 
-**Candidate version:** 0.2.0-alpha.34  
-**Status:** Release-candidate implementation; stable/public release is not yet authorised.
+**Development baseline:** `0.2.0-alpha.34`  
+**Status:** Historical final-alpha implementation record. Release 1 is now the current product label; the manual browser/WebGL, voice-clip rights, age-assurance and distribution checks below remain open until the project owner verifies and records them.
 
 Alpha 34 closes the planned Studio workflow work and prepares a repeatable static web distribution. It does not add catalogue, rendering, wardrobe, physics or interface-design scope.
 

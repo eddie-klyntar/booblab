@@ -39,16 +39,30 @@ def read_import_map():
 
 
 class ReleaseBaselineTests(unittest.TestCase):
-    def test_release_label_is_consistent_across_app_readme_and_version_history(self):
+    def test_release_label_and_alpha_provenance_are_preserved(self):
         _, html = read_import_map()
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         version_doc = (ROOT / "docs" / "VERSION_0.2.md").read_text(encoding="utf-8")
 
-        self.assertIn("v0.2.0-alpha.34", html)
+        self.assertIn('id="app-version" class="version-pill" data-release="1">Release 1', html)
+        self.assertIn("Current product release:** Release 1", readme)
+        self.assertIn("Current product release:** Release 1", version_doc)
         self.assertIn("0.2.0-alpha.34", readme)
-        self.assertIn("**Current preview:** 0.2.0-alpha.34", version_doc)
-        self.assertIn("Version 0.2.0-alpha.34", readme)
-        self.assertIn("Implemented in alpha.34", version_doc)
+        self.assertIn("0.2.0-alpha.34", version_doc)
+        self.assertIn('<dialog id="about-card"', html)
+        self.assertIn("Release 1", html)
+        self.assertIn("ALPHA 31", html)
+        self.assertIn("ALPHA 34", html)
+
+    def test_about_and_privacy_dialogs_are_wired_accessibly(self):
+        html = (SITE / "index.html").read_text(encoding="utf-8")
+        dialogs = (JS / "app-dialogs.js").read_text(encoding="utf-8")
+        self.assertIn('id="about" class="chip"', html)
+        self.assertIn('id="about-card"', html)
+        self.assertIn('id="privacy" class="chip"', html)
+        self.assertIn('src="js/app-dialogs.js?v=1"', html)
+        self.assertIn('dialog.showModal()', dialogs)
+        self.assertIn('event.target === dialog', dialogs)
 
     def test_signature_documentation_matches_the_current_control_deck_layout(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

@@ -1,10 +1,10 @@
-name: BoobLab Regression and Release Candidate
+name: BoobLab Regression and Release 1
 
 on:
   push:
     branches:
       - main
-      - alpha34-studio-workflows-release-prep
+      - release1-about-page
     paths:
       - 'model/**'
       - 'site/data/models.json'
@@ -13,6 +13,7 @@ on:
       - 'site/js/wardrobe.js'
       - 'site/js/look.js'
       - 'site/js/main.js'
+      - 'site/js/app-dialogs.js'
       - 'site/index.html'
       - 'README.md'
       - 'docs/**'
@@ -31,6 +32,7 @@ on:
       - 'site/js/wardrobe.js'
       - 'site/js/look.js'
       - 'site/js/main.js'
+      - 'site/js/app-dialogs.js'
       - 'site/index.html'
       - 'README.md'
       - 'docs/**'
@@ -77,13 +79,13 @@ jobs:
             node --input-type=module --check < "$file"
           done < <(find site/js -type f -name '*.js' -print | sort)
 
-      - name: Build and verify the static release bundle
-        run: python tools/package_release.py --output dist/booblab-web.zip
+      - name: Build and verify the Release 1 web bundle
+        run: python tools/package_release.py --output dist/booblab-release-1-web.zip
 
-      - name: Upload release-candidate web bundle
+      - name: Upload Release 1 web bundle
         uses: actions/upload-artifact@v4
         with:
-          name: booblab-alpha34-web
-          path: dist/booblab-web.zip
+          name: booblab-release-1-web
+          path: dist/booblab-release-1-web.zip
           if-no-files-found: error
           retention-days: 14

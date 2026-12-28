@@ -101,6 +101,50 @@
            font: 0.875rem/1.5 system-ui, sans-serif; }
   #sheet h1 { margin: 0 0 0.375rem; font-size: 1.125rem; font-weight: 600; }
 
+  /* Release 1 About panel: opaque studio surfaces matching the existing plum/slate identity. */
+  #about-card { box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;
+    padding:1rem;border:0;overflow-y:auto;background:#100b15bb;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px); }
+  #about-card[open] { display:flex; }
+  #about-card::backdrop { background:none; }
+  #about-sheet { box-sizing:border-box;width:100%;max-width:43rem;max-height:calc(100dvh - 2rem);
+    overflow-y:auto;margin:auto;padding:1.35rem;border:1px solid #ffffff25;border-radius:1.15rem;
+    outline:0;background:#211923;color:#f0e5ef;font:0.84rem/1.55 system-ui,sans-serif;
+    box-shadow:0 1.2rem 4rem #08040b80; }
+  #about-sheet h1 { margin:0;font-size:1.45rem;font-weight:760;letter-spacing:-.025em;color:#fff4f8; }
+  #about-sheet h2 { margin:1.25rem 0 .55rem;font-size:.73rem;font-weight:750;letter-spacing:.1em;
+    text-transform:uppercase;color:#e8b9cf; }
+  #about-sheet p { color:#cbbdcb; }
+  #about-sheet a { color:#f2c5d9;text-decoration-color:#c783a3;text-underline-offset:2px; }
+  .about-heading { display:flex;justify-content:space-between;align-items:flex-start;gap:1rem; }
+  .about-kicker { margin:0 0 .2rem;color:#d89bb8!important;font-size:.62rem;font-weight:750;
+    letter-spacing:.15em;text-transform:uppercase; }
+  .about-subtitle { margin:.12rem 0 0;color:#b9aabb!important;font-size:.78rem; }
+  .about-release { flex:none;padding:.38rem .68rem;border:1px solid #df9fbd55;border-radius:999px;
+    background:#9f57752a;color:#ffe5ef;font-size:.68rem;font-weight:750;letter-spacing:.035em; }
+  .about-summary { margin:.95rem 0 0;padding:.85rem .95rem;border:1px solid #ffffff18;border-radius:.8rem;
+    background:#ffffff08;color:#ded1df!important; }
+  .about-facts { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.75rem 0; }
+  .about-fact { min-width:0;padding:.65rem .72rem;border:1px solid #ffffff18;border-radius:.7rem;background:#ffffff07; }
+  .about-fact dt { color:#a99aaa;font-size:.62rem;letter-spacing:.035em; }
+  .about-fact dd { margin:.22rem 0 0;color:#f3dfeb;font-size:.75rem;font-weight:700;overflow-wrap:anywhere; }
+  .about-history { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem; }
+  .about-milestone { min-width:0;padding:.72rem .78rem;border:1px solid #ffffff17;border-radius:.72rem;background:#ffffff06; }
+  .about-milestone small { color:#d994b5;font-size:.59rem;font-weight:800;letter-spacing:.12em; }
+  .about-milestone h3 { margin:.18rem 0 .25rem;color:#f1e2ed;font-size:.76rem;font-weight:700; }
+  .about-milestone p { margin:0;color:#b9aaba;font-size:.68rem;line-height:1.45; }
+  .about-links { display:flex;flex-wrap:wrap;gap:.35rem .85rem;margin:.6rem 0 0;font-size:.72rem; }
+  .about-footer { display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-top:1.1rem;
+    padding-top:.7rem;border-top:1px solid #ffffff18;color:#9e8e9f;font-size:.65rem; }
+  @media(max-width:36rem) {
+    #about-card { padding:.35rem; }
+    #about-sheet { max-height:calc(100dvh - .7rem);padding:1rem;border-radius:.9rem; }
+    .about-heading { flex-direction:column;gap:.5rem; }
+    .about-facts { grid-template-columns:1fr; }
+    .about-history { grid-template-columns:1fr; }
+    .about-footer { align-items:flex-start;flex-direction:column; }
+  }
+
 
   body[data-theme="halloween"]::after,body[data-theme="summer"]::after,body[data-theme="valentine"]::after,
   body[data-theme="cyberpunk"]::after { content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22; }
@@ -1040,7 +1084,7 @@
 <div id="loading"><div></div></div>
 <header id="app-header">
   <div id="name" class="chip">BoobLab</div>
-  <span id="app-version" class="version-pill">v0.2.0-alpha.34</span>
+  <span id="app-version" class="version-pill" data-release="1">Release 1</span>
   <nav id="toolbar" aria-label="Main controls">
     <button id="models" class="chip" aria-label="Open model library" title="Model library">Models · Classic</button>
     <button id="look" class="chip" disabled aria-label="Cycle visual modes"><span aria-live="polite">Studio</span></button>
@@ -1076,18 +1120,17 @@
 </div>
 <div id="hint">Shake the phone, or drag</div>
 <div id="links">
-<button id="privacy" class="chip">Privacy</button>
+<button id="about" class="chip" type="button" aria-haspopup="dialog" aria-controls="about-card">About</button>
+<button id="privacy" class="chip" type="button" aria-haspopup="dialog" aria-controls="card">Privacy</button>
 <a id="github" class="chip" href="https://github.com/eddie-klyntar/booblab" target="_blank" rel="noopener noreferrer"
    aria-label="View BoobLab source on GitHub (opens in a new tab)" title="View BoobLab source on GitHub">
   <img src="github.svg" alt="" width="16" height="16">
 </a>
 
 </div>
-<dialog id="card">
+<dialog id="card" aria-labelledby="privacy-title">
 <div id="sheet" tabindex="-1" autofocus>
-<h1>BoobLab</h1>
-<p>An interactive 3D soft-body physics playground with fictional adult models, configurable wardrobe, materials, environments and proportions.</p>
-<p>BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original attribution is preserved in this repository.</p>
+<h1 id="privacy-title">Privacy &amp; preferences</h1>
 <h2>Privacy</h2>
 <p>No accounts, cookies or ads. Saved looks, simulator preferences, Statistics and session history stay in browser storage where available; saved looks can be exported as JSON for backup or transfer. Statistics are never uploaded and can be exported or deleted from the Stats panel.</p>
 <p>Age acknowledgement: stored locally on this device. <button id="reset-age-ack" class="chip" type="button">Reset 18+ acknowledgement</button></p>
@@ -1102,12 +1145,47 @@ rel="noopener noreferrer">Cloudflare privacy policy</a>).</p>
 in memory while the page is open and a minute or two after, never on disk.</p>
 <p class="local">This copy runs without the shared counters. The visible Boinks and Jiggles counters are local to this tab. Statistics and saved session history are stored separately on this device and survive hard refreshes when browser storage is available.</p>
 <p class="local">Every file comes from where this page is served.</p>
-<h2>Interface</h2>
+<h2>Interface preferences</h2>
 <p>Current layout: <strong id="ui-layout-status">BoobLab Signature</strong>. The Classic interface remains available.</p>
 <button id="ui-layout-switch-inline" class="chip" type="button">Switch to Classic UI</button>
-<p>The GitHub link opens the BoobLab repository. Original project attribution and license notices are preserved in the repository.</p>
-<p><a href="audio/credits.html" target="_blank" rel="noopener noreferrer">Audio credits &amp; third-party licences</a></p>
-<form method="dialog"><span>BoobLab · 0.2.0-alpha.32</span><button class="chip">Close</button></form>
+<form method="dialog"><span>BoobLab · Privacy &amp; preferences</span><button class="chip">Close</button></form>
+</div>
+</dialog>
+<dialog id="about-card" aria-labelledby="about-title">
+<div id="about-sheet" tabindex="-1" autofocus>
+<div class="about-heading">
+  <div>
+    <p class="about-kicker">ABOUT THE PROJECT</p>
+    <h1 id="about-title">BoobLab</h1>
+    <p class="about-subtitle">An interactive 3D soft-body studio for fictional adult models.</p>
+  </div>
+  <span class="about-release">RELEASE 1</span>
+</div>
+<p class="about-summary">Release 1 is the first numbered BoobLab product release. It brings the completed Alpha 31–34 roadmap together: the Signature studio interface, refined rendering, model and wardrobe safeguards, and complete saved-look workflows.</p>
+<h2>Release information</h2>
+<dl class="about-facts">
+  <div class="about-fact"><dt>Current product release</dt><dd>Release 1</dd></div>
+  <div class="about-fact"><dt>Release identifier</dt><dd>1</dd></div>
+  <div class="about-fact"><dt>Final development build</dt><dd>0.2.0-alpha.34</dd></div>
+</dl>
+<p>The original <strong>0.2.0-alpha.34</strong> identifier is retained as the final pre-release development version for project history and provenance. Release 1 is the current product label; the earlier version history has not been overwritten.</p>
+<h2>Development milestones</h2>
+<div class="about-history">
+  <article class="about-milestone"><small>ALPHA 31</small><h3>Signature &amp; Experience</h3><p>Established the Signature control-deck UI, expanded the Studio to 25 visual modes, and grew the environment collection.</p></article>
+  <article class="about-milestone"><small>ALPHA 32</small><h3>Visual Fidelity</h3><p>Refined skin and fabric response, theme lighting, reflections, and environment presentation.</p></article>
+  <article class="about-milestone"><small>ALPHA 33</small><h3>Compatibility &amp; Protection</h3><p>Added model and wardrobe normalization, asset contracts, and automated regression coverage.</p></article>
+  <article class="about-milestone"><small>ALPHA 34</small><h3>Studio Workflows</h3><p>Completed saved-look create, update, rename, duplicate, import/export, restore, and release packaging.</p></article>
+</div>
+<h2>Project &amp; acknowledgements</h2>
+<p>BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Original attribution and required license notices are preserved in the repository and distribution bundle.</p>
+<div class="about-links">
+  <a href="docs/RELEASE_1.md" target="_blank" rel="noopener noreferrer">Release 1 notes</a>
+  <a href="docs/VERSION_0.2.md" target="_blank" rel="noopener noreferrer">Development history</a>
+  <a href="audio/credits.html" target="_blank" rel="noopener noreferrer">Audio credits &amp; third-party licences</a>
+  <a href="https://github.com/eddie-klyntar/booblab" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+</div>
+<div class="about-footer"><span>BoobLab · Release 1</span><span>Development history preserved through Alpha 34</span></div>
+<form method="dialog" style="margin-top:.8rem;text-align:right"><button class="chip">Close</button></form>
 </div>
 </dialog>
 
@@ -1304,6 +1382,7 @@ in memory while the page is open and a minute or two after, never on disk.</p>
       + "Reload it. If that does not help, close the browser fully and open it again.";
   }, true);
 </script>
+<script type="module" src="js/app-dialogs.js?v=1"></script>
 <script type="module" src="js/age-gate.js?v=46"></script>
 </body>
 </html>

@@ -20,13 +20,14 @@ class ReleasePackageTests(unittest.TestCase):
             output = Path(temporary) / "booblab-web.zip"
             version, size = package_release.build_release_bundle(output)
 
-            self.assertEqual(version, "0.2.0-alpha.34")
+            self.assertEqual(version, "1")
             self.assertGreater(size, 0)
             with zipfile.ZipFile(output, "r") as archive:
                 self.assertIsNone(archive.testzip())
                 names = set(archive.namelist())
                 for required in (
                     "index.html",
+                    "js/app-dialogs.js",
                     "js/age-gate.js",
                     "js/main.js",
                     "data/models.json",
@@ -35,6 +36,8 @@ class ReleasePackageTests(unittest.TestCase):
                     "README.md",
                     "docs/AUDIO_CREDITS.md",
                     "docs/ALPHA34_RELEASE_CHECKLIST.md",
+                    "docs/RELEASE_1.md",
+                    "docs/VERSION_0.2.md",
                 ):
                     self.assertIn(required, names)
 
