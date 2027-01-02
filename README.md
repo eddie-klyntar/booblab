@@ -1,6 +1,8 @@
 <p align="center"><img src="branding/hero.svg" alt="BoobLab custom hero banner" width="100%" /></p>
 
 <div align="center">
+  <h1><img src="branding/logo.svg" width="48" height="48" alt="" /> BoobLab</h1>
+  <p><strong>An interactive browser-based 3D soft-body physics studio with configurable models, wardrobe systems, visual modes and local saved looks.</strong></p>
   <img alt="Platform: Web" src="https://img.shields.io/badge/Platform-Web-4285F4?style=for-the-badge" />
   <img alt="Stack: JavaScript" src="https://img.shields.io/badge/Stack-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white" />
   <img alt="Stack: Three.js" src="https://img.shields.io/badge/Stack-Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white" />
