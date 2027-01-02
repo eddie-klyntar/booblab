@@ -1,18 +1,18 @@
+<p align="center"><img src="branding/hero.svg" alt="BoobLab custom hero banner" width="100%" /></p>
+
 <div align="center">
-  <h1>BoobLab</h1>
-  <p><strong>An interactive browser-based 3D soft-body physics studio with configurable models, wardrobe systems, visual modes and local saved looks.</strong></p>
-  <p>
-    <img alt="Platform: Web" src="https://img.shields.io/badge/Platform-Web-4285F4?style=for-the-badge" />
-    <img alt="Stack: JavaScript" src="https://img.shields.io/badge/Stack-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white" />
-    <img alt="Stack: Three.js" src="https://img.shields.io/badge/Stack-Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white" />
-    <img alt="Status: Release 1" src="https://img.shields.io/badge/Status-Release%201-0E8A16?style=for-the-badge" />
-    <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" />
-  </p>
-  <p>
-    <img alt="GitHub stars" src="https://img.shields.io/github/stars/eddie-klyntar/booblab?style=flat-square" />
-    <img alt="Open issues" src="https://img.shields.io/github/issues/eddie-klyntar/booblab?style=flat-square" />
-    <img alt="Last commit" src="https://img.shields.io/github/last-commit/eddie-klyntar/booblab?style=flat-square" />
-  </p>
+  <img alt="Platform: Web" src="https://img.shields.io/badge/Platform-Web-4285F4?style=for-the-badge" />
+  <img alt="Stack: JavaScript" src="https://img.shields.io/badge/Stack-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white" />
+  <img alt="Stack: Three.js" src="https://img.shields.io/badge/Stack-Three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white" />
+  <img alt="Status: Release 1" src="https://img.shields.io/badge/Status-Release%201-0E8A16?style=for-the-badge" />
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" />
+  <img alt="GitHub stars" src="https://img.shields.io/github/stars/eddie-klyntar/booblab?style=flat-square" />
+  <img alt="Open issues" src="https://img.shields.io/github/issues/eddie-klyntar/booblab?style=flat-square" />
+  <img alt="Last commit" src="https://img.shields.io/github/last-commit/eddie-klyntar/booblab?style=flat-square" />
+  <img alt="GitHub forks" src="https://img.shields.io/github/forks/eddie-klyntar/booblab?style=flat-square" />
+  <img alt="GitHub watchers" src="https://img.shields.io/github/watchers/eddie-klyntar/booblab?style=flat-square" />
+  <img alt="Top language" src="https://img.shields.io/github/languages/top/eddie-klyntar/booblab?style=flat-square" />
+  <img alt="Monthly commit activity" src="https://img.shields.io/github/commit-activity/m/eddie-klyntar/booblab?style=flat-square" />
 </div>
 
 ---
