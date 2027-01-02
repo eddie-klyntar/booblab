@@ -17,6 +17,9 @@
   <img alt="Monthly commit activity" src="https://img.shields.io/github/commit-activity/m/eddie-klyntar/booblab?style=flat-square" />
 </div>
 
+<p align="center"><img src="branding/project-map.svg" alt="BOOBLAB project profile infographic" width="100%" /></p>
+
+
 ---
 
 ## Release profile
