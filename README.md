@@ -19,6 +19,32 @@
 
 ---
 
+## Release profile
+
+BoobLab is a browser-based interactive 3D studio. Its distinguishing work is the combination of configurable model assets, rig-level shape profiles, a fixed-step soft-body solver and a highly customisable presentation layer.
+
+### System map
+
+```mermaid
+flowchart TD
+ A[Model catalogue] --> B[Model and rig selection]
+ B --> C[Shape profile and parameters]
+ C --> D[Fixed-step soft-body simulation]
+ E[Input: mouse, touch, motion] --> D
+ F[Environment and lighting] --> G[Three.js renderer]
+ D --> G
+ H[Wardrobe and saved looks] --> B
+```
+
+### Release 1 verification boundary
+
+The repository documents automated asset/contract tests and a reproducible static web package. Manual browser/WebGL coverage across target devices and outstanding voice-clip rights confirmation remain separate release checks. A successful test suite is not a substitute for those checks.
+
+### Project identity and attribution
+
+BoobLab builds on the MIT-licensed Booboink project by SlimeCodex. Preserve the upstream attribution and required licence notices when modifying or redistributing the project.
+
+
 **Current product release:** Release 1  
 **Release identifier:** 1  
 **Final development baseline:** `0.2.0-alpha.34` (Alpha 34)  
